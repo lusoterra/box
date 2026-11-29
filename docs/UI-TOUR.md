@@ -86,6 +86,8 @@ search on the site there so the challenge fires, then save. Repeat auto-popups
 within minutes are suppressed (the button stays).
 
 ## 03-omnibar - the control row under the tab bar
+The row keeps a compact 2 px top/bottom margin so the search field sits
+tight against the tab bar and the tag pills below it.
 Left to right: tag search box (placeholder `Search tags…`, `/` focuses)
 → rating dropdown (`All`/`General`/`Sensitive`/`Questionable`/`Explicit`; shown on browse, favourites and the Downloads view - server-side on remote tabs, client-side on local/favourites) → source dropdown (`All sources` + one row per booru/folder with counts; shown on Favourites and the Downloads view, filters the grid client-side and becomes a removable pill) → media dropdown
 (`All media` / `Images` / `GIFs` / `Anything animated` / `Videos`, shown only on the
@@ -205,9 +207,9 @@ left blank. Reordered/renamed/older `site` columns, CRLF/BOM and
 `true/false` or `1/0` are accepted. Import opens the same options dialog
 as the LoliSnatcher import and keeps `date_added` order),
 `Download/Add Stray…` (paste direct media or booru post links;
-see 20-stray-dialog), `Share library on LAN…` (read-only Danbooru API
-for LoliSnatcher or another Box; see 22-lan-sharing),
+see 20-stray-dialog),
 `Update downloaded sidecars…`, `Redownload missing files…`, `Quit`.
+LAN sharing lives in Tools (section 06b/22).
 Media downloads tolerate
 empty/misleading `Content-Type` headers (Shimmie2 serves real JPEGs with
 none): magic bytes decide, wall pages still fail with a named error.
@@ -245,7 +247,9 @@ Stylesheet…` (`.qss` overlay).
 
 ## 06b-tools-menu - Tools
 `Find duplicate media…` (`Ctrl+Shift+D`) opens the duplicate review
-dialog (section 23).
+dialog (section 23). Below it, `Share library on LAN (API only)…` and
+`Share library on LAN (browser gallery + API)…` open the same picker in
+the chosen mode (section 22).
 
 ## 07-info-menu / 08-about - Info
 `Statistics…` (popup report: favourited/downloaded post counts and disk
@@ -285,6 +289,8 @@ reopening it; `Enter`, a click outside or a plain (non-checkable) entry
 still closes it.
 
 ## 11-viewer - same-window post viewer (`ViewerPage`, `src/ui/viewerpage.cpp`)
+The toolbar sits with a compact 2 px top/bottom margin (no inner box
+padding) so it hugs the tab bar and the media area.
 Toolbar: `Back`, `‹ 8 / 40 ›` stepping, `Fit`, `100%`, `Variants`
 (parent/child family search; opens the family in a NEW tab so the
 original post and its tab stay browsable; shown only when the API exposes
@@ -363,7 +369,11 @@ switch - no background audio, guarded by a wanted-source gate so stale
 follows the system default output device, including sink switches made
 while box is running; a set global proxy, or a failed direct
 stream, buffers through the download stack instead - same referer +
-cookies + proxy as stills; the red error label only appears for terminal
+cookies + proxy as stills; buffering/downloading shows a percentage and
+byte bar, and browser-backed downloads can start playing from the
+partial temp file when the container is read-forward (WebM/Matroska, or
+MP4 with `moov` before the media payload), continuing at the same
+position when the file completes; the red error label only appears for terminal
 failures, never while still loading/buffering; clicking the red label (or
 the viewer error note, or a failed row in the Downloads dialog) opens the
 redacted URL + reason like a search error does; any failure also arms the
@@ -645,22 +655,25 @@ every fetched tag is kept and the status bar/summary explains that
 masking was skipped.
 
 ## 22-lan-sharing - Share library on LAN (`sharedialog`, `shareserver.cpp`)
-`File → Share library on LAN…` opens a per-start picker: `Hydrus tab`
-(disabled when Hydrus is off/empty), `Online mode: downloads`, `Online
-mode: favourites`, and `Local archive folder` with Browse. Any mix is
-merged into one read-only Box Share gallery + Danbooru API; duplicate
-rows collapse by site+id, content hash, media URL or path. Network
-fields: `Bind address` (default `0.0.0.0` = LAN) and `Port` (default
-`7071`). Buttons: `Start sharing` / `Restart with these sources`,
-`Refresh snapshot` (rebuild while the listener stays up), `Stop
-sharing`, `Close`. While live the dialog shows a red `LIVE` line, the
-post count, the primary URL, `Copy URL` and `Open in browser`. A warning
-says there is no authentication: anyone who can reach the address can
-browse the selected posts.
+`Tools → Share library on LAN (API only)…` or `… (browser gallery +
+API)…` opens a per-start picker: `Hydrus tab` (disabled when Hydrus is
+off/empty), `Online mode: downloads`, `Online mode: favourites`, and
+`Local archive folder` with Browse. Any mix is merged into one read-only
+Box Share gallery + Danbooru API; duplicate rows collapse by site+id,
+content hash, media URL or path. `Serve the browser gallery page (web +
+API)` mirrors the menu choice and can be changed before a restart.
+Network fields: `Bind address` (default `0.0.0.0` = LAN) and `Port`
+(default `7071`). Buttons: `Start sharing` / `Restart with these
+sources`, `Refresh snapshot` (rebuild while the listener stays up),
+`Stop sharing`, `Close`. While live the dialog shows a red `LIVE` line,
+the post count, the primary URL, `Copy URL` and `Open in browser`. A
+warning says there is no authentication: anyone who can reach the
+address can browse the selected posts.
 
 The root URL is the single-page Box Share web UI (search, autocomplete,
-rating filter, infinite scroll, viewer, video, themes). The same server
-is Danbooru-shaped under `/posts.json?tags=…&page=…&limit=…`,
+rating filter, infinite scroll, viewer, video, themes) when enabled;
+API-only mode shows the plain index with the API links instead. The
+same server is Danbooru-shaped under `/posts.json?tags=…&page=…&limit=…`,
 `/posts/<id>.json`, `/tags.json?search[name_matches]=…` and
 `/counts/posts.json`; media at `/share/file/<id>` (Range supported),
 previews at `/share/thumb/<id>` (generated and cached for local files,

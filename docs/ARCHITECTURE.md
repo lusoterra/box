@@ -266,9 +266,11 @@ single-instance via `session.lock`).
     (`/posts.json`, `/posts/<id>.json`, `/tags.json`,
     `/counts/posts.json`, `/share/file/<id>`, `/share/thumb/<id>`).
     `/` and `/index.html` serve the embedded single-file Box Share
-    Svelte UI (`web/dist/index.html` as `:/share/index.html`); when the
-    resource is absent, a plain API index is rendered. `hasWebUi()`
-    drives the UI label. Binds 0.0.0.0:7071 by default; media is streamed
+    Svelte UI (`web/dist/index.html` as `:/share/index.html`) unless
+    `setWebUiEnabled(false)` selects API-only mode; a build without the
+    resource (or API-only) renders a plain API index. `webUiAvailable()` /
+    `hasWebUi()` drive the dialog/badge labels. Binds 0.0.0.0:7071 by
+    default; media is streamed
     with Range support. Local files are served directly; remote-only
     favourites resolve through a callback (ImageCache when enabled,
     otherwise a live proxy) and videos proxy with cookies/referer. Local
@@ -314,9 +316,10 @@ single-instance via `session.lock`).
     hides favourite/download/comment/refresh buttons through
     `ViewerPage::setHydrusMode`. Hydrus thumbnails are session-memory only
     (`requestVisibleThumbs` passes `persistToDisk=false`).
-  - LAN sharing: `File → Share library on LAN…` opens `sharedialog`
-    (source checkboxes, bind/port, copy URL, open in browser,
-    Start/Restart/Refresh/Stop); `mainwindow_share.cpp` builds the
+  - LAN sharing: `Tools → Share library on LAN (API only)…` / `… (browser
+    gallery + API)…` opens `sharedialog` (source checkboxes, web toggle,
+    bind/port, copy URL, open in browser, Start/Restart/Refresh/Stop);
+    `mainwindow_share.cpp` builds the
     snapshot (FavDb, HydrusStore, `Scanner` in a worker) and owns
     `ShareServer`. The built `web/dist/index.html` is committed and
     embedded via `qt_add_resources` (`PREFIX /share`), so the package
@@ -341,7 +344,11 @@ single-instance via `session.lock`).
     `VideoFrameItem::setFrame` never maps non-readable frames;
     fullscreen via `MainWindow::setViewerFullscreen` + `setImmersive`;
     video ghost-audio killed by a wanted-source gate (`VideoPane::
-    m_wanted`) + mute-on-stop; audio output follows the desktop's default
+    m_wanted`) + mute-on-stop; buffering/downloads report a percentage
+    and byte bar, and browser-backed temp downloads start playing
+    progressively when `VideoProgress::canStreamPartial` finds WebM/
+    Matroska or an MP4 whose complete `moov` precedes `mdat`, resuming at
+    the same position once complete; audio output follows the desktop's default
     sink (`followDefaultAudioDevice`, re-resolved on
     `QMediaDevices::audioOutputsChanged` and on every `setUrl`, so a
     Plasma headphone/speaker switch is honoured mid-session); note click
