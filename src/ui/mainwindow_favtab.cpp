@@ -244,6 +244,12 @@ void MainWindow::openLastPlace() {
                 t->sort = lp.sort;
                 t->viewerKey = lp.viewerKey;
                 t->scrollRow = lp.scrollRow;
+                // Resuming onto a tab that already fetched something: the
+                // cached rows belong to the old filter set (tag filtering
+                // is server-side), so drop them and let activation search
+                // with the restored tags instead of showing stale rows.
+                t->browseMerged.clear();
+                t->page = 1;
                 if (m_tabBar->currentIndex() == i + 1)
                     activateTab(i); // already there: refresh in place
                 else

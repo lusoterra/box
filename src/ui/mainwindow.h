@@ -111,6 +111,10 @@ struct BrowserTab {
     int page = 1;              // remote (highest loaded)
     QVector<Post> localPosts;  // local index cache (+ favourites list)
     QVector<Post> browseMerged; // remote fetched (unfiltered)
+    // Query the cached rows were fetched with. Tag/rating/sort filtering
+    // is server-side, so a changed filter set must refetch instead of
+    // reusing rows that answer the old query.
+    QString browseFilterKey;
     QString viewerKey; // open post identity (site#id or file); empty = grid
     int scrollRow = -1; // first visible grid row (restored on tab/session)
 };
@@ -480,7 +484,9 @@ private slots:
     void startNextHydrusGallery();
     void finishHydrusGallery();
     // ── LAN sharing ────────────────────────────────────────────
-    void openShareDialog();
+    void openShareDialog(); // LIVE badge: keep the remembered mode
+    void openShareDialogApiOnly(); // Tools: Danbooru API only
+    void openShareDialogWeb(); // Tools: browser gallery + API
     // ── Duplicate media ────────────────────────────────────────
     void openDedupDialog();
     void onDedupFilesDeleted(const QStringList &paths,
@@ -494,6 +500,7 @@ private:
     void setAspect(int num, int den);
     void setBoxW(int w); // grid post size from the size slider
     // ── LAN sharing (private helpers, not moc slots) ───────────
+    void openShareDialogWithMode(bool webUi);
     void startShareBuild(const ShareOptions &opts);
     void finishShareBuild(const std::shared_ptr<ShareCatalog> &catalog,
                           const ShareOptions &opts);
@@ -521,6 +528,8 @@ private:
     // `Downloads` entry.
     bool isDownloadsTab();
     BrowserTab *currentTab();
+    // Identity of the server-side query behind a browse tab's cached rows.
+    QString browseFilterKeyFor(const BrowserTab *t) const;
     void doBrowseSearch(bool append = false);
     void pumpSiteSearch(const QString &key); // next queued OR-alternative
     // Captcha/PoW wall menu for wall-blocked sites: solve in the capture

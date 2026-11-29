@@ -116,6 +116,26 @@ void MainWindow::pumpSiteSearch(const QString &key) {
                 m_settings.browseLimit);
 }
 
+QString MainWindow::browseFilterKeyFor(const BrowserTab *t) const {
+    if (!t)
+        return {};
+    QStringList sites = t->sites.isEmpty() ? m_settings.browseSites : t->sites;
+    QStringList dropped(t->droppedDefaults.begin(), t->droppedDefaults.end());
+    std::sort(dropped.begin(), dropped.end());
+    QStringList banned = m_settings.blacklist;
+    std::sort(banned.begin(), banned.end());
+    return QStringList{sites.join(u','),
+                       t->activeTags.join(u' '),
+                       t->searchQuery,
+                       t->rating,
+                       t->sort,
+                       dropped.join(u','),
+                       banned.join(u','),
+                       m_settings.hideAi ? QStringLiteral("ai")
+                                         : QStringLiteral("all")}
+        .join(QChar(0x1f));
+}
+
 void MainWindow::doBrowseSearch(bool append) {
     BrowserTab *t = currentTab();
     if (!t || !t->isRemote)
@@ -499,6 +519,7 @@ void MainWindow::onRemoteFinished() {
         return; // user switched tabs: stash only, no UI touch
     }
     m_browseMerged = t->browseMerged;
+    t->browseFilterKey = browseFilterKeyFor(t);
     if (!errors.isEmpty()) {
         statusBar()->showMessage(errors.join(QStringLiteral(" · ")), 10000);
         setStatusProbe(tr("Search errors"),

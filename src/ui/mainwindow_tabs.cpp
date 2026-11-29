@@ -739,7 +739,8 @@ void MainWindow::finishActivateTab(int tabIdx) {
         maybeClassifyBrowse(t);
         syncSitesMenu();
         m_pageLabel->setText(tr("Page %1").arg(t->page));
-        if (t->browseMerged.isEmpty())
+        if (t->browseMerged.isEmpty() ||
+            t->browseFilterKey != browseFilterKeyFor(t))
             doBrowseSearch();
         else {
             m_browseMerged = t->browseMerged;

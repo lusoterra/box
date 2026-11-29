@@ -127,6 +127,12 @@ void MainWindow::openFolder() {
 
 void MainWindow::reload() {
     if (isBrowse()) {
+        // Reload means the first page with the current filters again: not
+        // the page you had scrolled to (F5 used to keep the page counter,
+        // so new posts on page 1 never came back and paging carried on
+        // from the old number).
+        if (BrowserTab *t = currentTab())
+            t->page = 1;
         doBrowseSearch();
         return;
     }
