@@ -202,6 +202,15 @@ private:
     bool m_fitted = true;
 };
 
+// Progressive playback for videos that are still downloading to a temp
+// file (browser-backed/walled hosts). Only containers that can be read
+// forward from a growing file qualify: WebM/Matroska, or MP4/MOV whose
+// `moov` atom is complete and sits before the media payload. Fragile MP4
+// (moov at the end) still waits for the full download.
+namespace VideoProgress {
+bool canStreamPartial(const QString &path, qint64 receivedBytes);
+}
+
 class VideoPane : public QWidget {
     Q_OBJECT
 public:
@@ -250,6 +259,12 @@ private:
     // must not pin playback to stale speakers).
     void followDefaultAudioDevice();
     void onWebFinished(qint64 id, bool ok, const QString &error);
+    void onWebProgress(qint64 id, qint64 received, qint64 total);
+    QString partialSourcePath() const;
+    void setBufferText(const QString &text);
+    void maybeStreamPartial(qint64 received);
+    void reopenPartialAt(qint64 positionMs);
+    void restoreLoopSetting();
     void startCacheFetch(const QUrl &url, const Post &post);
     void onCacheReady(const QString &url, const QString &localPath);
     void onCacheFailed(const QString &url, const QString &error);
@@ -288,10 +303,20 @@ private:
     bool m_pitch = true; // preserve pitch at non-1× rates
     QLabel *m_time;
     QLabel *m_buf;
+    QProgressBar *m_bufBar;
     bool m_muteDefault = true;
+    bool m_loop = true; // remembered loop default (restored after partial)
     class WebDownloadBackend *m_webBackend = nullptr;
     qint64 m_webId = -1; // in-flight browser download, if any
     QString m_tmpPath;   // buffered video file, removed on stop()
+    // Partial playback of a still-growing browser download.
+    bool m_webPartial = false;
+    bool m_partialEof = false;
+    QString m_partialPath; // growing temp file (may be Chromium's .crdownload)
+    qint64 m_partialResumeMs = 0;
+    qint64 m_partialSeenBytes = 0;
+    qint64 m_pendingSeekMs = 0; // seek applied once LoadedMedia lands
+    qint64 m_webTotal = 0;
 };
 
 // Seek bar that jumps to the click (plain QSlider only drags the knob or

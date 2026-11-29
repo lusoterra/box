@@ -59,7 +59,81 @@ void beginUrlDrag(QWidget *source, const QPixmap &preview,
                                        Qt::SmoothTransformation));
     drag->exec(Qt::CopyAction);
 }
+
+quint32 be32(const QByteArray &b, qsizetype at) {
+    return (quint32(quint8(b.at(at))) << 24) |
+           (quint32(quint8(b.at(at + 1))) << 16) |
+           (quint32(quint8(b.at(at + 2))) << 8) |
+           quint32(quint8(b.at(at + 3)));
+}
+
+quint64 be64(const QByteArray &b, qsizetype at) {
+    quint64 v = 0;
+    for (int i = 0; i < 8; ++i)
+        v = (v << 8) | quint8(b.at(at + i));
+    return v;
+}
+
+QString byteText(qint64 bytes) {
+    if (bytes >= 1024LL * 1024 * 1024)
+        return QStringLiteral("%1 GB").arg(bytes / (1024.0 * 1024 * 1024), 0,
+                                           'f', 1);
+    if (bytes >= 1024 * 1024)
+        return QStringLiteral("%1 MB").arg(bytes / (1024.0 * 1024), 0, 'f', 1);
+    if (bytes >= 1024)
+        return QStringLiteral("%1 KB").arg(bytes / 1024.0, 0, 'f', 1);
+    return QStringLiteral("%1 B").arg(bytes);
+}
+
+// MP4/MOV atoms from the prefix already on disk: true when a complete
+// `moov` was reached before any media payload (`mdat`/`moof`).
+bool mp4MoovIsStreamable(const QByteArray &head, qint64 received) {
+    qsizetype pos = 0;
+    while (pos + 8 <= head.size()) {
+        const quint64 size32 = be32(head, pos);
+        const QByteArray type = head.mid(pos + 4, 4);
+        quint64 boxSize = size32;
+        qsizetype header = 8;
+        if (size32 == 1) {
+            if (pos + 16 > head.size())
+                return false;
+            boxSize = be64(head, pos + 8);
+            header = 16;
+        } else if (size32 == 0) {
+            boxSize = quint64(qMax<qint64>(received - pos,
+                                           head.size() - pos));
+        }
+        if (boxSize < quint64(header))
+            return false;
+        if (type == "moov")
+            return boxSize <= quint64(head.size() - pos);
+        if (type == "mdat" || type == "moof")
+            return false; // payload before the index: not progressive
+        if (boxSize > quint64(head.size() - pos))
+            return false; // next header not downloaded yet
+        pos += qsizetype(boxSize);
+    }
+    return false;
+}
 } // namespace
+
+namespace VideoProgress {
+bool canStreamPartial(const QString &path, qint64 receivedBytes) {
+    // Too little to contain a usable header/index even for WebM.
+    if (path.isEmpty() || receivedBytes < 256 * 1024)
+        return false;
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly))
+        return false;
+    const qint64 want = qMin<qint64>(receivedBytes, 4LL * 1024 * 1024);
+    const QByteArray head = f.read(want);
+    if (head.size() < 16)
+        return false;
+    if (head.startsWith(QByteArrayLiteral("\x1A\x45\xDF\xA3")))
+        return true; // WebM/Matroska: EBML reads forward from a growing file
+    return mp4MoovIsStreamable(head, receivedBytes);
+}
+} // namespace VideoProgress
 
 // ── ImageView ────────────────────────────────────────────────────
 
@@ -863,10 +937,20 @@ VideoPane::VideoPane(QWidget *parent) : QWidget(parent) {
     m_buf->setCursor(Qt::PointingHandCursor);
     m_buf->setToolTip(tr("Click for request details"));
     m_buf->installEventFilter(this);
+    // Visible byte/buffer progress next to the label: "buffering…" alone
+    // told you nothing about whether it was moving.
+    m_bufBar = new QProgressBar(this);
+    m_bufBar->setObjectName(QStringLiteral("videoBufferBar"));
+    m_bufBar->setRange(0, 100);
+    m_bufBar->setValue(0);
+    m_bufBar->setTextVisible(true);
+    m_bufBar->setFixedWidth(110);
+    m_bufBar->setVisible(false);
     ctl->addWidget(m_playBtn);
     ctl->addWidget(m_slider, 1);
     ctl->addWidget(m_time);
     ctl->addWidget(m_buf);
+    ctl->addWidget(m_bufBar);
     ctl->addWidget(m_muteBtn);
     ctl->addWidget(m_vol);
     ctl->addWidget(m_rateBtn);
@@ -877,12 +961,24 @@ VideoPane::VideoPane(QWidget *parent) : QWidget(parent) {
         const bool buffering = s == QMediaPlayer::BufferingMedia ||
                                s == QMediaPlayer::StalledMedia ||
                                s == QMediaPlayer::LoadingMedia;
+        const bool downloading = m_webId >= 0 || !m_cacheUrl.isEmpty();
         // A deferred red error owns the label once shown; transient
         // loading ticks must not flash over it (or paint red too early).
         if (!m_errorShown) {
-            m_buf->setVisible(buffering);
-            if (buffering)
-                m_buf->setText(tr("loading…"));
+            m_buf->setVisible(buffering || downloading);
+            if (buffering && !downloading)
+                m_buf->setText(tr("buffering…"));
+            if (buffering) {
+                m_bufBar->setVisible(true);
+                if (!downloading) {
+                    m_bufBar->setRange(0, 0); // busy until a buffer tick
+                }
+            } else if (!downloading) {
+                m_bufBar->setVisible(false);
+                if (s == QMediaPlayer::LoadedMedia ||
+                    s == QMediaPlayer::BufferedMedia)
+                    m_buf->setVisible(false);
+            }
         }
         if (s == QMediaPlayer::LoadedMedia) {
             // Only the source we asked for, and only while playback is
@@ -895,12 +991,51 @@ VideoPane::VideoPane(QWidget *parent) : QWidget(parent) {
                     m_rate); // stick across videos in-session
                 applyPitchCompensation(m_pitch);
                 m_player->play(); // setSource() is async: play when ready
+                if (m_pendingSeekMs > 0) {
+                    const qint64 at = m_pendingSeekMs;
+                    m_pendingSeekMs = 0;
+                    QTimer::singleShot(0, this, [this, at] {
+                        if (m_player)
+                            m_player->setPosition(at);
+                    });
+                }
             }
+        }
+        // A partial source ends at the bytes written so far. Pause at
+        // EOF and let onWebProgress reopen the same file once it grew.
+        if (s == QMediaPlayer::EndOfMedia && m_webId >= 0 && m_webPartial) {
+            m_partialEof = true;
+            m_partialResumeMs = qMax<qint64>(0, m_player->position());
+            m_buf->setVisible(true);
+            m_buf->setText(tr("Streaming continues as the download grows…"));
+            return;
         }
         if (s == QMediaPlayer::InvalidMedia)
             onPlayerError(tr("Cannot play this video"));
         // EndOfMedia with an active error surfaces via errorOccurred;
         // a clean loop/end needs no error text.
+    });
+    connect(m_player, &QMediaPlayer::bufferProgressChanged, this,
+            [this](float progress) {
+        const QMediaPlayer::MediaStatus s = m_player->mediaStatus();
+        const bool busy = s == QMediaPlayer::LoadingMedia ||
+                          s == QMediaPlayer::BufferingMedia ||
+                          s == QMediaPlayer::StalledMedia;
+        const bool downloading = m_webId >= 0 || !m_cacheUrl.isEmpty();
+        if (m_errorShown)
+            return;
+        const int pct = qBound(0, int(progress * 100.0f), 100);
+        if (busy || downloading) {
+            m_bufBar->setRange(0, 100);
+            m_bufBar->setValue(pct);
+            m_bufBar->setVisible(true);
+            if (!downloading || !m_webPartial)
+                m_buf->setText(tr("buffering… %1%").arg(pct));
+            m_buf->setVisible(true);
+        } else if (progress >= 0.995f) {
+            m_bufBar->setVisible(false);
+            m_buf->setVisible(false);
+        }
     });
     connect(m_player, &QMediaPlayer::errorOccurred, this,
             [this](QMediaPlayer::Error error, const QString &errorString) {
@@ -1083,8 +1218,13 @@ void VideoPane::setDefaults(bool muted, bool loop, int volume, bool pitch) {
     m_audio->setMuted(muted);
     m_audio->setVolume(static_cast<float>(qBound(0, volume, 100)) / 100.0f);
     m_vol->setValue(qBound(0, volume, 100));
-    m_player->setLoops(loop ? QMediaPlayer::Infinite : 1);
+    m_loop = loop;
+    restoreLoopSetting();
     applyPitchCompensation(pitch);
+}
+
+void VideoPane::restoreLoopSetting() {
+    m_player->setLoops(m_loop ? QMediaPlayer::Infinite : 1);
 }
 
 void VideoPane::setRate(double rate) {
@@ -1130,6 +1270,16 @@ void VideoPane::setUrl(const QUrl &url, const Post &post) {
     m_errorShown = false;
     ++m_errorGen; // cancel any deferred red from the previous video
     m_lastRemoteUrl.clear();
+    m_webPartial = false;
+    m_partialEof = false;
+    m_partialPath.clear();
+    m_partialResumeMs = 0;
+    m_partialSeenBytes = 0;
+    m_pendingSeekMs = 0;
+    m_webTotal = 0;
+    m_bufBar->setVisible(false);
+    m_bufBar->setRange(0, 100);
+    m_bufBar->setValue(0);
     dropTemp();
     // Pristine geometry for the incoming video: a stale scene rect
     // from the previous file would frame this one wrong (small or
@@ -1181,8 +1331,10 @@ void VideoPane::setUrl(const QUrl &url, const Post &post) {
         // player as ghost videos, and vice versa).
         static std::atomic<qint64> nextWebId{1LL << 62};
         m_webId = ++nextWebId;
-        m_buf->setText(tr("buffering…"));
+        m_buf->setText(tr("downloading video…"));
         m_buf->setVisible(true);
+        m_bufBar->setRange(0, 0);
+        m_bufBar->setVisible(true);
         // setSource() lands only when the browser fetch completes: halt
         // the old video now or it plays on (the "still playing the first
         // video" bug) through the whole buffering phase.
@@ -1208,6 +1360,10 @@ void VideoPane::stop() {
         m_cacheUrl.clear();
     }
     dropTemp();
+    m_webPartial = false;
+    m_partialEof = false;
+    m_partialPath.clear();
+    m_partialSeenBytes = 0;
     m_errorShown = false;
     ++m_errorGen; // cancel any deferred red
     m_player->stop();
@@ -1217,6 +1373,7 @@ void VideoPane::stop() {
     // stranding the player in an error state. setUrl()'s setSource(url)
     // replaces whatever was playing directly; m_wanted gates stale play().
     m_buf->setVisible(false); // clear any stale error/buffering text
+    m_bufBar->setVisible(false);
     if (m_view)
         m_view->fit(); // next video starts fitted, not at the old zoom
 }
@@ -1238,6 +1395,26 @@ void VideoPane::setImageCache(ImageCache *cache) {
         return;
     connect(m_imgCache, &ImageCache::ready, this, &VideoPane::onCacheReady);
     connect(m_imgCache, &ImageCache::failed, this, &VideoPane::onCacheFailed);
+    connect(m_imgCache, &ImageCache::downloadProgress, this,
+            [this](const QString &url, qint64 received, qint64 total) {
+        if (url != m_cacheUrl)
+            return;
+        const int pct =
+            total > 0 ? qBound(0, int(received * 100 / total), 100) : -1;
+        setBufferText(
+            pct >= 0
+                ? tr("downloading video… %1 / %2 (%3%)")
+                      .arg(byteText(received), byteText(total))
+                      .arg(pct)
+                : tr("downloading video… %1").arg(byteText(received)));
+        if (pct >= 0) {
+            m_bufBar->setRange(0, 100);
+            m_bufBar->setValue(pct);
+        } else {
+            m_bufBar->setRange(0, 0);
+        }
+        m_bufBar->setVisible(true);
+    });
 }
 
 void VideoPane::startCacheFetch(const QUrl &url, const Post &post) {
@@ -1246,9 +1423,11 @@ void VideoPane::startCacheFetch(const QUrl &url, const Post &post) {
     // full image cache already fetched this URL.
     m_cacheUrl = url.toString();
     m_cachePost = post;
-    m_buf->setText(tr("buffering\u2026"));
+    m_buf->setText(tr("downloading video…"));
     m_buf->setStyleSheet(QStringLiteral("color:#7c9ef8;"));
     m_buf->setVisible(true);
+    m_bufBar->setRange(0, 0);
+    m_bufBar->setVisible(true);
     const QString have = m_imgCache->localPath(m_cacheUrl, &post);
     if (!have.isEmpty()) {
         onCacheReady(m_cacheUrl, have);
@@ -1264,6 +1443,7 @@ void VideoPane::onCacheReady(const QString &url, const QString &localPath) {
     m_errorShown = false;
     ++m_errorGen; // direct-stream error no longer applies
     m_buf->setVisible(false);
+    m_bufBar->setVisible(false);
     // Unload the previous source first: stop() keeps it loaded, and a
     // play() against a half-loaded new source resumes the OLD video
     // (the "still playing the first video" bug). The empty source's
@@ -1283,6 +1463,7 @@ void VideoPane::onCacheFailed(const QString &url, const QString &error) {
     m_buf->setText(error.isEmpty() ? tr("video unavailable") : error);
     m_buf->setStyleSheet(QStringLiteral("color:#e05555;"));
     m_buf->setVisible(true);
+    m_bufBar->setVisible(false);
     emit mediaFailed(url, error.isEmpty() ? tr("video unavailable") : error);
 }
 
@@ -1325,6 +1506,7 @@ void VideoPane::onPlayerError(const QString &error) {
         m_buf->setVisible(true);
         m_buf->setText(msg);
         m_buf->setStyleSheet(QStringLiteral("color:#e05555;"));
+        m_bufBar->setVisible(false);
     });
 }
 
@@ -1336,6 +1518,116 @@ void VideoPane::setWebBackend(WebDownloadBackend *backend) {
         return;
     connect(m_webBackend, &WebDownloadBackend::finished, this,
             &VideoPane::onWebFinished);
+    connect(m_webBackend, &WebDownloadBackend::progress, this,
+            &VideoPane::onWebProgress);
+}
+
+void VideoPane::setBufferText(const QString &text) {
+    if (m_buf->text() == text && m_buf->isVisible())
+        return;
+    m_buf->setText(text);
+    m_buf->setVisible(true);
+}
+
+QString VideoPane::partialSourcePath() const {
+    if (m_tmpPath.isEmpty())
+        return {};
+    if (QFileInfo(m_tmpPath).isFile())
+        return m_tmpPath;
+    // QtWebEngine/Chromium write the in-progress bytes to a sibling
+    // `.crdownload` temp and rename it to the target on completion. Our
+    // video-tmp directory belongs to this pane, so the newest one is the
+    // download we started.
+    const QFileInfo target(m_tmpPath);
+    const QFileInfoList parts = QDir(target.absolutePath())
+                                    .entryInfoList(
+                                        {QStringLiteral("*.crdownload")},
+                                        QDir::Files, QDir::Time);
+    if (!parts.isEmpty())
+        return parts.first().absoluteFilePath();
+    return {};
+}
+
+void VideoPane::maybeStreamPartial(qint64 received) {
+    if (m_webPartial || m_tmpPath.isEmpty() || m_webId < 0)
+        return;
+    const QString path = partialSourcePath();
+    if (path.isEmpty() || !VideoProgress::canStreamPartial(path, received))
+        return;
+    // The container can be read forward: start now and let the download
+    // keep filling the same file. One pass at a time so EndOfMedia marks
+    // the current write boundary; loops come back when the file is done.
+    m_webPartial = true;
+    m_partialPath = path;
+    m_partialSeenBytes = received;
+    m_partialEof = false;
+    m_player->setLoops(1);
+    ++m_errorGen; // stale direct-stream errors no longer own the label
+    m_errorShown = false;
+    m_buf->setStyleSheet(QStringLiteral("color:#7c9ef8;"));
+    m_wanted = true;
+    m_expectedSource = QUrl::fromLocalFile(path);
+    m_player->setSource(QUrl());
+    m_player->setSource(m_expectedSource);
+    m_player->play();
+}
+
+void VideoPane::reopenPartialAt(qint64 positionMs) {
+    QString path = m_partialPath;
+    if (!QFileInfo(path).isFile())
+        path = m_tmpPath;
+    if (path.isEmpty() || !QFileInfo(path).isFile())
+        return;
+    m_partialPath = path;
+    m_pendingSeekMs = qMax<qint64>(0, positionMs);
+    ++m_errorGen;
+    m_wanted = true;
+    m_expectedSource = QUrl::fromLocalFile(path);
+    m_player->setSource(QUrl());
+    m_player->setSource(m_expectedSource);
+    m_player->play();
+}
+
+void VideoPane::onWebProgress(qint64 id, qint64 received, qint64 total) {
+    if (id != m_webId)
+        return;
+    m_webTotal = total;
+    const int pct =
+        total > 0 ? qBound(0, int(received * 100 / total), 100) : -1;
+    if (!m_webPartial) {
+        setBufferText(
+            pct >= 0
+                ? tr("downloading video… %1 / %2 (%3%)")
+                      .arg(byteText(received), byteText(total))
+                      .arg(pct)
+                : tr("downloading video… %1").arg(byteText(received)));
+        if (pct >= 0) {
+            m_bufBar->setRange(0, 100);
+            m_bufBar->setValue(pct);
+        } else {
+            m_bufBar->setRange(0, 0);
+        }
+        m_bufBar->setVisible(true);
+        maybeStreamPartial(received);
+    } else {
+        setBufferText(
+            pct >= 0
+                ? tr("streaming while downloading… %1 / %2 (%3%)")
+                      .arg(byteText(received), byteText(total))
+                      .arg(pct)
+                : tr("streaming while downloading… %1")
+                      .arg(byteText(received)));
+        if (pct >= 0) {
+            m_bufBar->setRange(0, 100);
+            m_bufBar->setValue(pct);
+        }
+        m_bufBar->setVisible(true);
+        if (m_partialEof && received > m_partialSeenBytes) {
+            m_partialEof = false;
+            reopenPartialAt(m_partialResumeMs);
+        }
+    }
+    m_partialSeenBytes = received;
 }
 
 void VideoPane::onWebFinished(qint64 id, bool ok, const QString &error) {
@@ -1343,17 +1635,36 @@ void VideoPane::onWebFinished(qint64 id, bool ok, const QString &error) {
         return;
     m_webId = -1;
     if (ok && QFile::exists(m_tmpPath)) {
-        m_buf->setVisible(false);
-        // Unload the previous source first (see onCacheReady): stop()
-        // keeps it loaded, so play() against a half-loaded source would
-        // resume the OLD video.
-        ++m_errorGen;
-        m_wanted = true;
-        m_expectedSource = QUrl::fromLocalFile(m_tmpPath);
-        m_player->setSource(QUrl());
-        m_player->setSource(m_expectedSource);
-        m_player->play();
+        const bool wasPartial = m_webPartial;
+        m_webPartial = false;
+        m_partialEof = false;
+        restoreLoopSetting(); // full file: honour the user's loop default
+        m_bufBar->setVisible(false);
+        if (wasPartial) {
+            m_partialPath.clear(); // the .crdownload was renamed to m_tmpPath
+            // Same file, now complete: reopen once at the position the
+            // partial pass had reached instead of jumping back to 0:00.
+            const qint64 at = qMax<qint64>(0, m_player->position());
+            m_buf->setVisible(false);
+            reopenPartialAt(at);
+        } else {
+            m_buf->setVisible(false);
+            // Unload the previous source first (see onCacheReady): stop()
+            // keeps it loaded, so play() against a half-loaded source would
+            // resume the OLD video.
+            ++m_errorGen;
+            m_wanted = true;
+            m_expectedSource = QUrl::fromLocalFile(m_tmpPath);
+            m_player->setSource(QUrl());
+            m_player->setSource(m_expectedSource);
+            m_player->play();
+        }
     } else {
+        m_webPartial = false;
+        m_partialEof = false;
+        m_partialPath.clear();
+        restoreLoopSetting();
+        m_bufBar->setVisible(false);
         dropTemp();
         m_buf->setText(
             error.isEmpty() ? tr("video unavailable") : error);
