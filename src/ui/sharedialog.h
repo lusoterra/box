@@ -19,6 +19,9 @@ struct ShareOptions {
     QString localFolderPath;
     QString bindAddress = QStringLiteral("0.0.0.0");
     int port = 7071;
+    // Serve the embedded browser gallery at "/" in addition to the API.
+    // Off = API only (the root shows the plain fallback page).
+    bool webUi = true;
 };
 
 class ShareDialog : public QDialog {
@@ -29,6 +32,8 @@ public:
     ShareDialog(const ShareOptions &current, bool hydrusAvailable,
                 int hydrusCount, bool running, bool webUi, int postCount,
                 const QStringList &urls, QWidget *parent = nullptr);
+    // True when this build embeds the Box Share browser page.
+    static bool webUiAvailable();
 
     ShareOptions options() const;
     Action action() const { return m_action; }
@@ -42,6 +47,7 @@ private:
     QCheckBox *m_downloads = nullptr;
     QCheckBox *m_favourites = nullptr;
     QCheckBox *m_local = nullptr;
+    QCheckBox *m_webUi = nullptr;
     QLineEdit *m_folder = nullptr;
     QPushButton *m_browse = nullptr;
     QLineEdit *m_bind = nullptr;

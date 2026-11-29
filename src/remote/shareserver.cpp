@@ -302,7 +302,7 @@ void ShareConnection::handle() {
     if (path == QStringLiteral("/") ||
         path == QStringLiteral("/index.html")) {
         const QByteArray &web = shareWebPage();
-        if (!web.isEmpty()) {
+        if (m_server->hasWebUi()) {
             respond(200, "text/html; charset=utf-8", web);
             return;
         }
@@ -919,8 +919,12 @@ bool ShareServer::isRunning() const {
     return m_tcp && m_tcp->isListening();
 }
 
-bool ShareServer::hasWebUi() const {
+bool ShareServer::webUiAvailable() {
     return !shareWebPage().isEmpty();
+}
+
+bool ShareServer::hasWebUi() const {
+    return m_webUiEnabled && webUiAvailable();
 }
 
 int ShareServer::postCount() const {

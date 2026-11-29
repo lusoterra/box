@@ -43,9 +43,14 @@ public:
                const QString &thumbCacheDir, QString *error = nullptr);
     void stop();
     bool isRunning() const;
-    // True when the single-file Box Share UI is embedded. The same root
-    // URL serves it; without it the root renders the plain API fallback.
+    // True when this build embeds the single-file Box Share page. The
+    // same root URL serves it when enabled; API-only mode (and builds
+    // without the resource) render the plain fallback page instead.
+    static bool webUiAvailable();
     bool hasWebUi() const;
+    // Serve the embedded page at "/" (default) or keep the root on the
+    // plain API fallback. Safe to change while running.
+    void setWebUiEnabled(bool on) { m_webUiEnabled = on; }
     int port() const { return m_port; }
     int postCount() const;
     // http://<lan-ip>:<port> entries, loopback included last.
@@ -70,4 +75,5 @@ private:
     QString m_thumbDir;
     QString m_bind;
     int m_port = 0;
+    bool m_webUiEnabled = true;
 };

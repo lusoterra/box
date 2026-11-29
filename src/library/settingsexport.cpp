@@ -265,6 +265,7 @@ QJsonObject exportJson(const AppSettings &s, const QVector<Post> &favs) {
     share[QStringLiteral("downloads")] = s.shareDownloads;
     share[QStringLiteral("favourites")] = s.shareFavourites;
     share[QStringLiteral("localFolder")] = s.shareLocalFolder;
+    share[QStringLiteral("webUi")] = s.shareWebUi;
     share[QStringLiteral("folder")] = s.shareFolder;
     o[QStringLiteral("share")] = share;
     o[QStringLiteral("viewerMaxSide")] = s.viewerMaxSide;
@@ -481,6 +482,8 @@ bool importJson(const QJsonObject &o, AppSettings *s, QVector<Post> *favs,
     if (share.contains(QStringLiteral("localFolder")))
         s->shareLocalFolder =
             share.value(QStringLiteral("localFolder")).toBool();
+    if (share.contains(QStringLiteral("webUi")))
+        s->shareWebUi = share.value(QStringLiteral("webUi")).toBool();
     if (share.contains(QStringLiteral("folder")))
         s->shareFolder = share.value(QStringLiteral("folder")).toString();
     const QJsonObject cache = o.value(QStringLiteral("cache")).toObject();

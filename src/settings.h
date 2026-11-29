@@ -103,6 +103,8 @@ struct AppSettings {
     bool shareDownloads = false;
     bool shareFavourites = false;
     bool shareLocalFolder = false;
+    // Serve the embedded browser gallery at "/" as well as the API.
+    bool shareWebUi = true;
     QString shareFolder;
     // Blacklisted tags: hidden everywhere (local + browse).
     QStringList blacklist;
@@ -429,6 +431,7 @@ inline bool operator==(const AppSettings &a, const AppSettings &b) {
            a.shareDownloads == b.shareDownloads &&
            a.shareFavourites == b.shareFavourites &&
            a.shareLocalFolder == b.shareLocalFolder &&
+           a.shareWebUi == b.shareWebUi &&
            a.shareFolder == b.shareFolder &&
            a.dragLinkMode == b.dragLinkMode &&
            a.blacklist == b.blacklist &&

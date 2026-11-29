@@ -929,8 +929,6 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
                         &MainWindow::importLibraryCsv);
     fileMenu->addAction(tr("Download/Add Stray…"), this,
                         &MainWindow::openStrayDialog);
-    fileMenu->addAction(tr("Share library on LAN…"), this,
-                        &MainWindow::openShareDialog);
     fileMenu->addAction(tr("Update downloaded sidecars…"), this,
                         &MainWindow::updateDownloadSidecars);
     fileMenu->addAction(tr("Redownload missing files…"), this,
@@ -982,6 +980,13 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
     QAction *dedupAct = toolsMenu->addAction(
         tr("Find &duplicate media…"), this, &MainWindow::openDedupDialog);
     dedupAct->setShortcut(QKeySequence(QStringLiteral("Ctrl+Shift+D")));
+    toolsMenu->addSeparator();
+    // Two explicit sharing modes: a Danbooru-compatible API for other
+    // apps/Box instances, or that API plus the embedded browser gallery.
+    toolsMenu->addAction(tr("Share library on LAN (API only)…"), this,
+                         &MainWindow::openShareDialogApiOnly);
+    toolsMenu->addAction(tr("Share library on LAN (browser gallery + API)…"),
+                         this, &MainWindow::openShareDialogWeb);
 
     auto *infoMenu = menuBar()->addMenu(tr("&Info"));
     infoMenu->addAction(tr("&Statistics…"), this, &MainWindow::showStatistics);

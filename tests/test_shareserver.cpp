@@ -189,6 +189,20 @@ private slots:
         server.stop();
     }
 
+    void apiOnlyModeServesThePlainFallback() {
+        ShareServer server;
+        server.setCatalog(std::make_shared<ShareCatalog>());
+        server.setWebUiEnabled(false);
+        QString error;
+        QVERIFY2(server.start(QStringLiteral("127.0.0.1"), 0, {}, &error),
+                 qPrintable(error));
+        QVERIFY(!server.hasWebUi());
+        const Resp root = http(server.port(), "/");
+        QCOMPARE(root.status, 200);
+        QVERIFY(root.body.contains("/posts.json"));
+        server.stop();
+    }
+
     void emptyCatalogIsSafe() {
         ShareServer server;
         server.setCatalog(std::make_shared<ShareCatalog>());

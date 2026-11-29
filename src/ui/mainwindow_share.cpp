@@ -23,6 +23,14 @@
 #include <QtConcurrent>
 
 void MainWindow::openShareDialog() {
+    openShareDialogWithMode(m_settings.shareWebUi);
+}
+
+void MainWindow::openShareDialogApiOnly() { openShareDialogWithMode(false); }
+
+void MainWindow::openShareDialogWeb() { openShareDialogWithMode(true); }
+
+void MainWindow::openShareDialogWithMode(bool webUi) {
     if (m_shareProgress)
         return; // one build at a time
 
@@ -42,6 +50,7 @@ void MainWindow::openShareDialog() {
     current.localFolderPath = m_settings.shareFolder;
     current.bindAddress = m_settings.shareBind;
     current.port = m_settings.sharePort;
+    current.webUi = webUi;
 
     // First run with no remembered sources: default to what the user is
     // looking at, still showing the picker.
@@ -64,8 +73,8 @@ void MainWindow::openShareDialog() {
     }
 
     const bool running = m_shareServer && m_shareServer->isRunning();
-    const bool webUi = running && m_shareServer->hasWebUi();
-    ShareDialog dlg(current, hydrusAvailable, hydrusCount, running, webUi,
+    const bool runningWebUi = running && m_shareServer->hasWebUi();
+    ShareDialog dlg(current, hydrusAvailable, hydrusCount, running, runningWebUi,
                     m_shareServer ? m_shareServer->postCount() : 0,
                     m_shareServer ? m_shareServer->urls() : QStringList(),
                     this);
@@ -80,6 +89,7 @@ void MainWindow::openShareDialog() {
     m_settings.shareDownloads = opts.downloads;
     m_settings.shareFavourites = opts.favourites;
     m_settings.shareLocalFolder = opts.localFolder;
+    m_settings.shareWebUi = opts.webUi;
     m_settings.shareFolder = opts.localFolderPath;
     saveSettings(m_settings);
 
@@ -253,6 +263,7 @@ void MainWindow::finishShareBuild(
     }
     if (m_shareServer && m_shareServer->isRunning()) {
         m_shareServer->setCatalog(catalog);
+        m_shareServer->setWebUiEnabled(opts.webUi);
         m_shareCatalog = catalog;
         updateShareStatus();
         statusBar()->showMessage(
@@ -262,6 +273,7 @@ void MainWindow::finishShareBuild(
     }
 
     auto *server = new ShareServer(this);
+    server->setWebUiEnabled(opts.webUi);
     server->setCatalog(catalog);
     server->setMediaResolver(
         [this](const ShareItem &item, ShareServer::MediaReady done) {

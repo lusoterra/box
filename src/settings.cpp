@@ -250,6 +250,8 @@ AppSettings loadSettings() {
         c.value(QStringLiteral("share/favourites"), s.shareFavourites).toBool();
     s.shareLocalFolder =
         c.value(QStringLiteral("share/localFolder"), s.shareLocalFolder).toBool();
+    s.shareWebUi =
+        c.value(QStringLiteral("share/webUi"), s.shareWebUi).toBool();
     s.shareFolder =
         c.value(QStringLiteral("share/folder"), s.shareFolder).toString();
     if (c.contains(QStringLiteral("filter/blacklist")))
@@ -593,6 +595,7 @@ void writeSettingsTo(QSettings &c, const AppSettings &s) {
     c.setValue(QStringLiteral("share/downloads"), s.shareDownloads);
     c.setValue(QStringLiteral("share/favourites"), s.shareFavourites);
     c.setValue(QStringLiteral("share/localFolder"), s.shareLocalFolder);
+    c.setValue(QStringLiteral("share/webUi"), s.shareWebUi);
     c.setValue(QStringLiteral("share/folder"), s.shareFolder);
     c.setValue(QStringLiteral("storage/dataDir"), s.dataDir);
     c.setValue(QStringLiteral("startup/defaultTab"), s.tabsDefault);

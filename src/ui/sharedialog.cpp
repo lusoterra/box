@@ -1,5 +1,7 @@
 #include "sharedialog.h"
 
+#include "shareserver.h"
+
 #include <QApplication>
 #include <QCheckBox>
 #include <QClipboard>
@@ -35,6 +37,19 @@ ShareDialog::ShareDialog(const ShareOptions &current, bool hydrusAvailable,
         this);
     intro->setWordWrap(true);
     lay->addWidget(intro);
+
+    const bool webAvailable = webUiAvailable();
+    m_webUi = new QCheckBox(
+        tr("Serve the browser gallery page (web + API)"), this);
+    m_webUi->setChecked(current.webUi && webAvailable);
+    m_webUi->setEnabled(webAvailable);
+    m_webUi->setToolTip(
+        webAvailable
+            ? tr("On: opening the URL shows the Box Share gallery. Off: the "
+                 "URL speaks only the Danbooru API (API-only mode).")
+            : tr("This build has no embedded Box Share page: the server is "
+                 "API only."));
+    lay->addWidget(m_webUi);
 
     auto *sources = new QGroupBox(tr("What to share"), this);
     auto *sourceLay = new QVBoxLayout(sources);
@@ -253,5 +268,10 @@ ShareOptions ShareDialog::options() const {
     if (o.bindAddress.isEmpty())
         o.bindAddress = QStringLiteral("0.0.0.0");
     o.port = m_port ? m_port->value() : 7071;
+    o.webUi = m_webUi && m_webUi->isChecked();
     return o;
+}
+
+bool ShareDialog::webUiAvailable() {
+    return ShareServer::webUiAvailable();
 }
