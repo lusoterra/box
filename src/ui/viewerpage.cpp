@@ -47,7 +47,7 @@
 ViewerPage::ViewerPage(QWidget *parent) : QWidget(parent) {
     setFocusPolicy(Qt::StrongFocus);
     auto *lay = new QVBoxLayout(this);
-    lay->setContentsMargins(8, 8, 8, 8);
+    lay->setContentsMargins(8, 2, 8, 2);
 
     // Media widgets first (toolbar buttons connect to m_image below).
     m_stack = new QStackedWidget(this);
@@ -87,6 +87,8 @@ ViewerPage::ViewerPage(QWidget *parent) : QWidget(parent) {
     connect(m_meta, &PostMetaFetcher::done, this, &ViewerPage::onMetaDone);
 
     auto *bar = new QHBoxLayout();
+    bar->setContentsMargins(0, 0, 0, 0);
+    bar->setSpacing(6);
     auto *backBtn = new QPushButton(QIcon(), tr("Back"), this);
     backBtn->setIcon(UiIcons::icon(QStringLiteral("arrow-left")));
     backBtn->setIconSize(QSize(15, 15));

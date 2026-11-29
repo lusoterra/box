@@ -1053,7 +1053,7 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
     // ── Omnibar: search + rating + source + sort + ratio + reload ──
     m_omniBar = new QWidget(this);
     auto *omniLay = new QHBoxLayout(m_omniBar);
-    omniLay->setContentsMargins(8, 6, 8, 6);
+    omniLay->setContentsMargins(8, 2, 8, 2);
     omniLay->setSpacing(6);
     m_searchEdit = new QLineEdit(this);
     m_searchEdit->setPlaceholderText(tr("Search tags… (-exclude, ~(a b) = either)"));
@@ -1867,7 +1867,7 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
     // Active-filter pills (replaces the old Active tab).
     m_pillBar = new QWidget(this);
     auto *pillLay = new QHBoxLayout(m_pillBar);
-    pillLay->setContentsMargins(8, 0, 8, 4);
+    pillLay->setContentsMargins(8, 0, 8, 2);
     m_pills = new FlowLayout(nullptr, 0, 4, 4);
     pillLay->addLayout(m_pills);
     m_pillBar->setVisible(false);
