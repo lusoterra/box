@@ -349,6 +349,9 @@ void MainWindow::updateShareStatus() {
     if (web) {
         tip += tr("Web UI: %1\n").arg(url);
         tip += tr("Danbooru API: %1/posts.json\n").arg(url);
+    } else if (ShareServer::webUiAvailable()) {
+        tip += tr("API: %1/posts.json\n").arg(url);
+        tip += tr("Browser gallery: off (API-only mode).\n");
     } else {
         tip += tr("API: %1/posts.json\n").arg(url);
         tip += tr("The Box Share web UI is not embedded in this build; "

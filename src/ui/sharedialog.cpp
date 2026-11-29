@@ -124,9 +124,13 @@ ShareDialog::ShareDialog(const ShareOptions &current, bool hydrusAvailable,
             webUi
                 ? tr("LIVE: %1 post(s). Web UI and API are being served.")
                       .arg(postCount)
-                : tr("LIVE: %1 post(s). API only; this build has no "
-                     "embedded web UI.")
-                      .arg(postCount));
+                : (webAvailable
+                       ? tr("LIVE: %1 post(s). API only; the browser gallery "
+                            "is disabled.")
+                             .arg(postCount)
+                       : tr("LIVE: %1 post(s). API only; this build has no "
+                            "embedded web UI.")
+                             .arg(postCount)));
     } else {
         m_status->setStyleSheet(QStringLiteral("color:#4a5068;"));
         m_status->setText(tr("Not sharing."));
