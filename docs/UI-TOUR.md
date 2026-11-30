@@ -1,5 +1,8 @@
 # UI tour - box (terms in `docs/GLOSSARY.md`)
 
+All dialogs (including message, progress and input boxes) widen on show
+to fit their bold title plus frame/close-button space, so the window
+manager never has to elide a title.
 Window layout, top to bottom: menubar → tab bar → omnibar → sidebar +
 grid → status bar. The status bar is a darker informational strip in
 every theme (`Theme::statusBarBackground/statusBarText`, native too),

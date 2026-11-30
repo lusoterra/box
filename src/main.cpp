@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 #include "applog.h"
+#include "dialogtitle.h"
 #include "migrations/runner.h"
 #include "settings.h"
 #include "theme.h"
@@ -95,6 +96,10 @@ int main(int argc, char *argv[]) {
     if (!qEnvironmentVariableIsSet("QT_FFMPEG_DECODING_HW_DEVICE_TYPES"))
         qputenv("QT_FFMPEG_DECODING_HW_DEVICE_TYPES", ",");
     QApplication app(argc, argv);
+    // Every dialog (message boxes, progress dialogs and the custom ones)
+    // must have room for its window title, or the WM elides it.
+    static DialogTitleFilter dialogTitleFilter;
+    app.installEventFilter(&dialogTitleFilter);
     app.setApplicationName(QStringLiteral("box")); // filesystem paths stay lowercase
     app.setApplicationDisplayName(QStringLiteral("Box"));
     // PulseAudio/PipeWire stream identity: KDE maps the stream to

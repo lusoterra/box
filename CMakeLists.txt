@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(Box VERSION 0.21.0 LANGUAGES C CXX)
+project(Box VERSION 0.21.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -54,6 +54,7 @@ add_executable(box
     src/remote/downloadqueue.cpp
     src/remote/imagecache.cpp
     src/remote/thumbloader.cpp
+    src/ui/dialogtitle.h
     src/ui/theme.cpp
     src/ui/flowlayout.cpp
     src/ui/tabbar.cpp

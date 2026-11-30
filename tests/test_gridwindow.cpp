@@ -4,13 +4,21 @@
 // asserts far rows share the single placeholder pixmap (one cache key)
 // while near rows carry real thumbs - i.e. memory stays flat.
 #include "mainwindow.h"
-#include "metadatadialog.h"
-#include "statsdialog.h"
+#include "cookiegrab.h"
+#include "dedupdialog.h"
+#include "dialogtitle.h"
+#include "downloadmanager.h"
 #include "filehash.h"
+#include "hydrusdialog.h"
 #include "hydrusstore.h"
+#include "hydrustagdialog.h"
+#include "metadatadialog.h"
 #include "netpolicy.h"
 #include "prefsdlg.h"
 #include "settings.h"
+#include "sharedialog.h"
+#include "statsdialog.h"
+#include "straydialog.h"
 #include "tabbar.h"
 
 #include <QApplication>
@@ -26,6 +34,7 @@
 #include <QGraphicsRectItem>
 #include <QHostAddress>
 #include <QImage>
+#include <QInputDialog>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -37,6 +46,7 @@
 #include <QMessageBox>
 #include <QPainter>
 #include <QPixmap>
+#include <QProgressDialog>
 #include <QPushButton>
 #include <QScrollBar>
 #include <QSettings>
@@ -51,6 +61,8 @@
 #include <QTimer>
 #include <QUrl>
 #include <QtTest>
+
+#include <utility>
 
 namespace {
 QString makeArchiveFiles(QTemporaryDir &dir, int n, bool &ok) {
@@ -1553,6 +1565,76 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(search->text().isEmpty(), 2000);
         QVERIFY(w.windowTitle().contains(QStringLiteral("order:score")));
         QVERIFY(!w.windowTitle().contains(QStringLiteral("order:score_asc")));
+    }
+
+    // Every dialog (custom, message/progress/input) must be wide enough
+    // for its title; otherwise the WM elides it ("my very b... title").
+    void dialogTitlesHaveRoom() {
+        DialogTitleFilter filter;
+        qApp->installEventFilter(&filter);
+        QVector<QDialog *> dialogs;
+        StrayTagEdit edit;
+        edit.fileName = QStringLiteral(
+            "a-rather-long-imported-document-name-for-title-testing.pdf");
+        Post stray;
+        stray.absFile = QStringLiteral("/tmp/") + edit.fileName;
+        stray.file = edit.fileName;
+        ShareOptions share;
+        share.webUi = false;
+        StatsReport report;
+        DedupDialogSources dedupSources;
+        DownloadManager downloads;
+        dialogs << new StrayDialog(false)
+                << new GalleryDlDialog(QDir::tempPath())
+                << new StrayTagDialog(edit.fileName, QString(),
+                                      Hydrus::Config(), edit)
+                << new StrayMassTagDialog({stray}, Hydrus::Config())
+                << new HydrusTagDialog(edit.fileName, QStringLiteral("Import"),
+                                       QStringList())
+                << new HydrusRefreshPreviewDialog(edit.fileName, false,
+                                                  QStringList(),
+                                                  QStringList())
+                << new MetadataDialog(Post(), QString(), QJsonObject())
+                << new ShareDialog(share, false, 0, false, false, 0,
+                                   QStringList())
+                << new StatsDialog(report)
+                << new DedupDialog(dedupSources, nullptr)
+                << new PrefsDialog(AppSettings(), nullptr)
+                << new CookieEditorDialog(QStringList())
+                << new DownloadsDialog(&downloads, QDir::tempPath());
+        for (QDialog *dlg : std::as_const(dialogs)) {
+            dlg->show();
+            QTest::qWait(5);
+            const int need = DialogTitleFilter::requiredWidthForTitle(
+                dlg, dlg->windowTitle());
+            QVERIFY2(dlg->width() >= need, qPrintable(dlg->windowTitle()));
+            dlg->close();
+            delete dlg;
+        }
+
+        // Qt's own dialogs go through the same filter.
+        QMessageBox box(QMessageBox::Information, QString(),
+                        QStringLiteral("Test body"), QMessageBox::Ok);
+        box.setWindowTitle(QStringLiteral(
+            "A very long message box title that must not be elided"));
+        QProgressDialog progress(QStringLiteral("Working"), QString(),
+                                 0, 0);
+        progress.setWindowTitle(QStringLiteral(
+            "A very long progress dialog title that must not be elided"));
+        QInputDialog input;
+        input.setWindowTitle(QStringLiteral(
+            "A very long input dialog title that must not be elided"));
+        for (QDialog *dlg : {static_cast<QDialog *>(&box),
+                             static_cast<QDialog *>(&progress),
+                             static_cast<QDialog *>(&input)}) {
+            dlg->show();
+            QTest::qWait(5);
+            const int need = DialogTitleFilter::requiredWidthForTitle(
+                dlg, dlg->windowTitle());
+            QVERIFY2(dlg->width() >= need, qPrintable(dlg->windowTitle()));
+            dlg->close();
+        }
+        qApp->removeEventFilter(&filter);
     }
 };
 

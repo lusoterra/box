@@ -17,6 +17,12 @@
 - Any UI/behavior change must update the matching `docs/*.md` in the
   same session (`docs/UI-TOUR.md` for visible changes).
 - No screenshots: describe UI textually (element names + purposes).
+- Popups (dialogs, message boxes, progress/input dialogs) must be big
+  enough for their window title and contents to render fully: never ship
+  a window the WM elides (`my very b... title`) or a cramped layout.
+  `DialogTitleFilter` (`src/ui/dialogtitle.h`, installed in `main.cpp`)
+  widens every QDialog on show; keep it in place and size new dialogs
+  from their real title/content.
 
 ## Migrations (one-time upgrades)
 

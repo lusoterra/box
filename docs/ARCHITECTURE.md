@@ -239,6 +239,11 @@ single-instance via `session.lock`).
     / binary; audio and binary get a warning but stay importable.
     Unsupported extensions render as stub cards (`isGalleryDisplayableExt`
     in `post.h`): grid badge + tooltip, viewer note with Open externally.
+  - Dialog titles: `dialogtitle.h` installs an app-level filter in
+    `main.cpp`; on Show/WindowTitleChange every `QDialog` (custom dialogs,
+    QMessageBox, QProgressDialog, QInputDialog) gets a minimum width of
+    bold-title text + 96 px frame allowance, floored at 360 px and capped
+    to the screen width.
   - `stray.h:14` `Stray`: `_Stray` folder convention; `strayresolve.h`
     `StrayResolver` + pure `parseBooruPostUrl`/`parseBooruPageHtml`/
     `postFromRaw` (Download/Add Stray link resolution: public API first,
