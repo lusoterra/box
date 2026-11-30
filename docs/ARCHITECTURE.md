@@ -232,6 +232,13 @@ single-instance via `session.lock`).
     (`:110`), `inferExplicit()` (`:122`).
   - `sidecarrefresh.h`: `SidecarRefresh::collect()` (`:24`), `SidecarBatch`
     bulk re-fetch (`:29`).
+  - Drag/drop import: `MainWindow::eventFilter` intercepts local-URL
+    drops anywhere in the window (`handleDroppedLocalPaths`,
+    `mainwindow_stray.cpp`), expands folders, then offers stray vs Hydrus
+    vs abort. `importcheck.h` classifies gallery media / document / audio
+    / binary; audio and binary get a warning but stay importable.
+    Unsupported extensions render as stub cards (`isGalleryDisplayableExt`
+    in `post.h`): grid badge + tooltip, viewer note with Open externally.
   - `stray.h:14` `Stray`: `_Stray` folder convention; `strayresolve.h`
     `StrayResolver` + pure `parseBooruPostUrl`/`parseBooruPageHtml`/
     `postFromRaw` (Download/Add Stray link resolution: public API first,
@@ -560,7 +567,9 @@ single-instance via `session.lock`).
     `<data>/hydrus`); neither is `store.db`, `downloads/`, `roots/` nor
     `tag_types.db`.
   - Import: files/folders, gallery-dl URLs (system binary, temp staging)
-    or file/folder drops on the grid. Each source is SHA-256 hashed
+    or file/folder drops from the global drop chooser (drag/drop accepts
+    unusual formats too, stored as Hydrus rows with stub cards). Each
+    source is SHA-256 hashed
     (`fileContentSha256`) and copied as `<sha256>.<ext>` (`.part` ->
     rename); an existing hash is skipped. Pixiv ugoira zips are converted
     like downloads, other archives are reported.

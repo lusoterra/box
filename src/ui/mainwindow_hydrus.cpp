@@ -67,7 +67,9 @@ bool isHydrusMedia(const QString &path) {
 // Zip is not Hydrus media by itself, but Pixiv ugoira arrives as a zip and
 // is converted before staging. Keep it in the collector so conversion gets
 // a chance; stageHydrusFiles still refuses any leftover archive.
-bool isImportCandidate(const QString &path) {
+bool isImportCandidate(const QString &path, bool allowUnusual = false) {
+    if (allowUnusual)
+        return QFileInfo(path).isFile();
     const QString ext = QFileInfo(path).suffix().toLower();
     return isHydrusMedia(path) || ext == QStringLiteral("zip");
 }
@@ -104,7 +106,8 @@ QString namespaceTitle(const QString &ns) {
     return s.toUpper();
 }
 
-QStringList collectMediaFiles(const QStringList &paths) {
+QStringList collectMediaFiles(const QStringList &paths,
+                              bool allowUnusual = false) {
     QStringList files;
     QSet<QString> seen;
     for (const QString &raw : paths) {
@@ -114,12 +117,12 @@ QStringList collectMediaFiles(const QStringList &paths) {
                             QDirIterator::Subdirectories);
             while (it.hasNext()) {
                 const QString p = it.next();
-                if (!isImportCandidate(p) || seen.contains(p))
+                if (!isImportCandidate(p, allowUnusual) || seen.contains(p))
                     continue;
                 seen.insert(p);
                 files << p;
             }
-        } else if (fi.isFile() && isImportCandidate(raw) &&
+        } else if (fi.isFile() && isImportCandidate(raw, allowUnusual) &&
                    !seen.contains(raw)) {
             seen.insert(raw);
             files << raw;
@@ -131,12 +134,13 @@ QStringList collectMediaFiles(const QStringList &paths) {
 // Worker: hash, de-duplicate by SHA-256 and copy into the hydrus folder.
 // The DB is never touched here (connections are per-thread).
 QVector<HydrusStore::StagedFile> stageHydrusFiles(
-    const QStringList &paths, const QString &destDir, QSet<QString> known) {
+    const QStringList &paths, const QString &destDir, QSet<QString> known,
+    bool allowUnusual = false) {
     QVector<HydrusStore::StagedFile> out;
     QDir().mkpath(destDir);
     for (const QString &src : paths) {
         const QFileInfo fi(src);
-        if (!fi.isFile() || !isHydrusMedia(src))
+        if (!fi.isFile() || (!allowUnusual && !isHydrusMedia(src)))
             continue;
         HydrusStore::StagedFile r;
         r.source = src;
@@ -658,7 +662,7 @@ void MainWindow::finishHydrusGallery() {
 }
 
 void MainWindow::importHydrusPaths(const QStringList &paths,
-                                   const QString &source) {
+                                   const QString &source, bool allowUnusual) {
     if (!ensureHydrusDb())
         return;
     if (m_hydrusStageWatcher || m_hydrusLookupActive) {
@@ -666,14 +670,16 @@ void MainWindow::importHydrusPaths(const QStringList &paths,
             tr("A Hydrus import or tag refresh is already running."), 4000);
         return;
     }
-    QStringList files = collectMediaFiles(paths);
+    QStringList files = collectMediaFiles(paths, allowUnusual);
     // Hydrus can store anything, but the app can only show its media
     // formats. Pixiv ugoira zips are converted like downloads; other
     // archives/layered files are reported as skipped.
     QStringList converted;
     QStringList convertErrors;
-    const QStringList zips = [&files] {
+    const QStringList zips = [&files, allowUnusual] {
         QStringList z;
+        if (allowUnusual)
+            return z; // dropped archives are stored as-is, not converted
         for (const QString &p : files) {
             if (QFileInfo(p).suffix().compare(QStringLiteral("zip"),
                                               Qt::CaseInsensitive) == 0)
@@ -824,7 +830,8 @@ void MainWindow::importHydrusPaths(const QStringList &paths,
                 }
                 startHydrusLookups(jobs);
             });
-    watcher->setFuture(QtConcurrent::run(&stageHydrusFiles, files, dest, known));
+    watcher->setFuture(QtConcurrent::run(&stageHydrusFiles, files, dest, known,
+                                        allowUnusual));
 }
 
 HydrusStore::Record MainWindow::hydrusRecordFor(const Post &p) const {

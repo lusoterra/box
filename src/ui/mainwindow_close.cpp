@@ -45,6 +45,8 @@
 #include <QDesktopServices>
 #include <QDir>
 #include <QDrag>
+#include <QDragEnterEvent>
+#include <QDropEvent>
 #include <QFile>
 #include <QFileDialog>
 #include <QFocusEvent>
@@ -254,6 +256,34 @@ void MainWindow::maybeResumeDownloads() {
 }
 
 bool MainWindow::eventFilter(QObject *o, QEvent *e) {
+    // Dropping local files anywhere in this window (grid, sidebar, viewer,
+    // even the omnibar) opens the same stray/Hydrus chooser. The app-level
+    // filter runs before the target widget can turn the URL list into text.
+    if (e->type() == QEvent::DragEnter || e->type() == QEvent::DragMove ||
+        e->type() == QEvent::Drop) {
+        auto *w = qobject_cast<QWidget *>(o);
+        auto *de = static_cast<QDropEvent *>(e);
+        if (w && w->window() == this && de->mimeData() &&
+            de->mimeData()->hasUrls()) {
+            QStringList paths;
+            bool localOnly = true;
+            for (const QUrl &u : de->mimeData()->urls()) {
+                if (!u.isLocalFile()) {
+                    localOnly = false;
+                    break;
+                }
+                const QString p = u.toLocalFile();
+                if (!p.isEmpty())
+                    paths << p;
+            }
+            if (localOnly && !paths.isEmpty()) {
+                if (e->type() == QEvent::Drop)
+                    handleDroppedLocalPaths(paths);
+                de->acceptProposedAction();
+                return true;
+            }
+        }
+    }
     // Omnibar: an empty box offers the favourite tags (no typing needed).
     // Clicking a suggestion appends it and keeps the dropdown open so a
     // whole query can be assembled with the mouse.

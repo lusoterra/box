@@ -159,6 +159,8 @@ void MainWindow::requestVisibleThumbs() {
         const QFileInfo fi(p.absFile);
         if (!fi.exists())
             return;
+        if (!isGalleryDisplayableExt(p.ext))
+            return; // stub card: no decoder will ever produce a thumb
         const qint64 mtime = fi.lastModified().toMSecsSinceEpoch();
         const QString key = p.absFile + u'|' + QString::number(mtime);
         if (m_thumbCache.contains(key))

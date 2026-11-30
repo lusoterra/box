@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(Box VERSION 0.20.2 LANGUAGES C CXX)
+project(Box VERSION 0.21.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -22,6 +22,7 @@ add_executable(box
     src/library/tagtypes.cpp
     src/library/tagcountcache.cpp
     src/library/mediasize.cpp
+    src/library/importcheck.h
     src/remote/postmeta.cpp
     src/remote/tempmedia.cpp
     src/engines/boorutypes.h

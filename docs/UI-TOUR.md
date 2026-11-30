@@ -294,6 +294,8 @@ still closes it.
 ## 11-viewer - same-window post viewer (`ViewerPage`, `src/ui/viewerpage.cpp`)
 The toolbar sits with a compact 2 px top/bottom margin (no inner box
 padding) so it hugs the tab bar and the media area.
+Unsupported imported formats (PDF, text, audio, binaries) show a stub
+with the file type and an `Open externally` hint instead of a decoder.
 Toolbar: `Back`, `‹ 8 / 40 ›` stepping, `Fit`, `100%`, `Variants`
 (parent/child family search; opens the family in a NEW tab so the
 original post and its tab stay browsable; shown only when the API exposes
@@ -602,6 +604,14 @@ built-in resolver best-effort), `Favourite
 only` (same resolution, but only a favourites row: no media download;
 the file URL is kept so the card/viewer can stream and a later download
 can link it), `Import files…` (local copy-in, hashed names), `Close`.
+Dropping local files/folders anywhere on the window opens one chooser:
+`Add as stray` (copy into `_Stray`, any file type), `Add to Hydrus tab`
+(shown only when the tab is enabled; drag/drop also accepts files Hydrus
+stores but Box cannot render), or `Abort`. Audio and unrecognised binary
+data trigger a warning in the same dialog; PDFs, text, archives and other
+documents are accepted silently. Formats Box cannot render get a stub
+card (extension badge + tooltip) and the post view says to use
+`Open externally` instead of trying a decoder.
 Direct image/video links pass straight to the downloader. Recognised
 post-page URLs (Danbooru/HyBooru `/posts/<id>`, Moebooru
 `/post/show/<id>`, Shimmie/Nuuru `/post/view/<id>`, Szurubooru

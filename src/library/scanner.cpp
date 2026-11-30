@@ -3,6 +3,7 @@
 #include "explicittags.h"
 #include "filehash.h"
 #include "metaparser.h"
+#include "stray.h"
 
 #include <QDirIterator>
 #include <QFile>
@@ -22,6 +23,19 @@ const QStringList &Scanner::mediaExtensions() {
 }
 
 namespace {
+
+// _Stray accepts any dropped file (PDF, text, audio, ...), so its rows
+// must survive the media-extension filter and render as stub cards. The
+// sidecar/JSON companions are never rows.
+bool isStrayExtra(const QString &path) {
+    if (!Stray::isStrayPath(path))
+        return false;
+    const QFileInfo fi(path);
+    if (fi.fileName().startsWith(u'.'))
+        return false;
+    const QString ext = fi.suffix().toLower();
+    return !ext.isEmpty() && ext != QStringLiteral("json");
+}
 
 bool loadSidecar(const QString &path, Post &post) {
     QFile f(path);
@@ -186,7 +200,8 @@ QVector<Post> Scanner::scan(const QString &root, Scanner *owner, bool useCache,
                              QDirIterator::Subdirectories);
         while (counter.hasNext()) {
             counter.next();
-            if (exts.contains(counter.fileInfo().suffix().toLower()))
+            if (exts.contains(counter.fileInfo().suffix().toLower()) ||
+                isStrayExtra(counter.filePath()))
                 mediaPaths.append(counter.filePath());
         }
     }
@@ -204,7 +219,7 @@ QVector<Post> Scanner::scan(const QString &root, Scanner *owner, bool useCache,
             continue;
         QFileInfo fi(absIn);
         const QString suffix = fi.suffix().toLower();
-        if (!exts.contains(suffix))
+        if (!exts.contains(suffix) && !isStrayExtra(fi.absoluteFilePath()))
             continue;
 
         // One-time md5 repair (may rename the file + sidecar on disk).

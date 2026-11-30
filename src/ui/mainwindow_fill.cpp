@@ -177,6 +177,15 @@ void MainWindow::fillModel() {
             kind = QStringLiteral("video");
         else if (p.ext == QStringLiteral("gif"))
             kind = QStringLiteral("GIF");
+        else if (!isGalleryDisplayableExt(p.ext)) {
+            kind = p.ext.isEmpty() ? QStringLiteral("FILE")
+                                   : p.ext.toUpper().left(4);
+            item->setToolTip(
+                tr("%1 file - Box cannot render this format. Open it "
+                   "externally from the post view.")
+                    .arg(p.ext.isEmpty() ? tr("Unrecognised")
+                                         : p.ext.toUpper()));
+        }
         item->setData(kind, Qt::UserRole + 2);
         item->setData(QStringLiteral("%1%2")
                           .arg(p.score > 0 ? QStringLiteral("+") : QStringLiteral(""))
@@ -266,7 +275,9 @@ void MainWindow::fillModel() {
         item->setEditable(false);
         // The tooltip stays on the post page even after a download
         // links the row to disk; strays (no post URL) keep the file.
-        item->setToolTip(!p.postUrl.isEmpty() ? p.postUrl : p.file);
+        // Unsupported formats keep the "open externally" hint above.
+        if (isGalleryDisplayableExt(p.ext))
+            item->setToolTip(!p.postUrl.isEmpty() ? p.postUrl : p.file);
         m_model->appendRow(item);
     }
     m_model->blockSignals(false);

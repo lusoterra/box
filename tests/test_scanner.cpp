@@ -146,6 +146,25 @@ private slots:
         QCOMPARE(paths.size(), n);
     }
 
+    void strayAcceptsAnyDroppedExtension() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QDir().mkpath(dir.filePath(QStringLiteral("_Stray")));
+        writeFile(dir.filePath(QStringLiteral("_Stray/_Stray_doc.pdf")),
+                  QByteArray("%PDF-1.4\n"));
+        writeFile(dir.filePath(QStringLiteral("_Stray/_Stray_doc.json")),
+                  QByteArray("{\"stray\":true}"));
+        // A PDF outside _Stray stays out of normal archive scans.
+        QDir().mkpath(dir.filePath(QStringLiteral("Site")));
+        writeFile(dir.filePath(QStringLiteral("Site/readme.pdf")),
+                  QByteArray("%PDF-1.4\n"));
+        const QVector<Post> posts =
+            Scanner::scan(dir.path(), nullptr, false);
+        QCOMPARE(posts.size(), 1);
+        QCOMPARE(posts.first().ext, QStringLiteral("pdf"));
+        QVERIFY(posts.first().absFile.contains(QStringLiteral("_Stray")));
+    }
+
     void mediaExtensionsGaps() {
         const QStringList exts = Scanner::mediaExtensions();
         QVERIFY(!exts.isEmpty());

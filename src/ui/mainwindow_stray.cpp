@@ -9,6 +9,7 @@
 #include "gallerydl.h"
 #include "hydrusdialog.h"
 #include "imagecache.h"
+#include "importcheck.h"
 #include "losnimport.h"
 #include "metaparser.h"
 #include "prefsdlg.h"
@@ -43,6 +44,7 @@
 #include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
+#include <QDirIterator>
 #include <QDrag>
 #include <QFile>
 #include <QFileDialog>
@@ -216,6 +218,93 @@ void MainWindow::openStrayDialog() {
     });
     dlg->show();
     dlg->raise();
+}
+
+void MainWindow::handleDroppedLocalPaths(const QStringList &paths) {
+    QStringList files;
+    QSet<QString> seen;
+    for (const QString &raw : paths) {
+        const QFileInfo fi(raw);
+        if (fi.isDir()) {
+            QDirIterator it(fi.absoluteFilePath(), QDir::Files,
+                            QDirIterator::Subdirectories);
+            while (it.hasNext()) {
+                const QString p = it.next();
+                if (!seen.contains(p)) {
+                    seen.insert(p);
+                    files << p;
+                }
+            }
+        } else if (fi.isFile() && !seen.contains(fi.absoluteFilePath())) {
+            seen.insert(fi.absoluteFilePath());
+            files << fi.absoluteFilePath();
+        }
+    }
+    if (files.isEmpty()) {
+        statusBar()->showMessage(tr("No files to import"), 4000);
+        return;
+    }
+
+    QStringList audio;
+    QStringList binary;
+    for (const QString &p : std::as_const(files)) {
+        switch (classifyDroppedFile(p)) {
+        case DropImportKind::GalleryMedia:
+        case DropImportKind::Document:
+            break;
+        case DropImportKind::Audio:
+            audio << QFileInfo(p).fileName();
+            break;
+        case DropImportKind::Binary:
+            binary << QFileInfo(p).fileName();
+            break;
+        }
+    }
+    auto sample = [](const QStringList &names) {
+        QStringList shown = names.mid(0, 3);
+        if (names.size() > shown.size())
+            shown << QObject::tr("…");
+        return shown.join(QStringLiteral(", "));
+    };
+
+    QMessageBox box(this);
+    box.setWindowTitle(tr("Import dropped files"));
+    box.setIcon((audio.isEmpty() && binary.isEmpty()) ? QMessageBox::Question
+                                                      : QMessageBox::Warning);
+    QString text = tr("%n file(s) are ready to import.", "", int(files.size()));
+    if (!audio.isEmpty() || !binary.isEmpty()) {
+        QStringList kinds;
+        if (!audio.isEmpty())
+            kinds << tr("audio (%1)").arg(sample(audio));
+        if (!binary.isEmpty())
+            kinds << tr("unrecognised binary data (%1)").arg(sample(binary));
+        text += QStringLiteral("\n\n") +
+                tr("Warning: these look like %1. Box is a gallery/booru "
+                   "viewer, not a media player: they are imported as "
+                   "placeholder cards you can open externally.")
+                    .arg(kinds.join(tr(" and ")));
+    }
+    text += QStringLiteral("\n\n") +
+            tr("Formats Box cannot render (PDF, text, audio, …) get a stub "
+               "card; use Open externally to view them in your own app. "
+               "Choose where these files should go:");
+    box.setText(text);
+    QPushButton *stray = box.addButton(tr("Add as stray"),
+                                       QMessageBox::AcceptRole);
+    QPushButton *hydrus = nullptr;
+    if (m_settings.hydrusTab) {
+        hydrus = box.addButton(tr("Add to Hydrus tab"),
+                               QMessageBox::ActionRole);
+    }
+    QPushButton *abort = box.addButton(tr("Abort"), QMessageBox::RejectRole);
+    box.setDefaultButton(stray);
+    box.exec();
+    if (box.clickedButton() == stray)
+        importStrayFiles(files);
+    else if (hydrus && box.clickedButton() == hydrus)
+        importHydrusPaths(files, QString(), true);
+    else if (box.clickedButton() == abort)
+        statusBar()->showMessage(tr("Import cancelled"), 4000);
 }
 
 void MainWindow::importStrayFiles(const QStringList &paths) {

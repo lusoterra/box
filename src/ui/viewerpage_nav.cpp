@@ -2,6 +2,7 @@
 
 #include "imagecache.h"
 #include "remotesource.h"
+#include "ugoioconvert.h"
 #include "uicons.h"
 #include "webdlbackend.h"
 
@@ -130,6 +131,14 @@ void ViewerPage::preloadNeighbours() {
 
 void ViewerPage::showCurrent() {
     const Post &p = m_posts[m_row];
+    // A dropped .zip is only an animated ugoira when its bytes say so;
+    // other archives stay stub cards instead of confusing the unzipper.
+    const bool localZipNotUgoira =
+        p.ext == QStringLiteral("zip") && !p.isRemote &&
+        !p.absFile.isEmpty() && QFileInfo::exists(p.absFile) &&
+        !Ugoira::looksLikeUgoiraZip(p.absFile);
+    const bool unsupported =
+        localZipNotUgoira || !isGalleryDisplayableExt(p.ext);
     m_posLabel->setText(tr("%1 / %2").arg(m_row + 1).arg(m_posts.size()));
     m_prevBtn->setEnabled(m_row > 0);
     m_nextBtn->setEnabled(m_row + 1 < m_posts.size());
@@ -218,7 +227,7 @@ void ViewerPage::showCurrent() {
             }
             m_video->setFile(p.absFile);
         }
-    } else if (isUgoiraPost(p)) {
+    } else if (isUgoiraPost(p) && !unsupported) {
         // Danbooru/Pixiv ugoira: the original is a zip. The site plays it
         // by unpacking frames client-side; do the same, lazily per frame,
         // instead of handing the zip to an image decoder (blank viewer).
@@ -256,6 +265,21 @@ void ViewerPage::showCurrent() {
         } else {
             m_gif->setUgoiraZip(p.absFile);
         }
+    } else if (unsupported) {
+        // Imported oddities (PDF, text, audio, binaries): keep the row and
+        // its metadata, but never hand it to an image/video decoder. The
+        // toolbar's Open externally button (and the context menu) already
+        // opens the system default app.
+        m_loadBar->setVisible(false);
+        m_loadInfo->setVisible(false);
+        m_stack->setCurrentWidget(m_image);
+        m_image->setImage(QImage());
+        const QString kind = p.ext.isEmpty()
+                                 ? tr("This file")
+                                 : tr("A .%1 file").arg(p.ext.toUpper());
+        showNote(tr("%1 is not rendered by Box. Use Open externally to view "
+                    "it in your default app.")
+                     .arg(kind));
     } else if (p.ext == QStringLiteral("gif")) {
         m_loadBar->setVisible(false);
         m_loadInfo->setVisible(false);

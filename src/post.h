@@ -125,6 +125,17 @@ inline const QStringList &stillImageExts() {
         QStringLiteral("svg")};
     return exts;
 }
+// Formats the viewer/grid can actually render. Empty is treated as
+// displayable (some remote endpoints carry no extension and still answer
+// image bytes); everything else is an import accepted with a stub card.
+inline bool isGalleryDisplayableExt(const QString &ext) {
+    const QString e = ext.trimmed().toLower();
+    if (e.isEmpty())
+        return true;
+    return isVideoExt(e) || e == QStringLiteral("gif") ||
+           gifLikeExts().contains(e) || stillImageExts().contains(e) ||
+           e == QStringLiteral("zip");
+}
 inline bool mediaFilterMatchesExt(const QString &filter, const QString &ext) {
     const QString f = filter.trimmed().toLower();
     if (f.isEmpty() || f == QStringLiteral("all"))

@@ -1400,14 +1400,7 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
     connect(m_grid, &QListView::customContextMenuRequested, this,
             &MainWindow::showGridMenu);
     connect(m_grid, &GridView::localPathsDropped, this,
-            [this](const QStringList &paths) {
-                if (isHydrusTab())
-                    importHydrusPaths(paths, QString());
-                else
-                    statusBar()->showMessage(
-                        tr("Drop files onto a Hydrus tab to import them."),
-                        4000);
-            });
+            &MainWindow::handleDroppedLocalPaths);
     connect(m_thumbs, &ThumbLoader::thumbnailReady, this, &MainWindow::onThumbnailReady);
     connect(m_thumbs, &ThumbLoader::thumbnailQueued, this,
             &MainWindow::onThumbQueued);
@@ -2037,6 +2030,8 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
     });
     statusBar()->showMessage(tr("Ready"));
     statusBar()->installEventFilter(this); // click errors -> response viewer
+    setAcceptDrops(true);
+    qApp->installEventFilter(this); // local-file drops anywhere in the window
 
     m_placeholder = QPixmap(kBoxW, kBoxW);
     m_placeholder.fill(QColor(0x1e, 0x21, 0x30));

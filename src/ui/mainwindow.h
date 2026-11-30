@@ -365,6 +365,9 @@ private slots:
     void runGalleryDl(const QStringList &urls);
     void startGalleryFlight(QSharedPointer<GalleryChain> chain);
     void importStrayFiles(const QStringList &paths);
+    // Files/folders dropped anywhere on the window: ask stray vs Hydrus,
+    // warn on audio/binary, then import.
+    void handleDroppedLocalPaths(const QStringList &paths);
     void editStrayTags(const Post &post);
     void applyStrayTagEdits(const QVector<StrayTagEdit> &edits);
     // Push freshly written sidecar tags into every in-memory row (index,
@@ -468,7 +471,8 @@ private slots:
     void importHydrusFolder();
     void importHydrusUrls();
     // Stage + copy into the hydrus media folder, then look tags up.
-    void importHydrusPaths(const QStringList &paths, const QString &source);
+    void importHydrusPaths(const QStringList &paths, const QString &source,
+                           bool allowUnusual = false);
     void startHydrusLookups(const QList<HydrusLookupJob> &jobs);
     void nextHydrusLookup();
     // Store one fetched tag set (after optional hydd count masking),
