@@ -120,17 +120,35 @@ void MainWindow::onCompleterActivated(const QString &text) {
     QTimer::singleShot(0, this, [this] { m_suppressNextReturn = false; });
 }
 
+bool MainWindow::suggestionAllowed(const QString &text) const {
+    if (text.isEmpty())
+        return false;
+    const QString bare = QueryOr::suggestBare(m_searchEdit->text());
+    if (text != bare)
+        return true;
+    // Typing a complete tag (order:score) makes that exact row a real
+    // suggestion, not an incomplete prefix. Only skip an exact-token row
+    // that did not come from our own model (a synthetic QCompleter row).
+    if (!m_completeModel)
+        return false;
+    for (int i = 0; i < m_completeModel->rowCount(); ++i) {
+        const QStandardItem *item = m_completeModel->item(i);
+        if (item && item->text() == text)
+            return true;
+    }
+    return false;
+}
+
 QString MainWindow::highlightedSuggestion() const {
     if (!m_completer || !m_completer->popup() || m_suggestionRow < 0)
         return {};
     QAbstractItemModel *model = m_completer->popup()->model();
     if (!model)
         return {};
-    const QString bare = QueryOr::suggestBare(m_searchEdit->text());
     for (int r = m_suggestionRow; r < model->rowCount(); ++r) {
         const QString text =
             model->index(r, 0).data(Qt::DisplayRole).toString();
-        if (!text.isEmpty() && text != bare)
+        if (suggestionAllowed(text))
             return text;
     }
     return {};

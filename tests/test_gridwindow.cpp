@@ -16,6 +16,7 @@
 #include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QCompleter>
 #include <QDateTime>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -1491,6 +1492,67 @@ private slots:
         const QJsonDocument doc = QJsonDocument::fromJson(all.mid(bodyAt + 4));
         QVERIFY(doc.isArray());
         QCOMPARE(doc.array().size(), 2);
+    }
+
+    // Typing an exact tag that is also a suggestion (order:score) and
+    // pressing Down+Enter must commit that tag, not jump to the next
+    // prefix match (order:score_asc).
+    void omnibarExactSuggestionKeepsArrowSelection() {
+        QTemporaryDir xdg;
+        QVERIFY(xdg.isValid());
+        qputenv("XDG_CONFIG_HOME", xdg.filePath("config").toUtf8());
+        qputenv("XDG_DATA_HOME", xdg.filePath("data").toUtf8());
+        qputenv("XDG_CACHE_HOME", xdg.filePath("cache").toUtf8());
+        QDir().mkpath(xdg.filePath("config/box"));
+        QTemporaryDir archive;
+        QVERIFY(archive.isValid());
+        QImage img(32, 32, QImage::Format_RGB32);
+        img.fill(QColor(100, 140, 200));
+        const QString pic = archive.filePath(QStringLiteral("pic.png"));
+        QVERIFY(img.save(pic));
+        QJsonObject sidecar;
+        sidecar[QStringLiteral("id")] = 1;
+        sidecar[QStringLiteral("tag_string")] =
+            QStringLiteral("order:score order:score_asc order:score_desc");
+        sidecar[QStringLiteral("rating")] = QStringLiteral("g");
+        QFile f(archive.filePath(QStringLiteral("pic.json")));
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(QJsonDocument(sidecar).toJson(QJsonDocument::Compact));
+        f.close();
+
+        MainWindow w(archive.path(), true);
+        w.show();
+        GridView *grid = w.findChild<GridView *>();
+        QVERIFY(grid);
+        for (int i = 0; i < 100 && rowCount(grid) < 1; ++i)
+            QTest::qWait(20);
+        QVERIFY(rowCount(grid) >= 1);
+
+        QLineEdit *search = nullptr;
+        for (QLineEdit *edit : w.findChildren<QLineEdit *>()) {
+            if (edit->placeholderText().contains(QStringLiteral("Search tags")))
+                search = edit;
+        }
+        QVERIFY(search);
+        QCompleter *completer = search->completer();
+        QVERIFY(completer);
+        search->setFocus();
+        QTest::keyClicks(search, QStringLiteral("order:score"));
+        QTRY_VERIFY_WITH_TIMEOUT(completer->popup()->isVisible(), 3000);
+        QAbstractItemModel *m = completer->popup()->model();
+        QVERIFY(m && m->rowCount() > 1);
+        bool exact = false;
+        for (int r = 0; r < m->rowCount(); ++r) {
+            if (m->index(r, 0).data(Qt::DisplayRole).toString() ==
+                QStringLiteral("order:score"))
+                exact = true;
+        }
+        QVERIFY(exact);
+        QTest::keyClick(completer->popup(), Qt::Key_Down);
+        QTest::keyClick(completer->popup(), Qt::Key_Return);
+        QTRY_VERIFY_WITH_TIMEOUT(search->text().isEmpty(), 2000);
+        QVERIFY(w.windowTitle().contains(QStringLiteral("order:score")));
+        QVERIFY(!w.windowTitle().contains(QStringLiteral("order:score_asc")));
     }
 };
 

@@ -313,11 +313,9 @@ bool MainWindow::eventFilter(QObject *o, QEvent *e) {
             }
         } else if (e->type() == QEvent::KeyPress) {
             const int key = static_cast<QKeyEvent *>(e)->key();
-            // QCompleter's completion model prepends the typed token as
-            // row 0 (e.g. "ro"), so a plain Down/Enter picked that row and
-            // committed the incomplete prefix instead of the suggestion.
-            // Navigation skips any row whose text equals the token.
-            const QString bare = QueryOr::suggestBare(m_searchEdit->text());
+            // Rows are real unless they are a synthetic QCompleter prefix
+            // row. An exact match typed by the user is a real suggestion
+            // (order:score), so it must stay selectable.
             auto realRow = [&](int from) -> int {
                 if (!popup->model())
                     return -1;
@@ -327,10 +325,18 @@ bool MainWindow::eventFilter(QObject *o, QEvent *e) {
                                              ->index(r, 0)
                                              .data(Qt::DisplayRole)
                                              .toString();
-                    if (!text.isEmpty() && text != bare)
+                    if (suggestionAllowed(text))
                         return r;
                 }
                 return -1;
+            };
+            auto selectRow = [&](int row) {
+                if (row < 0)
+                    return;
+                m_suggestionRow = row;
+                const QModelIndex idx = popup->model()->index(row, 0);
+                popup->setCurrentIndex(idx);
+                popup->scrollTo(idx, QAbstractItemView::PositionAtCenter);
             };
             if (key == Qt::Key_Return || key == Qt::Key_Enter) {
                 QModelIndex idx;
@@ -341,17 +347,22 @@ bool MainWindow::eventFilter(QObject *o, QEvent *e) {
                     idx = m_completer->currentIndex();
                 if (!idx.isValid())
                     idx = popup->currentIndex();
-                if (idx.isValid() &&
-                    idx.data(Qt::DisplayRole).toString() != bare) {
+                const QString text =
+                    idx.isValid()
+                        ? idx.data(Qt::DisplayRole).toString()
+                        : QString();
+                if (suggestionAllowed(text)) {
                     popup->hide();
-                    onCompleterActivated(idx.data(Qt::DisplayRole).toString());
+                    onCompleterActivated(text);
                     return true;
                 }
             } else if (key == Qt::Key_Down) {
-                m_suggestionRow = realRow(m_suggestionRow < 0 ? 0
-                                                             : m_suggestionRow + 1);
+                selectRow(realRow(m_suggestionRow < 0 ? 0
+                                                      : m_suggestionRow + 1));
+                return true; // one row per press, visual = committed row
             } else if (key == Qt::Key_Up) {
-                m_suggestionRow = realRow(qMax(0, m_suggestionRow - 1));
+                selectRow(realRow(qMax(0, m_suggestionRow - 1)));
+                return true;
             } else if (key == Qt::Key_Escape) {
                 popup->hide();
                 return true;

@@ -395,9 +395,12 @@ private slots:
     // matching positive pill, repeats are ignored.
     void mergeActiveTags(const QStringList &tokens);
     void onCompleterActivated(const QString &text);
-    // Tag highlighted with Up/Down in the suggestion popup (skips the
-    // typed token row QCompleter prepends). Empty when none.
+    // Tag highlighted with Up/Down in the suggestion popup. Empty when
+    // none. Exact matches for the typed token are valid suggestions when
+    // they come from our model (e.g. order:score); only a synthetic
+    // QCompleter prefix row is skipped.
     QString highlightedSuggestion() const;
+    bool suggestionAllowed(const QString &text) const;
     void removeQueryGroup(int gi); // drop one OR-group card, keep the rest
     static QString canonicalQuery(const QStringList &andTokens,
                                   const QList<QStringList> &groups);
