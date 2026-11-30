@@ -7,11 +7,16 @@
 
 #include <QApplication>
 #include <QCommandLineParser>
+#include <QCryptographicHash>
 #include <QDir>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QIcon>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QLibraryInfo>
+#include <QLocalServer>
+#include <QLocalSocket>
 #include <QLockFile>
 #include <QMessageBox>
 #include <QPushButton>
@@ -19,6 +24,7 @@
 #include <QSettings>
 #include <QLocale>
 #include <QTranslator>
+#include <QWindow>
 
 namespace {
 void applyStartupTheme(QApplication &app, const AppSettings &s,
@@ -39,6 +45,18 @@ int cliError(const QString &msg) {
     if (QGuiApplication::platformName() != QStringLiteral("offscreen"))
         QMessageBox::warning(nullptr, QStringLiteral("Box"), msg);
     return 1;
+}
+
+// Per-user handoff socket for the already-running instance. Clicking a
+// pinned panel launcher (or opening a folder) starts a second process;
+// it should raise/reuse the live window instead of exiting silently.
+QString instanceServerName() {
+    const QByteArray hash =
+        QCryptographicHash::hash(appDataDir().toUtf8(),
+                                 QCryptographicHash::Sha1)
+            .toHex()
+            .left(20);
+    return QStringLiteral("box-") + QString::fromLatin1(hash);
 }
 } // namespace
 
@@ -192,6 +210,25 @@ int main(int argc, char *argv[]) {
     QDir().mkpath(appDataDir());
     static QLockFile appLock(appDataDir() + QStringLiteral("/session.lock"));
     if (!appLock.tryLock()) {
+        // A second launch (pinned launcher, "open with", folder link) is
+        // a request to bring the live window forward. Folders handed over
+        // through %F open as a tab there.
+        QLocalSocket socket;
+        socket.connectToServer(instanceServerName());
+        if (socket.waitForConnected(1000)) {
+            QJsonObject request;
+            const QStringList pos = cli.positionalArguments();
+            if (!pos.isEmpty()) {
+                const QFileInfo fi(pos.first());
+                if (!fi.absoluteFilePath().isEmpty())
+                    request[QStringLiteral("root")] = fi.absoluteFilePath();
+            }
+            socket.write(QJsonDocument(request).toJson(QJsonDocument::Compact));
+            socket.write("\n");
+            socket.waitForBytesWritten(1000);
+            socket.disconnectFromServer();
+            return 0;
+        }
         return cliError(QCoreApplication::translate(
             "CommandLine", "Box is already running."));
     }
@@ -326,5 +363,51 @@ int main(int argc, char *argv[]) {
 
     MainWindow w(root, rootExplicit);
     w.show();
+    // Accept handoffs from later launches. Created after the window so a
+    // request can never arrive before there is something to raise.
+    QLocalServer instanceServer;
+    const QString serverName = instanceServerName();
+    QLocalServer::removeServer(serverName); // stale socket from a crash
+    if (instanceServer.listen(serverName)) {
+        QObject::connect(&instanceServer, &QLocalServer::newConnection,
+                         &instanceServer, [&instanceServer, &w] {
+            while (QLocalSocket *s = instanceServer.nextPendingConnection()) {
+                const auto handle = [s, &w] {
+                    if (s->property("handled").toBool())
+                        return;
+                    QByteArray buf = s->property("buf").toByteArray();
+                    buf += s->readAll();
+                    s->setProperty("buf", buf);
+                    const bool closed =
+                        s->state() == QLocalSocket::UnconnectedState;
+                    if (!buf.endsWith('\n') && !closed)
+                        return; // wait for the rest of the tiny frame
+                    s->setProperty("handled", true);
+                    const QJsonObject request =
+                        QJsonDocument::fromJson(buf.trimmed()).object();
+                    if (w.isMinimized())
+                        w.setWindowState(w.windowState() &
+                                         ~Qt::WindowMinimized);
+                    w.show();
+                    QWidget *front = QApplication::activeModalWidget();
+                    if (!front)
+                        front = &w;
+                    front->raise();
+                    front->activateWindow();
+                    if (front->windowHandle())
+                        front->windowHandle()->requestActivate();
+                    const QString handedRoot =
+                        request.value(QStringLiteral("root")).toString();
+                    if (!handedRoot.isEmpty())
+                        QMetaObject::invokeMethod(
+                            &w, "openPath", Q_ARG(QString, handedRoot));
+                    s->disconnectFromServer();
+                    s->deleteLater();
+                };
+                QObject::connect(s, &QLocalSocket::readyRead, s, handle);
+                QObject::connect(s, &QLocalSocket::disconnected, s, handle);
+            }
+        });
+    }
     return app.exec();
 }

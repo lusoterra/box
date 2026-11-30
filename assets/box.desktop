@@ -12,3 +12,4 @@ Terminal=false
 Categories=Graphics;Viewer;
 MimeType=inode/directory;
 StartupWMClass=box
+SingleMainWindow=true

@@ -5,10 +5,12 @@ local Hydrus library. Local archives are read-only; downloads + favourites
 feed back into offline browsing. The Hydrus tab is a separate, isolated
 library (`hydrus.db` + a Hydrus media folder) that never touches the
 booru favourites/downloads/scan caches. Entry: `src/main.cpp:40` (`box`,
-single-instance via `session.lock`).
+single-instance via `session.lock`; a second launch hands its root
+path over a per-user `QLocalServer` and raises/activates the live window
+instead of just exiting).
 
-- Process/thread model: one GUI-thread process (second copy exits,
-  `src/main.cpp:112`). Close is instant: `closeEvent` (`mainwindow.cpp`)
+- Process/thread model: one GUI-thread process (second copy hands off,
+  `src/main.cpp`). Close is instant: `closeEvent` (`mainwindow.cpp`)
   hides + blanks the stage first, cancels scans/downloads/fetchers/thumb
   work, then persists - teardown waits never hold the event open.
   - `Scanner::scan` is blocking, run via `QtConcurrent::run`

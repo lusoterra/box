@@ -22,7 +22,10 @@ profile makes no network requests: favicons and the Chromium capture
 profile are built only after the first explicit browse/download/Hydrus
 action (`NetworkPolicy`). A missing configured storage folder still warns first (Use defaults / Change
 folders / Quit), and a moved data folder re-runs the upgrades for the
-new location on Apply.
+new location on Apply. Launching Box again (pinned panel launcher,
+`%F` folder from the file manager, or any second copy) hands off to the
+live instance: it raises/activates that window and opens a passed folder
+as a new local tab. A second process never stays alive.
 
 ## 01-welcome - home tab (`WelcomePage`, `src/ui/welcomepage.cpp`)
 Tab 0, shown when no tab is active. From top: app icon + `Box` title,
