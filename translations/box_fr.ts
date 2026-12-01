@@ -1608,7 +1608,7 @@ Seules les entrées favorites sont retirées ; les fichiers téléchargés reste
     <message>
         <location filename="../src/ui/mainwindow.cpp" line="1455"/>
         <location filename="../src/ui/mainwindow.cpp" line="1465"/>
-        <location filename="../src/ui/mainwindow_misc.cpp" line="208"/>
+        <location filename="../src/ui/mainwindow_misc.cpp" line="213"/>
         <source>Tag API rate-limited - pausing briefly…</source>
         <translation>API de tags limitée - pause momentanée…</translation>
     </message>
@@ -2184,63 +2184,63 @@ Démarrer le lot ?</translation>
         <translation>Clé API Gelbooru requise (Préférences → Gestionnaire de boorus)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_misc.cpp" line="146"/>
+        <location filename="../src/ui/mainwindow_misc.cpp" line="151"/>
         <source>Open an archive first</source>
         <translation>Ouvrez d&apos;abord une archive</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_misc.cpp" line="157"/>
+        <location filename="../src/ui/mainwindow_misc.cpp" line="162"/>
         <source>Updating tag categories</source>
         <translation>Mise à jour des catégories de tags</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_misc.cpp" line="165"/>
+        <location filename="../src/ui/mainwindow_misc.cpp" line="170"/>
         <source>Starting…</source>
         <translation>Démarrage…</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_sites.cpp" line="233"/>
-        <location filename="../src/ui/mainwindow_misc.cpp" line="172"/>
+        <location filename="../src/ui/mainwindow_misc.cpp" line="177"/>
         <location filename="../src/ui/mainwindow_share.cpp" line="185"/>
         <location filename="../src/ui/mainwindow_share.cpp" line="188"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_misc.cpp" line="161"/>
+        <location filename="../src/ui/mainwindow_misc.cpp" line="166"/>
         <source>Verdicts are shared across tabs and booru types: each tag is fetched once, ever.</source>
         <translation>Les verdicts sont partagés entre onglets et types de booru : chaque tag est récupéré une seule fois.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_misc.cpp" line="188"/>
-        <location filename="../src/ui/mainwindow_misc.cpp" line="222"/>
-        <location filename="../src/ui/mainwindow_misc.cpp" line="314"/>
+        <location filename="../src/ui/mainwindow_misc.cpp" line="193"/>
+        <location filename="../src/ui/mainwindow_misc.cpp" line="227"/>
+        <location filename="../src/ui/mainwindow_misc.cpp" line="319"/>
         <source>Close</source>
         <translation>Fermer</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_misc.cpp" line="219"/>
+        <location filename="../src/ui/mainwindow_misc.cpp" line="224"/>
         <source>Done with %1 failures - retry on the next update.</source>
         <translation>Terminé avec %1 échecs - nouvel essai à la prochaine mise à jour.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_misc.cpp" line="221"/>
-        <location filename="../src/ui/mainwindow_misc.cpp" line="320"/>
+        <location filename="../src/ui/mainwindow_misc.cpp" line="226"/>
+        <location filename="../src/ui/mainwindow_misc.cpp" line="325"/>
         <source>All categories up to date.</source>
         <translation>Toutes les catégories sont à jour.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_misc.cpp" line="318"/>
+        <location filename="../src/ui/mainwindow_misc.cpp" line="323"/>
         <source>Categorized %1 tags from Hydrus namespaces.</source>
         <translation>%1 tags catégorisés depuis les espaces de noms Hydrus.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_misc.cpp" line="329"/>
+        <location filename="../src/ui/mainwindow_misc.cpp" line="334"/>
         <source>No classifier backend selected; %1 tag(s) left unchanged.</source>
         <translation>Aucun backend de classification sélectionné ; %1 tag(s) inchangé(s).</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_misc.cpp" line="332"/>
+        <location filename="../src/ui/mainwindow_misc.cpp" line="337"/>
         <source>Hydrus namespaces resolved %1 tag(s); %2 have no namespaced match.</source>
         <translation>Les espaces de noms Hydrus ont résolu %1 tag(s) ; %2 sans correspondance.</translation>
     </message>
@@ -2476,13 +2476,13 @@ Continuer reprend la file (les fichiers déjà terminés sont ignorés). Supprim
     <message>
         <location filename="../src/ui/mainwindow_classify.cpp" line="289"/>
         <location filename="../src/ui/mainwindow_scan.cpp" line="327"/>
-        <location filename="../src/ui/mainwindow_misc.cpp" line="345"/>
+        <location filename="../src/ui/mainwindow_misc.cpp" line="350"/>
         <source>Classifying %1 untyped tags…</source>
         <translation>Classification de %1 tags non typés…</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_classify.cpp" line="373"/>
-        <location filename="../src/ui/mainwindow_misc.cpp" line="204"/>
+        <location filename="../src/ui/mainwindow_misc.cpp" line="209"/>
         <source>Classifying tags… %1 / %2</source>
         <translation>Classification des tags… %1 / %2</translation>
     </message>
@@ -2506,7 +2506,7 @@ Continuer reprend la file (les fichiers déjà terminés sont ignorés). Supprim
     <message>
         <location filename="../src/ui/mainwindow_classify.cpp" line="346"/>
         <location filename="../src/ui/mainwindow_classify.cpp" line="461"/>
-        <location filename="../src/ui/mainwindow_misc.cpp" line="452"/>
+        <location filename="../src/ui/mainwindow_misc.cpp" line="457"/>
         <source>Categorized %1 tags (%2 resolved)</source>
         <translation>%1 tags catégorisés (%2 résolus)</translation>
     </message>
@@ -3970,565 +3970,565 @@ Ouvrir %1 avec l&apos;application par défaut du système ?</translation>
 <context>
     <name>PrefsDialog</name>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="137"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="138"/>
         <source>Preferences</source>
         <translation>Préférences</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="178"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="192"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="863"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="939"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="179"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="193"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="900"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="976"/>
         <source>General</source>
         <translation>Général</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="195"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="196"/>
         <source>Default tab:</source>
         <translation>Onglet par défaut :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="197"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="198"/>
         <source>Welcome home</source>
         <translation>Accueil de bienvenue</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="198"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="199"/>
         <source>Last session</source>
         <translation>Dernière session</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1302"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1339"/>
         <source>Data folder:</source>
         <translation>Dossier de données :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="522"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="1259"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="1292"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="1311"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="1438"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="1458"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="2057"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="2111"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="523"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1296"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1329"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1348"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1475"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1495"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2094"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2148"/>
         <source>Browse…</source>
         <translation>Parcourir…</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1295"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1332"/>
         <source>Data folder</source>
         <translation>Dossier de données</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="321"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="322"/>
         <source>Archive history:</source>
         <translation>Historique des archives :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="323"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="324"/>
         <source>Clear history</source>
         <translation>Effacer l&apos;historique</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="331"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="332"/>
         <source>History</source>
         <translation>Historique</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="332"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="333"/>
         <source>Archive history cleared.</source>
         <translation>Historique des archives effacé.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="396"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="397"/>
         <source>Favourites</source>
         <translation>Favoris</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="399"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="400"/>
         <source>Auto-download what I favourite (full quality)</source>
         <translation>Télécharger automatiquement mes favoris (pleine qualité)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="402"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="403"/>
         <source>Auto-favourite what I download</source>
         <translation>Ajouter aux favoris ce que je télécharge</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="442"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="443"/>
         <source>Filtering</source>
         <translation>Filtrage</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="455"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="456"/>
         <source>Library cache</source>
         <translation>Cache de bibliothèque</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="458"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="459"/>
         <source>Scan index cache (fast rescans of large archives)</source>
         <translation>Cache d&apos;index d&apos;analyse (réanalyses rapides des grosses archives)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="773"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="810"/>
         <source>Update tag categories now</source>
         <translation>Mettre à jour les catégories maintenant</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="513"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="514"/>
         <source>Cache size limit:</source>
         <translation>Limite de taille du cache :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="517"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="518"/>
         <source> MB (0 = unlimited)</source>
         <translation> Mo (0 = illimité)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="534"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="535"/>
         <source>Thumbnail size:</source>
         <translation>Taille des miniatures :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="537"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="538"/>
         <source>%1 px</source>
         <translation>%1 px</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="835"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="872"/>
         <source>Tag type overrides</source>
         <translation>Types de tags manuels</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="837"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="874"/>
         <source>Tags the online classifier missed or got wrong (e.g. lucky_star → Copyright). Overrides apply on every scan without any network use and win over fetched categories.</source>
         <translation>Tags oubliés ou mal classés par le classifieur en ligne (p. ex. lucky_star → Copyright). Les forçages s&apos;appliquent à chaque analyse sans réseau et priment sur les catégories récupérées.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="850"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="874"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="881"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="925"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="953"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="960"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="1005"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="1085"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="1094"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="887"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="911"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="918"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="962"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="990"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="997"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1042"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1122"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1131"/>
         <source>%1 → %2</source>
         <translation>%1 → %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="857"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="1012"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="894"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1049"/>
         <source>tag</source>
         <translation>tag</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="859"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="935"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="896"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="972"/>
         <source>Artist</source>
         <translation>Artiste</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="860"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="936"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="897"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="973"/>
         <source>Copyright</source>
         <translation>Copyright</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="861"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="937"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="898"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="974"/>
         <source>Character</source>
         <translation>Personnage</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="862"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="938"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="899"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="975"/>
         <source>Meta</source>
         <translation>Méta</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="864"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="942"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="1128"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="1545"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="901"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="979"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1165"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1582"/>
         <source>Add</source>
         <translation>Ajouter</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="636"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="865"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="943"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="1017"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="1129"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="1546"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="2129"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="637"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="902"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="980"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1054"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1166"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1583"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2166"/>
         <source>Remove</source>
         <translation>Retirer</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1198"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1235"/>
         <source>%1 per page</source>
         <translation>%1 par page</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1201"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1238"/>
         <source>Page size:</source>
         <translation>Taille de page :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1766"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1803"/>
         <source>Default tags:</source>
         <translation>Tags par défaut :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1321"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1358"/>
         <source>Download folder:</source>
         <translation>Dossier de téléchargement :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1530"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1567"/>
         <source>Booru manager</source>
         <translation>Gestionnaire de boorus</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1564"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1601"/>
         <source>New booru</source>
         <translation>Nouveau booru</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1582"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="1586"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1619"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1623"/>
         <source>Restore presets</source>
         <translation>Restaurer les prédéfinis</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1654"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1691"/>
         <source>Select a booru on the left to edit it.</source>
         <translation>Sélectionnez un booru à gauche pour le modifier.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="678"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="692"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="1718"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="715"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="729"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1755"/>
         <source>Name:</source>
         <translation>Nom :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1748"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1785"/>
         <source>Base URL:</source>
         <translation>URL de base :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1763"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1800"/>
         <source>Type:</source>
         <translation>Type :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1809"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1846"/>
         <source>User / login:</source>
         <translation>Utilisateur / identifiant :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1810"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1847"/>
         <source>API key / password:</source>
         <translation>Clé API / mot de passe :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1966"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2003"/>
         <source>Test</source>
         <translation>Tester</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="183"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="2022"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="184"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2059"/>
         <source>Appearance</source>
         <translation>Apparence</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2027"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2064"/>
         <source>System native</source>
         <translation>Natif du système</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2037"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2074"/>
         <source>Theme:</source>
         <translation>Thème :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2038"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2075"/>
         <source>Pick…</source>
         <translation>Choisir…</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2052"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2089"/>
         <source>Highlights, selections, progress bars</source>
         <translation>Surlignages, sélections, barres de progression</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2054"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2091"/>
         <source>Accent:</source>
         <translation>Accent :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2061"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2098"/>
         <source>Stylesheets (*.qss);;All files (*)</source>
         <translation>Feuilles de style (*.qss);;Tous les fichiers (*)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1955"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="2065"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1992"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2102"/>
         <source>Clear</source>
         <translation>Effacer</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="179"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="180"/>
         <source>Library</source>
         <translation>Bibliothèque</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="180"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="181"/>
         <source>Browse</source>
         <translation>Navigation</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="181"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="182"/>
         <source>Hydrus</source>
         <translation>Hydrus</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="182"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="183"/>
         <source>Taxonomies</source>
         <translation>Taxonomies</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="219"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="220"/>
         <source>Default booru (%1)</source>
         <translation>Booru par défaut (%1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="228"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="229"/>
         <location filename="../src/ui/prefsdlg_booru.cpp" line="352"/>
         <location filename="../src/ui/prefsdlg_booru.cpp" line="374"/>
         <source>%1 (disabled)</source>
         <translation>%1 (désactivé)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="236"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="237"/>
         <source>Language:</source>
         <translation>Langue :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="238"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="239"/>
         <source>Applies after a restart</source>
         <translation>Appliqué après un redémarrage</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="239"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="240"/>
         <source>System default</source>
         <translation>Par défaut du système</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="250"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="251"/>
         <source>Language applies on next launch.</source>
         <translation>La langue est appliquée au prochain lancement.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="252"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="253"/>
         <source>Fetch site icons automatically on launch</source>
         <translation>Récupérer automatiquement les icônes de site au lancement</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="255"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="256"/>
         <source>Off by default: a fresh launch stays offline until you browse, download or open Hydrus. On: missing booru favicons are fetched in the background shortly after startup (cached ones are used offline). Only that icon traffic opens the network gate.</source>
         <translation>Désactivé par défaut : un lancement à neuf reste hors ligne jusqu&apos;à ce que vous parcouriez, téléchargiez ou ouvriez Hydrus. Activé : les favicons de booru manquants sont récupérés en arrière-plan peu après le démarrage (les icônes en cache sont utilisées hors ligne). Seul ce trafic d&apos;icônes ouvre la barrière réseau.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="260"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="261"/>
         <source>Site icons are always fetched once you browse; this toggle only allows the background fetch on a fresh launch.</source>
         <translation>Les icônes de site sont toujours récupérées dès que vous parcourez ; cette option ne fait qu&apos;autoriser la récupération en arrière-plan à un lancement à neuf.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="267"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="268"/>
         <source>Config folder:</source>
         <translation>Dossier de configuration :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="270"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="271"/>
         <source>Effective config folder (settings.ini lives here)</source>
         <translation>Dossier de configuration effectif (settings.ini s&apos;y trouve)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="272"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="273"/>
         <source>Move…</source>
         <translation>Déplacer…</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="273"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="274"/>
         <source>Move the config files to a chosen folder</source>
         <translation>Déplacer les fichiers de configuration vers un dossier au choix</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="276"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="277"/>
         <source>Move config folder to</source>
         <translation>Déplacer le dossier de configuration vers</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="291"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="300"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="308"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="313"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="292"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="301"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="309"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="314"/>
         <source>Move config folder</source>
         <translation>Déplacer le dossier de configuration</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="292"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="293"/>
         <source>Move %1 to %2? settings.ini and boorus.json are copied there and the default folder keeps a pointer stub.</source>
         <translation>Déplacer %1 vers %2 ? settings.ini et boorus.json sont copiés là-bas et le dossier par défaut conserve un stub de pointeur.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="314"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="315"/>
         <source>Config moved. The app will use the new folder from the next launch.</source>
         <translation>Configuration déplacée. L&apos;application utilisera le nouveau dossier dès le prochain lancement.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="350"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="351"/>
         <source>External image viewer:</source>
         <translation>Visionneuse d&apos;images externe :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="351"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="352"/>
         <source>External GIF viewer:</source>
         <translation>Visionneuse GIF externe :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="352"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="353"/>
         <source>External video player:</source>
         <translation>Lecteur vidéo externe :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="353"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="354"/>
         <source>External text editor:</source>
         <translation>Éditeur de texte externe :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="359"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="360"/>
         <source>Loop GIFs</source>
         <translation>Lire les GIF en boucle</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="373"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="374"/>
         <source>Favourite tags:</source>
         <translation>Tags favoris :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="384"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="385"/>
         <source>Remove selected</source>
         <translation>Retirer la sélection</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="385"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="386"/>
         <source>Unstar the selected tags</source>
         <translation>Retirer les tags sélectionnés des favoris</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="420"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="421"/>
         <source>LAN sharing</source>
         <translation>Partage LAN</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="425"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="426"/>
         <source>Address the read-only API listens on. 0.0.0.0 means every interface (LAN); 127.0.0.1 keeps it local.</source>
         <translation>Adresse d&apos;écoute de l&apos;API en lecture seule. 0.0.0.0 couvre toutes les interfaces (LAN) ; 127.0.0.1 reste local.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="429"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="430"/>
         <source>Bind address:</source>
         <translation>Adresse de liaison :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="435"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="436"/>
         <source>Port:</source>
         <translation>Port :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="437"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="438"/>
         <source>Defaults for File → Share library on LAN…; sources are picked again each time the server starts.</source>
         <translation>Valeurs par défaut pour Fichier → Partager la bibliothèque sur le LAN… ; les sources sont choisies à nouveau à chaque démarrage du serveur.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="462"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="463"/>
         <source>Allow duplicate cleanup to delete files in local archives</source>
         <translation>Autoriser le nettoyage des doublons à supprimer des fichiers dans les archives locales</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="466"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="467"/>
         <source>Off by default. Archives stay read-only everywhere else; this only enables Tools -&gt; Find duplicate media to delete the copies you explicitly select.</source>
         <translation>Désactivé par défaut. Ailleurs, les archives restent en lecture seule ; cela permet seulement à Outils -&gt; Rechercher les médias en double de supprimer les copies que vous sélectionnez explicitement.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="470"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="1807"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="471"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1844"/>
         <source>Media cache:</source>
         <translation>Cache des médias :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="471"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="472"/>
         <source>Cache everything</source>
         <translation>Tout mettre en cache</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="473"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="474"/>
         <source>Cache only SFW pictures/videos</source>
         <translation>Ne mettre en cache que les images/vidéos SFW</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="475"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="476"/>
         <source>Cache nothing (session only)</source>
         <translation>Ne rien mettre en cache (session uniquement)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="494"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="495"/>
         <source>Media cache = thumbnails and full-quality files kept on disk. &quot;Nothing&quot; keeps media in memory/session temp only; downloads you explicitly request always land in the download folder. The favourites database and scan index stay.</source>
         <translation>Cache des médias = vignettes et fichiers en pleine qualité conservés sur le disque. « Rien » ne garde les médias qu&apos;en mémoire/temporaires de session ; les téléchargements que vous demandez explicitement vont toujours dans le dossier de téléchargement. La base de favoris et l&apos;index d&apos;analyse restent.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="507"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="508"/>
         <source>Also cache full-quality images while browsing (large)</source>
         <translation>Mettre aussi en cache les images en pleine qualité pendant la navigation (volume important)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="510"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="511"/>
         <source>Cache media opened from Favourites too</source>
         <translation>Mettre aussi en cache les médias ouverts depuis les Favoris</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="525"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="526"/>
         <source>Cache folder</source>
         <translation>Dossier du cache</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="542"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="543"/>
         <source>Delete cached media…</source>
         <translation>Supprimer les médias en cache…</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="548"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="549"/>
         <source>Remove every cached thumbnail and full image</source>
         <translation>Supprimer toutes les vignettes et images complètes en cache</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="549"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="550"/>
         <source>Remove cached NSFW media, leaving SFW entries</source>
         <translation>Supprimer les médias NSFW en cache, en gardant les entrées SFW</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="550"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="551"/>
         <source>Disabled while caching everything</source>
         <translation>Désactivé quand tout est mis en cache</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="567"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="568"/>
         <source>Delete every cached thumbnail and full image?
 
 Downloads, favourites and the scan index are not touched.</source>
@@ -4537,7 +4537,7 @@ Downloads, favourites and the scan index are not touched.</source>
 Téléchargements, favoris et index d&apos;analyse ne sont pas touchés.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="570"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="571"/>
         <source>Delete cached NSFW media?
 
 SFW cached entries stay; NSFW and unknown/legacy entries are removed. Downloads and favourites are not touched.</source>
@@ -4546,576 +4546,618 @@ SFW cached entries stay; NSFW and unknown/legacy entries are removed. Downloads 
 Les entrées SFW restent ; les entrées NSFW et inconnues/héritées sont supprimées. Les téléchargements et les favoris ne sont pas touchés.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="574"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="580"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="575"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="581"/>
         <source>Delete cached media</source>
         <translation>Supprimer les médias en cache</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="581"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="582"/>
         <source>Removed %1 cached file(s).</source>
         <translation>%1 fichier(s) en cache supprimé(s).</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="583"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="584"/>
         <source>Clear scan index…</source>
         <translation>Effacer l&apos;index d&apos;analyse…</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="587"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="588"/>
         <source>Scan index</source>
         <translation>Index d&apos;analyse</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="588"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="589"/>
         <source>Scan index cleared. It rebuilds on the next scan; cached media is untouched.</source>
         <translation>Index d&apos;analyse effacé. Il est reconstruit à la prochaine analyse ; les médias en cache ne sont pas touchés.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="597"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="598"/>
         <source>Cache folder:</source>
         <translation>Dossier du cache :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="601"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="602"/>
         <source>Cache changes apply on Apply; existing files stay until you delete them.</source>
         <translation>Les modifications du cache s&apos;appliquent sur Appliquer ; les fichiers existants restent tant que vous ne les supprimez pas.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="606"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="668"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="607"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="684"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="696"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="702"/>
         <source>Saved archives</source>
         <translation>Archives enregistrées</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="608"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="609"/>
         <source>Read-only local folders (gallery-dl/LOSN dumps) listed in the + menu. Each opens in its own tab and keeps its own filters and scan cache; archives never write to or mix with each other.</source>
         <translation>Dossiers locaux en lecture seule (dumps gallery-dl/LOSN) listés dans le menu +. Chacun s&apos;ouvre dans son propre onglet et garde ses propres filtres et cache d&apos;analyse ; les archives n&apos;écrivent jamais les unes dans les autres ni ne se mélangent.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="623"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="697"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="624"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="734"/>
         <source>%1  -  %2</source>
         <translation>%1  -  %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="634"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="635"/>
         <source>Add archive…</source>
         <translation>Ajouter une archive…</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="635"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="636"/>
         <source>Rename…</source>
         <translation>Renommer…</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="657"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="678"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="658"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="715"/>
         <source>Add local archive</source>
         <translation>Ajouter une archive locale</translation>
     </message>
     <message>
         <location filename="../src/ui/prefsdlg.cpp" line="669"/>
+        <source>download folder</source>
+        <translation>dossier de téléchargement</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/prefsdlg.cpp" line="672"/>
+        <source>Hydrus database folder</source>
+        <translation>dossier de base de données Hydrus</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/prefsdlg.cpp" line="673"/>
+        <source>Box data folder</source>
+        <translation>dossier de données de Box</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/prefsdlg.cpp" line="675"/>
+        <source>Box cache folder</source>
+        <translation>dossier de cache de Box</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/prefsdlg.cpp" line="676"/>
+        <source>Box config folder</source>
+        <translation>dossier de configuration de Box</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/prefsdlg.cpp" line="685"/>
+        <source>%1 overlaps the %2.
+
+Pick a separate read-only folder: archive tabs must not contain app-managed media.</source>
+        <translation>%1 chevauche le %2.
+
+Choisissez un dossier en lecture seule séparé : un onglet d&apos;archive ne doit pas contenir de médias gérés par l&apos;application.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/prefsdlg.cpp" line="697"/>
         <source>That folder is already in the archive list.</source>
         <translation>Ce dossier figure déjà dans la liste des archives.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="676"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="703"/>
+        <source>%1 overlaps the saved archive %2. Nested archives would index the same files twice.</source>
+        <translation>%1 chevauche l&apos;archive enregistrée %2. Des archives imbriquées indexeraient deux fois les mêmes fichiers.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/prefsdlg.cpp" line="713"/>
         <source>Archive %1</source>
         <translation>Archive %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="692"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="729"/>
         <source>Rename archive</source>
         <translation>Renommer l&apos;archive</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="711"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="748"/>
         <source>Archives are never modified: downloads and favourites stay in the download folder, not in these locations.</source>
         <translation>Les archives ne sont jamais modifiées : téléchargements et favoris restent dans le dossier de téléchargement, pas dans ces emplacements.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="717"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="754"/>
         <source>Automatic tag categorization</source>
         <translation>Catégorisation automatique des tags</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="719"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="756"/>
         <source>Fills Artist/Character/Copyright/Meta for tags that arrive without a category (flat Gelbooru/e621 blobs, LOSN imports). Off by default: nothing is sent until you choose a backend. Native booru categories are never changed.</source>
         <translation>Remplit Artiste/Personnage/Copyright/Méta pour les tags arrivant sans catégorie (blobs plats Gelbooru/e621, imports LOSN). Désactivé par défaut : rien n&apos;est envoyé tant que vous n&apos;avez pas choisi de backend. Les catégories natives des boorus ne sont jamais modifiées.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="725"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="762"/>
         <source>Backend:</source>
         <translation>Backend :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="728"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="765"/>
         <source>Off (no requests)</source>
         <translation>Désactivé (aucune requête)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="730"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="767"/>
         <source>Hydrus tags (local, offline)</source>
         <translation>Tags Hydrus (local, hors ligne)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="732"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="769"/>
         <source>Danbooru (anonymous)</source>
         <translation>Danbooru (anonyme)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="734"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="771"/>
         <source>Gelbooru (needs credentials)</source>
         <translation>Gelbooru (identifiants requis)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="736"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="773"/>
         <source>Safebooru</source>
         <translation>Safebooru</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="738"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="775"/>
         <source>Yandere</source>
         <translation>Yandere</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="739"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="776"/>
         <source>Custom URL</source>
         <translation>URL personnalisée</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="747"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="784"/>
         <source>Classify automatically while browsing and scanning</source>
         <translation>Classifier automatiquement pendant la navigation et l&apos;analyse</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="753"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="790"/>
         <source>Custom base URL:</source>
         <translation>URL de base personnalisée :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="757"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="794"/>
         <source>https://example.org (or a URL containing {tag})</source>
         <translation>https://example.org (ou une URL contenant {tag})</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="762"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="799"/>
         <source>Danbooru JSON</source>
         <translation>Danbooru JSON</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="764"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="801"/>
         <source>Gelbooru XML</source>
         <translation>Gelbooru XML</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="774"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="811"/>
         <source>Re-fetch categories for every untyped tag, including cached ones. Uses the selected backend.</source>
         <translation>Récupérer les catégories pour chaque tag non typé, y compris celles en cache. Utilise le backend sélectionné.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="801"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="838"/>
         <source>No requests and no automatic categorization. Manual overrides still apply; the bundled common-tag cache is used when an online backend runs.</source>
         <translation>Aucune requête et aucune catégorisation automatique. Les forçages manuels s&apos;appliquent quand même ; le cache de tags courants intégré est utilisé quand un backend en ligne fonctionne.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="805"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="842"/>
         <source>Reads namespaced tags from hydrus.db. No network.</source>
         <translation>Lit les tags avec espace de noms depuis hydrus.db. Aucun réseau.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="807"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="844"/>
         <source>Uses the Gelbooru credentials from the Booru manager; tag names are sent to gelbooru.com.</source>
         <translation>Utilise les identifiants Gelbooru du Gestionnaire de boorus ; les noms de tags sont envoyés à gelbooru.com.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="810"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="847"/>
         <source>Tag names are sent to the custom endpoint. A URL containing {tag} overrides the default path.</source>
         <translation>Les noms de tags sont envoyés à l&apos;endpoint personnalisé. Une URL contenant {tag} remplace le chemin par défaut.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="813"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="850"/>
         <source>Tag names are sent anonymously to danbooru.donmai.us.</source>
         <translation>Les noms de tags sont envoyés anonymement à danbooru.donmai.us.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="815"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="852"/>
         <source>Tag names are sent to safebooru.org.</source>
         <translation>Les noms de tags sont envoyés à safebooru.org.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="817"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="854"/>
         <source>Tag names are sent to yande.re.</source>
         <translation>Les noms de tags sont envoyés à yande.re.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="841"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="878"/>
         <source>Native custom categories (Nuuru flags, Szurubooru categories) can be folded into a classic bucket below; unmapped ones keep their own sidebar section in browse tabs.</source>
         <translation>Les catégories natives personnalisées (flags Nuuru, catégories Szurubooru) peuvent être regroupées dans une catégorie classique ci-dessous ; celles sans correspondance gardent leur propre section de la barre latérale dans les onglets de navigation.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="903"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="940"/>
         <source>Advanced tag mapping (custom groups, per-booru merges)</source>
         <translation>Mappage avancé des tags (groupes personnalisés, fusions par booru)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="914"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="951"/>
         <source>Native category → classic bucket</source>
         <translation>Catégorie native → catégorie classique</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="917"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="954"/>
         <source>Custom category → classic bucket (e.g. series → Copyright): those tags join that sidebar section and pill colour.</source>
         <translation>Catégorie personnalisée → catégorie classique (p. ex. series → Copyright) : ces tags rejoignent cette section de la barre latérale et cette couleur de pastille.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="932"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="969"/>
         <source>category (e.g. series)</source>
         <translation>catégorie (p. ex. series)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="978"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1015"/>
         <source>Custom tag groups</source>
         <translation>Groupes de tags personnalisés</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="981"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1018"/>
         <source>Custom tag categories: create a group, then assign tags to it. Assigned tags move out of Artist/Character/Copyright/Meta/Tags into that group in the sidebar and viewer.</source>
         <translation>Catégories de tags personnalisées : créez un groupe, puis associez-lui des tags. Les tags assignés quittent Artiste/Personnage/Copyright/Méta/Tags pour rejoindre ce groupe dans la barre latérale et la visionneuse.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="992"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1029"/>
         <source>new category name</source>
         <translation>nom de la nouvelle catégorie</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="993"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1030"/>
         <source>Add category</source>
         <translation>Ajouter une catégorie</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="994"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1031"/>
         <source>Remove category</source>
         <translation>Supprimer la catégorie</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1015"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1052"/>
         <source>category</source>
         <translation>catégorie</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1016"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1053"/>
         <source>Assign</source>
         <translation>Associer</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1108"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1145"/>
         <source>Merge tag categories</source>
         <translation>Fusionner les catégories de tags</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1110"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1147"/>
         <source>Group a booru&apos;s native categories under one label, or rename a classic one. Sources accept commas or spaces; `*` matches every category. Examples: `character, variant -&gt; Characters`, `* -&gt; soybooru_specific`.</source>
         <translation>Regrouper les catégories natives d&apos;un booru sous un seul libellé, ou renommer une catégorie classique. Les sources acceptent virgules ou espaces ; `*` correspond à toutes les catégories. Exemples : `character, variant -&gt; Characters`, `* -&gt; soybooru_specific`.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1117"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="1148"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1154"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1185"/>
         <source>All boorus</source>
         <translation>Tous les boorus</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1125"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1162"/>
         <source>character, variant, subvariant</source>
         <translation>character, variant, subvariant</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1127"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1164"/>
         <source>Characters / custom label</source>
         <translation>Personnages / libellé personnalisé</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1153"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1190"/>
         <source>%1: %2 → %3</source>
         <translation>%1: %2 → %3</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1192"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1229"/>
         <source>Browse &amp;&amp; downloads</source>
         <translation>Navigation &amp;&amp; téléchargements</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1203"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="1772"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1240"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1809"/>
         <source>Post page link</source>
         <translation>Lien de la page du post</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1205"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="1770"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1242"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1807"/>
         <source>Direct media link</source>
         <translation>Lien média direct</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1210"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1247"/>
         <source>What dragging a remote post into Discord (or any other app) sends. Post links open the booru page and always hotlink correctly; direct links skip the page. Per-booru overrides live in the Booru manager below.</source>
         <translation>Ce qui est envoyé quand un post distant est glissé vers Discord (ou toute autre application). Les liens de post ouvrent la page du booru et fonctionnent toujours correctement en hotlink ; les liens directs sautent la page. Les forçages par booru se trouvent dans le Gestionnaire de boorus ci-dessous.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1216"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="1780"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1253"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1817"/>
         <source>Drag posts as:</source>
         <translation>Glisser les posts en tant que :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1219"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1256"/>
         <source>Online boorus</source>
         <translation>Boorus en ligne</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1220"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1257"/>
         <source>Local archive</source>
         <translation>Archive locale</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1222"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1259"/>
         <source>Hydrus tab</source>
         <translation>Onglet Hydrus</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1226"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1263"/>
         <source>What Ctrl+T and the welcome Browse button open. Online boorus uses the checklist below; Local archive opens the folder chosen here; Hydrus tab opens the isolated Hydrus library.</source>
         <translation>Ce que Ctrl+T et le bouton Parcourir de la page d&apos;accueil ouvrent. Boorus en ligne utilise la liste ci-dessous ; Archive locale ouvre le dossier choisi ici ; Onglet Hydrus ouvre la bibliothèque Hydrus isolée.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1229"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1266"/>
         <source>Default source:</source>
         <translation>Source par défaut :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1256"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1293"/>
         <source>Choose an archive folder</source>
         <translation>Choisir un dossier d&apos;archives</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1262"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1299"/>
         <source>Default archive folder</source>
         <translation>Dossier d&apos;archives par défaut</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1276"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1313"/>
         <source>New tabs open the Hydrus library (its own hydrus.db and media folder). Configure it in Preferences → Hydrus.</source>
         <translation>Les nouveaux onglets ouvrent la bibliothèque Hydrus (hydrus.db et dossier média dédiés). Configurez-la dans Préférences → Hydrus.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1303"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1340"/>
         <source>Favourites and tag verdicts live here (store.db, tag_types.db). Changing it starts fresh there - move your existing files over to keep them.</source>
         <translation>Les favoris et les verdicts de tags sont ici (store.db, tag_types.db). Le changer repart à zéro - déplacez vos fichiers existants pour les conserver.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1327"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1364"/>
         <source>Animated WebP</source>
         <translation>WebP animé</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1328"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1365"/>
         <source>Animated JXL</source>
         <translation>JXL animé</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1329"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1366"/>
         <source>Keep original ZIP</source>
         <translation>Conserver le ZIP d&apos;origine</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1332"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1369"/>
         <source>Ugoira posts download as .zip frame packs; convert them on arrival (needs ffmpeg in PATH, +cjxl for JXL). JXL needs a Qt JXL image plugin to preview in-app.</source>
         <translation>Les posts ugoira sont téléchargés sous forme de packs de frames .zip ; convertissez-les à l&apos;arrivée (nécessite ffmpeg dans le PATH, +cjxl pour JXL). JXL nécessite un plugin d&apos;image Qt JXL pour un aperçu dans l&apos;application.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1339"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1376"/>
         <source>Ugoira downloads:</source>
         <translation>Téléchargements ugoira :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1342"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1379"/>
         <source> ms</source>
         <translation> ms</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1344"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1381"/>
         <source>Per-frame delay used when the API omits pixiv frame timing.</source>
         <translation>Délai par frame utilisé quand l&apos;API omet le timing des frames de pixiv.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1348"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1385"/>
         <source>Ugoira frame delay:</source>
         <translation>Délai des frames ugoira :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1351"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1388"/>
         <source>Global proxy for all traffic (http:// or socks5:// host:port). SOCKS5 routes the hostname through the proxy too, like curl socks5h - nothing leaks to local DNS. A per-booru proxy overrides this one; &quot;direct&quot; forces that booru direct. Empty = direct. The embedded browser (capture, PoW walls, onion sites) reads it at startup - restart after changing it.</source>
         <translation>Proxy global pour tout le trafic (http:// ou socks5:// hôte:port). Avec SOCKS5, le nom d&apos;hôte passe aussi par le proxy, comme curl socks5h - rien ne fuit vers le DNS local. Un proxy par booru remplace celui-ci ; &quot;direct&quot; force la connexion directe pour ce booru. Vide = direct. Le navigateur intégré (capture, murs PoW, sites onion) le lit au démarrage - redémarrez après modification.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1361"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1398"/>
         <source>Global proxy:</source>
         <translation>Proxy global :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1363"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1400"/>
         <source>Pop the browser open on captcha/wall blocks</source>
         <translation>Ouvrir le navigateur en cas de blocage captcha/mur</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1365"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1402"/>
         <source>Fresh searches that hit a captcha/PoW wall open the solve browser immediately. Off = just the wall menu.</source>
         <translation>Les nouvelles recherches qui tombent sur un mur captcha/PoW ouvrent immédiatement le navigateur de résolution. Désactivé = seul le menu du mur.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1369"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1406"/>
         <source>Applies to searches, media, tags, favicons and downloads. A proxy set on one booru (below) wins for that booru only.</source>
         <translation>S&apos;applique aux recherches, médias, tags, favicons et téléchargements. Un proxy réglé sur un booru (ci-dessous) prime pour ce booru uniquement.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1375"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1412"/>
         <source>Hydrus integration</source>
         <translation>Intégration Hydrus</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1378"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1415"/>
         <source>Enable Hydrus tag lookups</source>
         <translation>Activer les recherches de tags Hydrus</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1381"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1418"/>
         <source>Adds a Fetch from Hydrus button to the stray tag editors and a read-only Hydrus tags entry to post context menus. Only needs the server settings below - no Hydrus tab, database or media folder. Off by default; nothing is sent anywhere until enabled.</source>
         <translation>Ajoute un bouton « Récupérer depuis Hydrus » aux éditeurs de tags des strays et une entrée Hydrus en lecture seule dans les menus contextuels des posts. Nécessite seulement les réglages serveur ci-dessous - ni onglet Hydrus, ni base de données ni dossier média. Désactivé par défaut ; rien n&apos;est envoyé tant que ce n&apos;est pas activé.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1388"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1425"/>
         <source>Enable Hydrus tab</source>
         <translation>Activer l&apos;onglet Hydrus</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1391"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1428"/>
         <source>Adds the Hydrus tab to the plus menu with its own hydrus.db and media folder, for importing and browsing a local library. Tag lookups stay a separate switch.</source>
         <translation>Ajoute l&apos;onglet Hydrus au menu + avec son propre hydrus.db et son dossier média, pour importer et parcourir une bibliothèque locale. Les recherches de tags restent un interrupteur séparé.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1401"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1438"/>
         <source>Hydrus client API base URL, or the URL of a reverse proxy in front of hydd. 127.0.0.1 daemons usually need no access key.</source>
         <translation>URL de base de l&apos;API du client Hydrus, ou l&apos;URL d&apos;un reverse proxy placé devant hydd. Les démons sur 127.0.0.1 n&apos;ont généralement pas besoin de clé d&apos;accès.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1405"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1442"/>
         <source>Server URL:</source>
         <translation>URL du serveur :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1408"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1445"/>
         <source>optional, may be empty on localhost</source>
         <translation>facultatif, peut être vide sur localhost</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1410"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1447"/>
         <source>Sent as the Hydrus-Client-API-Access-Key header. hydd accepts bogus/empty keys on localhost by default; a real Hydrus client usually requires one.</source>
         <translation>Envoyé dans l&apos;en-tête Hydrus-Client-API-Access-Key. hydd accepte des clés bidon/vides sur localhost par défaut ; un vrai client Hydrus en exige généralement une.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1415"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1452"/>
         <source>Access key:</source>
         <translation>Clé d&apos;accès :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1420"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1457"/>
         <source>HTTP/SOCKS proxy for Hydrus requests only. Empty = direct for localhost/127.0.0.1, the global Browse proxy for remote hosts. Set the Server URL above instead when hydd sits behind a reverse proxy.</source>
         <translation>Proxy HTTP/SOCKS uniquement pour les requêtes Hydrus. Vide = direct pour localhost/127.0.0.1, le proxy global de Navigation pour les hôtes distants. Définissez plutôt l&apos;URL du serveur ci-dessus quand hydd est derrière un reverse proxy.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1426"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="1808"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1463"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1845"/>
         <source>Proxy:</source>
         <translation>Proxy :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1434"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1471"/>
         <source>Folder for Hydrus media (&lt;sha256&gt;.&lt;ext&gt;). Empty = &lt;data&gt;/hydrus. Never the downloads folder unless you choose it.</source>
         <translation>Dossier pour les médias Hydrus (&lt;sha256&gt;.&lt;ext&gt;). Vide = &lt;data&gt;/hydrus. Jamais le dossier de téléchargements sauf si vous le choisissez.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1441"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="670"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1478"/>
         <source>Hydrus media folder</source>
         <translation>Dossier média Hydrus</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1449"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1486"/>
         <source>Media folder:</source>
         <translation>Dossier média :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1454"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1491"/>
         <source>Hydrus tab database. Empty = &lt;data&gt;/hydrus.db. This is not store.db and is never read by the booru tabs.</source>
         <translation>Base de données de l&apos;onglet Hydrus. Vide = &lt;data&gt;/hydrus.db. Ce n&apos;est pas store.db et les onglets booru ne la lisent jamais.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1461"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1498"/>
         <source>Hydrus database</source>
         <translation>Base de données de l&apos;onglet Hydrus</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1464"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1501"/>
         <source>SQLite database (*.db)</source>
         <translation>Base de données SQLite (*.db)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1470"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1507"/>
         <source>Database:</source>
         <translation>Base de données :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1475"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1512"/>
         <source>Mask automatic Hydrus tags with fewer than this many mappings. Uses hydd&apos;s /hyd/tag_counts extension; the official Hydrus client and the PTR cannot answer network-wide counts. 0 = keep every tag. Manual edits are never masked.</source>
         <translation>Masque les tags Hydrus automatiques ayant moins de mappings que ce nombre. Utilise l&apos;extension /hyd/tag_counts de hydd ; le client Hydrus officiel et le PTR ne peuvent pas compter à l&apos;échelle du réseau. 0 = garder tous les tags. Les modifications manuelles ne sont jamais masquées.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1481"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1518"/>
         <source>Mask tags below this count:</source>
         <translation>Masquer les tags sous ce nombre :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1483"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1520"/>
         <source>Also mask tags with no Hydrus count</source>
         <translation>Masquer aussi les tags sans nombre Hydrus</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1486"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1523"/>
         <source>Off: keep niche Hydrus-only tags that hydd reports as undefined. On: only keep automatically fetched tags hydd can count.</source>
         <translation>Désactivé : garder les tags de niche propres à Hydrus que hydd signale comme indéfinis. Activé : ne garder que les tags récupérés automatiquement que hydd peut compter.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1493"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1530"/>
         <source>Test connection</source>
         <translation>Tester la connexion</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1504"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1541"/>
         <source>Testing…</source>
         <translation>Test en cours…</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1519"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1556"/>
         <source>The Hydrus tab keeps its own hydrus.db and media folder; it never reads or writes the booru favourites, downloads or scan cache. Tag lookups are read-only (SHA-256, then legacy SHA-1/MD5) and nothing is ever written back to Hydrus. Tag masking needs hydd&apos;s /hyd/tag_counts extension; without it, tags are kept unmasked and the tab explains why.</source>
         <translation>L&apos;onglet Hydrus garde son propre hydrus.db et son dossier média ; il ne lit ni n&apos;écrit jamais les favoris, les téléchargements ni le cache d&apos;analyse des boorus. Les recherches de tags sont en lecture seule (SHA-256, puis SHA-1/MD5 hérité) et rien n&apos;est jamais écrit vers Hydrus. Le masquage de tags a besoin de l&apos;extension /hyd/tag_counts de hydd ; sans elle, les tags restent non masqués et l&apos;onglet l&apos;explique.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1589"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1626"/>
         <source>Re-add the shipped preset boorus?</source>
         <translation>Réajouter les boorus prédéfinis fournis ?</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1595"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1632"/>
         <source>This changes your booru list. Custom entries are kept, but preset entries you removed will come back.
 
 Continue?</source>
@@ -5124,504 +5166,504 @@ Continue?</source>
 Continuer ?</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1603"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1640"/>
         <source>Last check: really restore the presets now?</source>
         <translation>Dernière vérification : restaurer vraiment les prédéfinis maintenant ?</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1621"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1658"/>
         <source>Move this booru up</source>
         <translation>Monter ce booru</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1624"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1661"/>
         <source>Move this booru down</source>
         <translation>Descendre ce booru</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1648"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1685"/>
         <source>Refresh favicons</source>
         <translation>Actualiser les favicons</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1649"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1686"/>
         <source>Drop cached site icons and fetch them again</source>
         <translation>Supprimer les icônes de site en cache et les récupérer à nouveau</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1701"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1738"/>
         <source>Skip automatic tag categorization</source>
         <translation>Ignorer la catégorisation automatique des tags</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1702"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1739"/>
         <source>Tags from this booru stay as they arrive (for meme hosts and the like).</source>
         <translation>Les tags de ce booru restent tels qu&apos;à l&apos;arrivée (pour les hôtes à memes et similaires).</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1705"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1742"/>
         <source>Filter blacklist locally (no server -tags)</source>
         <translation>Filtrer la liste noire localement (pas de -tags serveur)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1707"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1744"/>
         <source>Skip server-side blacklist exclusions for this booru and filter locally instead (for tag-capped accounts, e.g. free Danbooru).</source>
         <translation>Ignore les exclusions de liste noire côté serveur pour ce booru et filtre localement à la place (comptes plafonnés en tags, p. ex. Danbooru gratuit).</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1711"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1748"/>
         <source>score:&gt;10 -comic</source>
         <translation>score:&gt;10 -comic</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1712"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1749"/>
         <source>Extra tags for every search on this booru.</source>
         <translation>Tags supplémentaires pour chaque recherche sur ce booru.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1714"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1751"/>
         <source>http://127.0.0.1:8080</source>
         <translation>http://127.0.0.1:8080</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1715"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1752"/>
         <source>Proxy for this booru&apos;s traffic (http:// or socks5://; empty = global proxy, &quot;direct&quot; = bypass it).</source>
         <translation>Proxy pour le trafic de ce booru (http:// ou socks5:// ; vide = proxy global, &quot;direct&quot; = le contourne).</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1719"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1756"/>
         <source>Enabled (hide from pickers when off)</source>
         <translation>Activé (masqué des sélecteurs quand désactivé)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1722"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1759"/>
         <source>Keeps the entry and its credentials, but hides this booru from new-tab, source and default-booru menus.</source>
         <translation>Conserve l&apos;entrée et ses identifiants, mais masque ce booru des menus nouvel onglet, source et booru par défaut.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1729"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1766"/>
         <source>Short text on grid badges</source>
         <translation>Texte court sur les badges de la grille</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1730"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1767"/>
         <source>Badge text:</source>
         <translation>Texte du badge :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1740"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1777"/>
         <source>Badge color</source>
         <translation>Couleur du badge</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1747"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1784"/>
         <source>Badge color:</source>
         <translation>Couleur du badge :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1756"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1793"/>
         <source>Detect</source>
         <translation>Détecter</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1758"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1795"/>
         <source>Probe the instance URL and select the matching engine</source>
         <translation>Sonder l&apos;URL de l&apos;instance et sélectionner le moteur correspondant</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1764"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1801"/>
         <source>Tags:</source>
         <translation>Tags :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1765"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1802"/>
         <source>Blacklist:</source>
         <translation>Liste noire :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1768"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1805"/>
         <source>Use global</source>
         <translation>Utiliser le global</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1775"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1812"/>
         <source>Overrides the global drag setting for this booru. Leave on Use global unless this host&apos;s media rejects hotlinks.</source>
         <translation>Remplace le réglage global du glisser-déposer pour ce booru. Laisser sur « Utiliser le global » sauf si les médias de cet hôte rejettent les liens directs.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1785"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1822"/>
         <source>Global</source>
         <translation>Global</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1786"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1823"/>
         <source>All</source>
         <translation>Tous</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1787"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1824"/>
         <source>SFW only</source>
         <translation>SFW uniquement</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1788"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1825"/>
         <source>Nothing</source>
         <translation>Rien</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1797"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1834"/>
         <source>Use the global media cache mode</source>
         <translation>Utiliser le mode de cache média global</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1799"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1836"/>
         <source>Cache this booru&apos;s media on disk (still limited by the global mode)</source>
         <translation>Mettre en cache les médias de ce booru sur disque (toujours limité par le mode global)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1802"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1839"/>
         <source>Cache only this booru&apos;s SFW pictures/videos</source>
         <translation>Ne mettre en cache que les images/vidéos SFW de ce booru</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1804"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1841"/>
         <source>Keep this booru&apos;s media in memory/session only</source>
         <translation>Garder les médias de ce booru uniquement en mémoire/session</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1812"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1849"/>
         <source>Edit…</source>
         <translation>Modifier…</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1825"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1862"/>
         <source>Capture in browser…</source>
         <translation>Capturer dans le navigateur…</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1826"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1863"/>
         <source>Open a login browser for this booru, solve any captcha/Cloudflare challenge, then harvest the session cookies.</source>
         <translation>Ouvre un navigateur de connexion pour ce booru, résout l&apos;éventuel défi captcha/Cloudflare, puis récupère les cookies de session.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1851"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1888"/>
         <source>%1: %2 cookie(s) captured</source>
         <translation>%1 : %2 cookie(s) capturés</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1856"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1893"/>
         <source>Refresh</source>
         <translation>Actualiser</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1857"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1894"/>
         <source>Reload the site in a hidden browser to renew short-lived challenge cookies (proof-of-work walls rotate them even when logged in) - no puzzle to solve.</source>
         <translation>Recharge le site dans un navigateur caché pour renouveler les cookies de courte durée des défis (les murs proof-of-work les font tourner même connecté) - aucun puzzle à résoudre.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1884"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1921"/>
         <source>%1: reloading session…</source>
         <translation>%1 : rechargement de la session…</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1897"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1934"/>
         <source>%1: still challenged - open Capture in browser… and solve it.</source>
         <translation>%1 : toujours bloqué par un défi - ouvrez Capturer dans le navigateur… et résolvez-le.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1916"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1953"/>
         <source>%1: %2 cookie(s) refreshed - Apply to save.</source>
         <translation>%1 : %2 cookie(s) actualisés - Appliquer pour enregistrer.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1931"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1968"/>
         <source>Cookies:</source>
         <translation>Cookies :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1938"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1975"/>
         <source>Choose…</source>
         <translation>Choisir…</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1939"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1976"/>
         <source>Use an image file as this booru&apos;s icon</source>
         <translation>Utiliser un fichier image comme icône de ce booru</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1946"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1983"/>
         <source>Custom favicon - %1</source>
         <translation>Favicon personnalisé - %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1948"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1985"/>
         <source>Images (*.png *.jpg *.jpeg *.ico *.svg *.webp);;All files (*)</source>
         <translation>Images (*.png *.jpg *.jpeg *.ico *.svg *.webp);;Tous les fichiers (*)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1956"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1993"/>
         <source>Drop the custom icon (auto-fetch again)</source>
         <translation>Retirer l&apos;icône personnalisée (nouvelle récupération automatique)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1982"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2019"/>
         <source>Favicon:</source>
         <translation>Favicon :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1983"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2020"/>
         <source>Keys and cookies are stored plaintext in settings.ini. Renaming a booru orphans its old favourites entries (they keep the old name); the key itself never changes once created.</source>
         <translation>Les clés et les cookies sont enregistrés en clair dans settings.ini. Renommer un booru rend orphelines ses anciennes entrées de favoris (elles gardent l&apos;ancien nom) ; la clé elle-même ne change jamais une fois créée.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2032"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2069"/>
         <source>%1 (missing file)</source>
         <translation>%1 (fichier manquant)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2071"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2108"/>
         <source>Custom .qss:</source>
         <translation>.qss personnalisé :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2073"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2110"/>
         <source>Snap grid post size to fill the window (no right gap)</source>
         <translation>Ajuster la taille des posts de la grille pour remplir la fenêtre (pas d&apos;espace à droite)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2076"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2113"/>
         <source>When on, the grid card width stretches so a whole number of columns fills the viewport. Turn off to keep the exact size from the zoom slider (leaving the leftover strip).</source>
         <translation>Activé, la largeur des cartes de la grille s&apos;étire pour qu&apos;un nombre entier de colonnes remplisse la fenêtre. Désactivez pour garder la taille exacte du curseur de zoom (en laissant la bande restante).</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2083"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2120"/>
         <source>Staggered grid rows (brick layout)</source>
         <translation>Lignes de grille décalées (disposition en briques)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2086"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2123"/>
         <source>Shifts every other column down by half a card. Off by default.</source>
         <translation>Décale les colonnes alternées d&apos;une demi-carte. Désactivé par défaut.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2092"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2129"/>
         <source>Sidebar: one scrollbar for all tag categories</source>
         <translation>Barre latérale : une seule barre de défilement pour toutes les catégories de tags</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2095"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2132"/>
         <source>Default: each category scrolls on its own. On: the whole sidebar scrolls together with one scrollbar.</source>
         <translation>Par défaut : chaque catégorie défile séparément. Activé : toute la barre latérale défile ensemble avec une seule barre.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2099"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2136"/>
         <source>Show local folder browser in the quick + menu</source>
         <translation>Afficher le navigateur de dossiers locaux dans le menu + rapide</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2102"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2139"/>
         <source>Adds an &quot;Open folder…&quot; entry next to Home/Favourites/Downloads in the tab-bar + menu.</source>
         <translation>Ajoute une entrée « Ouvrir le dossier… » à côté de Accueil/Favoris/Téléchargements dans le menu + de la barre d&apos;onglets.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2110"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2147"/>
         <source>Default: マニフェスト.jpg (pick a file to override)</source>
         <translation>Par défaut : マニフェスト.jpg (choisissez un fichier pour remplacer)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2114"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="2120"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2151"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2157"/>
         <source>Home mascot</source>
         <translation>Mascotte d&apos;accueil</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2115"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2152"/>
         <source>Images (*.png *.jpg *.jpeg *.webp *.gif);;All files (*)</source>
         <translation>Images (*.png *.jpg *.jpeg *.webp *.gif);;Tous les fichiers (*)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2121"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2158"/>
         <source>Only pictures can be used as the home mascot (still or animated, no videos).</source>
         <translation>Seules des images peuvent servir de mascotte d&apos;accueil (fixes ou animées, pas de vidéos).</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2130"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2167"/>
         <source>Hide the mascot, including the default</source>
         <translation>Masquer la mascotte, y compris celle par défaut</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2136"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2173"/>
         <source>Reset to default</source>
         <translation>Réinitialiser aux valeurs par défaut</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2137"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2174"/>
         <source>Use the shipped マニフェスト.jpg again</source>
         <translation>Réutiliser le マニフェスト.jpg d&apos;origine</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2148"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2185"/>
         <source>Home mascot:</source>
         <translation>Mascotte d&apos;accueil :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2158"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2195"/>
         <source>%1%</source>
         <translation>%1 %</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2164"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2201"/>
         <source>Mascot opacity:</source>
         <translation>Opacité de la mascotte :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2167"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2204"/>
         <source> px</source>
         <translation> px</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2170"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2207"/>
         <source>Padding between the mascot and the window corner</source>
         <translation>Espacement entre la mascotte et le coin de la fenêtre</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2173"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2210"/>
         <source>Mascot margin:</source>
         <translation>Marge de la mascotte :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2177"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2214"/>
         <source>Grid</source>
         <translation>Grille</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2181"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2218"/>
         <source>Square 1:1</source>
         <translation>Carré 1:1</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2182"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2219"/>
         <source>Classic 5:4</source>
         <translation>Classique 5:4</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2183"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2220"/>
         <source>Standard 4:3</source>
         <translation>Standard 4:3</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2184"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2221"/>
         <source>Photo 3:2</source>
         <translation>Photo 3:2</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2185"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2222"/>
         <source>Wide 16:9</source>
         <translation>Large 16:9</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2186"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2223"/>
         <source>Ultrawide 21:9</source>
         <translation>Ultralarge 21:9</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2187"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2224"/>
         <source>Portrait 4:5</source>
         <translation>Portrait 4:5</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2188"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2225"/>
         <source>Portrait 2:3</source>
         <translation>Portrait 2:3</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2189"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2226"/>
         <source>Portrait 3:4</source>
         <translation>Portrait 3:4</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2190"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2227"/>
         <source>Tall 9:16</source>
         <translation>Vertical 9:16</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2203"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2240"/>
         <source>Custom %1:%2</source>
         <translation>Personnalisé %1:%2</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2208"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2245"/>
         <source>Thumbnail ratio:</source>
         <translation>Ratio des miniatures :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2294"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2331"/>
         <source>Apply the current changes</source>
         <translation>Appliquer les modifications en cours</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2220"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2257"/>
         <source>Explicit detection</source>
         <translation>Détection explicite</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2222"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2259"/>
         <source>Non-explicit posts carrying any of these tags are shown as explicit (in memory only, files untouched).</source>
         <translation>Les posts non explicites portant l&apos;un de ces tags sont affichés comme explicites (en mémoire uniquement, fichiers intacts).</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2234"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2271"/>
         <source>Restore defaults</source>
         <translation>Restaurer les défauts</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2245"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2282"/>
         <source>%1 tags (one per line)</source>
         <translation>%1 tags (un par ligne)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2252"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2289"/>
         <source>Video playback</source>
         <translation>Lecture vidéo</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2254"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2291"/>
         <source>Mute videos by default</source>
         <translation>Couper le son des vidéos par défaut</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="361"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="2255"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="362"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2292"/>
         <source>Loop videos</source>
         <translation>Lire les vidéos en boucle</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2213"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2250"/>
         <source> rows</source>
         <translation> lignes</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2215"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2252"/>
         <source>Grid rows per mouse-wheel notch</source>
         <translation>Lignes de grille par clic de molette</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2216"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2253"/>
         <source>Scroll speed:</source>
         <translation>Vitesse de défilement :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2259"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2296"/>
         <source>Default volume:</source>
         <translation>Volume par défaut :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2270"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2307"/>
         <source>Viewer</source>
         <translation>Visionneuse</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2274"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2311"/>
         <source>%1 px longest side</source>
         <translation>%1 px côté le plus long</translation>
     </message>
@@ -5713,19 +5755,19 @@ Cookies sent: %1</source>
 Cookies envoyés : %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="1837"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="1869"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1874"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="1906"/>
         <location filename="../src/ui/prefsdlg_booru.cpp" line="539"/>
         <source>%1 needs an instance URL first</source>
         <translation>%1 nécessite d&apos;abord une URL d&apos;instance</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="408"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="409"/>
         <source>Deleting a file also removes it from favourites</source>
         <translation>Supprimer un fichier le retire aussi des favoris</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="405"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="406"/>
         <source>Unfavouriting deletes the downloaded file</source>
         <translation>Retirer des favoris supprime le fichier téléchargé</translation>
     </message>

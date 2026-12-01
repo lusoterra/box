@@ -692,9 +692,14 @@ right after landing on a tab forgot it); filter/tag edits still
 coalesce 1500 ms (`saveTabs`). `tabs/saved*` includes local archive
 tabs, so a crash/restart restores every open archive tab (dead roots are
 skipped on restore), and the welcome resume button is hidden at startup
-when the marker is not resumable. The Preferences `Move…`
-(`src/settings.cpp:36` `moveConfigFiles` + `writeConfigStub`) copies the
-ini + `boorus.json` to the target and leaves only the pointer stub.
+when the marker is not resumable. `library/archives` entries are filtered
+through `ArchiveRoots` (`src/library/archiveroots.h`): a saved archive may
+not overlap downloads, Hydrus media/db, data/cache/config, or another
+archive (same folder, inside it, or containing it), so a stale or
+imported config cannot scan managed media as a plain archive. The
+Preferences `Move…` (`src/settings.cpp:36` `moveConfigFiles` +
+`writeConfigStub`) copies the ini + `boorus.json` to the target and
+leaves only the pointer stub.
 
 | Kind    | Path | Notes |
 |---|---|---|

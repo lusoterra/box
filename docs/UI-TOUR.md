@@ -454,9 +454,15 @@ and an empty/unknown rating is treated as NSFW unless a positive
 `rating:g`/`rating:safe`-style tag proves otherwise.
 `Saved archives` lists the named local folders shown in the `＋` menu
 (`Add archive…` prompts for a name, `Rename…`, `Remove`; matched by
-canonical path). Each archive opens in its own read-only tab with its own
-filters and scan cache - archives never merge with each other, with
-Downloads or with favourites.
+canonical path). `Add archive…` refuses folders that overlap app-managed
+storage or another saved archive: the downloads folder, Hydrus media or
+database folder, Box data/cache/config folder, and nested archives
+(adding a parent of an existing archive, or a child of it) are rejected
+with an explanation. A config that already contains such an entry is
+cleaned on load by the same rule (the folder itself is never touched).
+Each archive opens in its own read-only tab with its own filters and
+scan cache - archives never merge with each other, with Downloads or
+with favourites.
 
 ## 14-prefs-browse - Preferences → Browse
 `Page size`, `Drag posts as` (what a post drag sends to Discord/other

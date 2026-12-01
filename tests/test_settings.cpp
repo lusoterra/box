@@ -2,6 +2,7 @@
 // booru-credential migration. Fully isolated via
 // XDG_CONFIG_HOME/XDG_DATA_HOME temp dirs (never touches real config).
 #include "settings.h"
+#include "archiveroots.h"
 #include "cachepolicy.h"
 #include "tagtypes.h"
 
@@ -238,6 +239,48 @@ private slots:
         QCOMPARE(s.shareFolders,
                  QStringList{QStringLiteral("/pics/legacy-archive")});
         QCOMPARE(s.shareFolder, QStringLiteral("/pics/legacy-archive"));
+    }
+
+    void archiveRootsOverlapRules() {
+        QVERIFY(ArchiveRoots::sameOrInside(QStringLiteral("/a/b/c"),
+                                           QStringLiteral("/a/b")));
+        QVERIFY(ArchiveRoots::sameOrInside(QStringLiteral("/a/b"),
+                                           QStringLiteral("/a/b")));
+        QVERIFY(!ArchiveRoots::sameOrInside(QStringLiteral("/a/bc"),
+                                            QStringLiteral("/a/b")));
+        QVERIFY(ArchiveRoots::overlaps(QStringLiteral("/a"),
+                                       QStringLiteral("/a/b")));
+        QVERIFY(ArchiveRoots::overlaps(QStringLiteral("/a/b"),
+                                       QStringLiteral("/a")));
+        QVERIFY(!ArchiveRoots::overlaps(QStringLiteral("/a/b"),
+                                        QStringLiteral("/c/d")));
+    }
+
+    // A stale/imported config cannot keep a saved archive pointed at the
+    // downloads or Hydrus folder, or nest one archive in another.
+    void savedArchivesRejectManagedFolders() {
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        const QString pics = tmp.filePath(QStringLiteral("pics"));
+        const QString nested = pics + QStringLiteral("/sub");
+        const QString dl = tmp.filePath(QStringLiteral("data/downloads"));
+        const QString hydrus = tmp.filePath(QStringLiteral("data/hydrus"));
+        for (const QString &dir : {pics, nested, dl, hydrus})
+            QVERIFY(QDir().mkpath(dir));
+        AppSettings s;
+        s.dataDir = tmp.filePath(QStringLiteral("data"));
+        s.archives = {
+            {QStringLiteral("downloads"), dl},
+            {QStringLiteral("hydrus"), hydrus},
+            {QStringLiteral("pics"), pics},
+            {QStringLiteral("nested"), nested},
+        };
+        saveSettings(s);
+        const AppSettings back = loadSettings();
+        QCOMPARE(back.archives.size(), 1);
+        QCOMPARE(back.archives.first().name, QStringLiteral("pics"));
+        QCOMPARE(QDir(back.archives.first().root).canonicalPath(),
+                 QDir(pics).canonicalPath());
     }
 
     void listsNormalizeOnLoad() {

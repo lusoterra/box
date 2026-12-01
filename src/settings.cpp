@@ -1,4 +1,5 @@
 #include "settings.h"
+#include "archiveroots.h"
 #include "cachepolicy.h"
 #include "migrations/migrations.h"
 #include "tagtypes.h"
@@ -477,6 +478,41 @@ AppSettings loadSettings() {
     s.viewerMaxSide = qBound(
         512, c.value(QStringLiteral("viewer/maxSide"), s.viewerMaxSide).toInt(),
         8192);
+    // Saved archives are plain read-only libraries: never let a stale or
+    // imported config point one at a managed folder (downloads, Hydrus
+    // media/db, data/cache/config) or nest one inside another. Files are
+    // untouched; only the convenience entry is dropped.
+    const QStringList managed = {
+        effectiveDownloadDir(s),
+        effectiveHydrusDir(s),
+        QFileInfo(effectiveHydrusDbPath(s)).absolutePath(),
+        effectiveDataDir(s),
+        s.cacheDir.isEmpty() ? appCacheDir() : s.cacheDir,
+        effectiveConfigDir(),
+    };
+    QList<AppSettings::SavedArchive> keptArchives;
+    for (const AppSettings::SavedArchive &a : std::as_const(s.archives)) {
+        const QString root = a.root.trimmed();
+        if (root.isEmpty())
+            continue;
+        bool bad = false;
+        for (const QString &m : managed) {
+            if (!m.trimmed().isEmpty() && ArchiveRoots::overlaps(root, m)) {
+                bad = true;
+                break;
+            }
+        }
+        for (const AppSettings::SavedArchive &b :
+             std::as_const(keptArchives)) {
+            if (bad)
+                break;
+            if (ArchiveRoots::overlaps(root, b.root))
+                bad = true;
+        }
+        if (!bad)
+            keptArchives.append(a);
+    }
+    s.archives = keptArchives;
     return s;
 }
 

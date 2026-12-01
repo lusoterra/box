@@ -1,4 +1,5 @@
 #include "prefsdlg.h"
+#include "archiveroots.h"
 #include "cachejanitor.h"
 #include "cachepolicy.h"
 #include "cookiegrab.h"
@@ -657,16 +658,52 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
             this, tr("Add local archive"), start);
         if (dir.isEmpty())
             return;
-        const QString canon = QDir(dir).canonicalPath();
+        harvestInto(m_result); // current Data/Download/Hydrus fields
+        const QString canon = ArchiveRoots::keyFor(dir);
+        const QString root = canon.isEmpty() ? QDir::cleanPath(dir) : canon;
+        struct ManagedRoot {
+            QString path;
+            QString label;
+        };
+        const QList<ManagedRoot> managed = {
+            {effectiveDownloadDir(m_result), tr("download folder")},
+            {effectiveHydrusDir(m_result), tr("Hydrus media folder")},
+            {QFileInfo(effectiveHydrusDbPath(m_result)).absolutePath(),
+             tr("Hydrus database folder")},
+            {effectiveDataDir(m_result), tr("Box data folder")},
+            {m_result.cacheDir.isEmpty() ? appCacheDir() : m_result.cacheDir,
+             tr("Box cache folder")},
+            {effectiveConfigDir(), tr("Box config folder")},
+        };
+        for (const ManagedRoot &m : managed) {
+            if (m.path.trimmed().isEmpty())
+                continue;
+            if (!ArchiveRoots::overlaps(root, m.path))
+                continue;
+            QMessageBox::warning(
+                this, tr("Saved archives"),
+                tr("%1 overlaps the %2.\n\nPick a separate read-only folder: "
+                   "archive tabs must not contain app-managed media.")
+                    .arg(QDir::toNativeSeparators(root), m.label));
+            return;
+        }
         for (int i = 0; i < m_archiveList->count(); ++i) {
-            const QString existing = QDir(m_archiveList->item(i)
-                                              ->data(Qt::UserRole + 1)
-                                              .toString())
-                                         .canonicalPath();
-            if (!canon.isEmpty() && canon == existing) {
+            const QString existing = m_archiveList->item(i)
+                                         ->data(Qt::UserRole + 1)
+                                         .toString();
+            if (ArchiveRoots::keyFor(existing) == root) {
                 QMessageBox::information(
                     this, tr("Saved archives"),
                     tr("That folder is already in the archive list."));
+                return;
+            }
+            if (ArchiveRoots::overlaps(root, existing)) {
+                QMessageBox::warning(
+                    this, tr("Saved archives"),
+                    tr("%1 overlaps the saved archive %2. Nested archives "
+                       "would index the same files twice.")
+                        .arg(QDir::toNativeSeparators(root),
+                             QDir::toNativeSeparators(existing)));
                 return;
             }
         }
@@ -679,7 +716,7 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
             defaultName, &ok);
         if (!ok)
             return;
-        appendArchiveRow(name.trimmed().isEmpty() ? defaultName : name, dir);
+        appendArchiveRow(name.trimmed().isEmpty() ? defaultName : name, root);
         m_archiveList->setCurrentRow(m_archiveList->count() - 1);
         updateApplyState();
     });
