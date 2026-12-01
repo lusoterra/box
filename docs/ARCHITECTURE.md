@@ -745,7 +745,12 @@ Never a group named `General` (QSettings reserves it; see
   forwards clearance-only cookies to known same-operator CDNs (never the
   session). CDN-specific captures are host-scoped (`host!name=value`,
   `harvestScopedCookies`) so they cannot clobber the site value; scoped
-  entries only apply under their own host, narrower scope wins. A walled
+  entries only apply under their own host, narrower scope wins.
+  `mergeCookies` (sitequirks) refreshes captures: same name+scope is
+  replaced, a fresh entry-level value clears stale host-scoped copies of
+  that name, a scoped fresh value never touches the entry-level one, and
+  cf_chl interstitial state is dropped, so repeated captures do not pile
+  up old cookie lines. A walled
   viewer image registers the failing URL in `m_mediaWalls`; grid
   thumbnails do the same without being opened (`ThumbLoader::thumbnailWall`)
   and retry a walled plain GET through the browser backend. The first

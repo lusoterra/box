@@ -484,8 +484,13 @@ manager: entry list with up/down arrow buttons to reorder + `Name`/`Enabled` (of
 the config but hides the booru from every picker)/`short` (grid badge text)/`Badge color`
 (known hosts get house colors: gelbooru blue, rule34 green, aibooru green,
 danbooru/safebooru tan, shimmie gray; editable anytime)/`Base
-URL`/`Type` (engine) editor with cookie capture + favicon override and
-`Detect` (probes every engine signature, including e-shuushuu, e621,
+URL`/`Type` (engine) editor with cookie capture + favicon override.
+Capturing again refreshes the matching name+scope entries instead of
+appending another copy; a fresh entry-level clearance also replaces
+stale host-scoped copies, while a CDN-only capture still cannot clobber
+the site value. Short-lived `cf_chl`/`__cf_chl` challenge state is
+dropped, so the `N set` count stays tidy. Then `Detect` (probes every
+engine signature, including e-shuushuu, e621,
 AnimePictures, HyBooru, Philomena, Booru-on-Rails and the older families;
 5s per probe, adopts a Szurubooru `/booru` subpath). The
 dialog opens at 860px and `DialogTitleFilter` grows it to the widest

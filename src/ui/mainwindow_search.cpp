@@ -331,8 +331,8 @@ void MainWindow::onRemoteFinished() {
                 for (BooruSite &b : m_settings.boorus) {
                     if (b.key != key)
                         continue;
-                    const QStringList merged = RemotePosts::normalizeCookies(
-                        b.cookies + done->lastFreshCookies());
+                    const QStringList merged = RemotePosts::mergeCookies(
+                        b.cookies, done->lastFreshCookies());
                     if (merged != b.cookies) {
                         b.cookies = merged;
                         saveSettings(m_settings);

@@ -1241,6 +1241,46 @@ private slots:
         QVERIFY(RemotePosts::cookieHeaderValue({}).isEmpty());
     }
 
+    // Capturing again refreshes the stored jar instead of appending
+    // another copy of every cookie (the "15 cookies" pile).
+    void cookiesMerge() {
+        using RemotePosts::mergeCookies;
+        // Same name/scope: fresh wins, unrelated cookies stay.
+        QCOMPARE(mergeCookies({QStringLiteral("cf_clearance=old"),
+                               QStringLiteral("keep=1")},
+                              {QStringLiteral("cf_clearance=new")}),
+                 QStringList({QStringLiteral("cf_clearance=new"),
+                              QStringLiteral("keep=1")}));
+        // Fresh entry-level value replaces stale host-scoped copies.
+        QCOMPARE(mergeCookies(
+                     {QStringLiteral("cdn.donmai.us!cf_clearance=old"),
+                      QStringLiteral("keep=1")},
+                     {QStringLiteral("cf_clearance=new")}),
+                 QStringList({QStringLiteral("cf_clearance=new"),
+                              QStringLiteral("keep=1")}));
+        // A CDN-scoped refresh must not clobber the site clearance.
+        QCOMPARE(mergeCookies(
+                     {QStringLiteral("cf_clearance=site")},
+                     {QStringLiteral("cdn.donmai.us!cf_clearance=cdn")}),
+                 QStringList({QStringLiteral("cdn.donmai.us!cf_clearance=cdn"),
+                              QStringLiteral("cf_clearance=site")}));
+        // Same-scope scoped entries refresh in place.
+        QCOMPARE(mergeCookies(
+                     {QStringLiteral("cdn!cf_clearance=old"),
+                      QStringLiteral("cf_clearance=site")},
+                     {QStringLiteral("cdn!cf_clearance=new")}),
+                 QStringList({QStringLiteral("cdn!cf_clearance=new"),
+                              QStringLiteral("cf_clearance=site")}));
+        // Cloudflare interstitial state never accumulates.
+        QCOMPARE(mergeCookies(
+                     {QStringLiteral("cf_chl_rc_i=junk"),
+                      QStringLiteral("keep=1")},
+                     {QStringLiteral("__cf_chl_tk=x"),
+                      QStringLiteral("new=2")}),
+                 QStringList({QStringLiteral("keep=1"),
+                              QStringLiteral("new=2")}));
+    }
+
     void cookiesApply() {
         BooruSite walled;
         walled.key = QStringLiteral("walled");

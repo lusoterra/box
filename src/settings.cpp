@@ -827,8 +827,9 @@ QList<BooruSite> loadBoorus(QSettings &c) {
             c.value(QStringLiteral("engine"), QStringLiteral("danbooru")).toString());
         b.user = c.value(QStringLiteral("user")).toString();
         b.secret = c.value(QStringLiteral("secret")).toString();
-        b.cookies = RemotePosts::normalizeCookies(
-            c.value(QStringLiteral("cookies")).toStringList());
+        // Also drops short-lived cf_chl state left by older captures.
+        b.cookies = RemotePosts::mergeCookies(
+            c.value(QStringLiteral("cookies")).toStringList(), {});
         b.skipAutoClassify =
             c.value(QStringLiteral("skipAutoClassify"), false).toBool();
         b.disabledBuckets.clear();

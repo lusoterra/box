@@ -75,6 +75,15 @@ QStringList seedQuirkCookies(const QStringList &current, const QString &host);
 // subdomain match, later values win, garbage dropped). Pure.
 QStringList harvestCookies(const QList<QNetworkCookie> &seen,
                            const QString &host);
+// Merge a fresh web-capture jar into the stored list without piling up
+// stale values. Fresh cookies win over the same name+scope; a fresh
+// entry-level cookie also replaces older host-scoped copies of that name
+// (the entry-level value is forwarded to media hosts). A fresh scoped
+// cookie never replaces an existing entry-level one, so a CDN capture
+// cannot clobber the site clearance. Short-lived cf_chl/_cf_chl challenge
+// state is dropped from both sides. Pure.
+QStringList mergeCookies(const QStringList &existing,
+                         const QStringList &fresh);
 // Default grid-badge background for an entry: well-known hosts get their
 // house colors (gelbooru.com blue, rule34.xxx family green, aibooru.online
 // green, danbooru/safebooru tan, any shimmie beige-gray), everything else

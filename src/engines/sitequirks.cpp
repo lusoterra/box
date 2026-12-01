@@ -2,6 +2,7 @@
 #include "sitequirks.h"
 
 #include <algorithm>
+#include <utility>
 
 namespace RemotePosts {
 
@@ -290,6 +291,74 @@ QStringList harvestCookies(const QList<QNetworkCookie> &seen,
             raw << name + u'=' + value;
     }
     return normalizeCookies(raw);
+}
+
+namespace {
+struct CookieEntry {
+    QString raw;
+    QString scope; // host-scoped prefix, empty = entry-level
+    QString name;
+};
+
+CookieEntry parseCookieEntry(const QString &entry) {
+    CookieEntry out;
+    out.raw = entry;
+    const qsizetype eq = entry.indexOf(u'=');
+    const qsizetype bang = entry.indexOf(u'!');
+    if (bang > 0 && (eq < 0 || bang < eq)) {
+        out.scope = entry.left(bang).trimmed();
+        const QString nv = entry.mid(bang + 1);
+        out.name = nv.left(nv.indexOf(u'=')).trimmed();
+    } else {
+        out.name = entry.left(eq < 0 ? entry.size() : eq).trimmed();
+    }
+    return out;
+}
+
+// Cloudflare's interstitial state (cf_chl_*, __cf_chl_*): one per
+// challenge attempt, useless once solved. cf_clearance itself is kept.
+bool transientChallengeCookie(const QString &name) {
+    const QString n = name.toLower();
+    return n.startsWith(QStringLiteral("cf_chl_")) ||
+           n.startsWith(QStringLiteral("__cf_chl_"));
+}
+} // namespace
+
+QStringList mergeCookies(const QStringList &existing,
+                         const QStringList &fresh) {
+    const QStringList oldList = normalizeCookies(existing);
+    const QStringList newList = normalizeCookies(fresh);
+    QVector<CookieEntry> freshEntries;
+    for (const QString &entry : newList) {
+        const CookieEntry p = parseCookieEntry(entry);
+        if (!transientChallengeCookie(p.name))
+            freshEntries.append(p);
+    }
+    QStringList out;
+    for (const QString &entry : oldList) {
+        const CookieEntry p = parseCookieEntry(entry);
+        if (transientChallengeCookie(p.name))
+            continue;
+        bool replaced = false;
+        for (const CookieEntry &f : std::as_const(freshEntries)) {
+            if (f.name.compare(p.name, Qt::CaseInsensitive) != 0)
+                continue;
+            // Entry-level fresh value applies everywhere; a scoped fresh
+            // value only refreshes its own scope.
+            if (f.scope.isEmpty() ||
+                f.scope.compare(p.scope, Qt::CaseInsensitive) == 0) {
+                replaced = true;
+                break;
+            }
+        }
+        if (!replaced)
+            out << entry;
+    }
+    for (const CookieEntry &f : std::as_const(freshEntries)) {
+        if (!out.contains(f.raw))
+            out << f.raw;
+    }
+    return normalizeCookies(out);
 }
 
 QStringList harvestScopedCookies(const QList<QNetworkCookie> &seen,

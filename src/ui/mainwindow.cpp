@@ -1730,8 +1730,7 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
                             if (b.key != key)
                                 continue;
                             const QStringList merged =
-                                RemotePosts::normalizeCookies(b.cookies +
-                                                             fresh);
+                                RemotePosts::mergeCookies(b.cookies, fresh);
                             if (merged != b.cookies) {
                                 b.cookies = merged;
                                 changed = true;

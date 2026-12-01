@@ -1880,8 +1880,8 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
         CookieGrabDialog dlg(e->label, e->baseUrl,
                              dataDir + QStringLiteral("/webprofile"), this);
         if (dlg.exec() == QDialog::Accepted && !dlg.cookies().isEmpty()) {
-            e->cookies = RemotePosts::normalizeCookies(e->cookies +
-                                                       dlg.cookies());
+            e->cookies =
+                RemotePosts::mergeCookies(e->cookies, dlg.cookies());
             updateCookieLabel();
             updateApplyState();
             showAccountStatus(
@@ -1944,8 +1944,8 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
                 }
                 if (!live)
                     return;
-                live->cookies = RemotePosts::normalizeCookies(live->cookies +
-                                                             fresh);
+                live->cookies =
+                    RemotePosts::mergeCookies(live->cookies, fresh);
                 dlg->updateCookieLabel();
                 dlg->updateApplyState();
                 dlg->showAccountStatus(

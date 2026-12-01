@@ -187,10 +187,11 @@ void MainWindow::solveWallInBrowser(const QString &siteKey,
         }
         updateWallButton();
         // Merge, never replace: a media-host capture must not drop the
-        // site login/clearance (and vice versa). Scoped entries keep the
-        // two cf_clearance values apart.
-        entry.cookies = RemotePosts::normalizeCookies(
-            entry.cookies + dlg.cookies());
+        // site login/clearance (and vice versa). mergeCookies refreshes
+        // the same name+scope in place and drops stale challenge state
+        // instead of appending another copy every capture.
+        entry.cookies = RemotePosts::mergeCookies(entry.cookies,
+                                                  dlg.cookies());
         saveSettings(m_settings);
         RemoteSource::setConfiguredBoorus(m_settings.boorus);
         applyBooruCreds();
