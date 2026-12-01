@@ -329,6 +329,9 @@ private slots:
     void startFreshSession(); // close every tab, forget the session, go home
     QString describeLastPlace() const; // short label for the resume button
     void refreshFavTabs(); // re-list the DB into every open fav tab
+    // In-place unfavourite: drop these DB identities from every open
+    // favourites tab and remove the visible rows without a grid refill.
+    void removeFavRows(const QSet<QString> &removedKeys);
     // Download links (site, id) -> local_path, inverted: local scanned
     // posts carry ("local", file-hash) identities that never match their
     // ("Site", id) favourite rows, so grid fav/delete actions resolve by
@@ -494,6 +497,7 @@ private slots:
     void openShareDialog(); // LIVE badge: keep the remembered mode
     void openShareDialogApiOnly(); // Tools: Danbooru API only
     void openShareDialogWeb(); // Tools: browser gallery + API
+    void showShareAddresses(); // post-start URL picker
     // ── Duplicate media ────────────────────────────────────────
     void openDedupDialog();
     void onDedupFilesDeleted(const QStringList &paths,

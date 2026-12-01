@@ -25,7 +25,10 @@ instead of just exiting).
     `QtConcurrent::run` + `QFutureWatcher` (`src/ui/prefsdlg.cpp:1315,1358`).
   - First launch is offline: `NetworkPolicy` starts closed, so favicon
     prefetch and the Chromium profile are skipped until the first explicit
-    browse/download/Hydrus action or a Prefs probe/refresh button.
+    browse/download/Hydrus action or a Prefs probe/refresh button. The
+    opt-in `app/autoFavicons` setting (Preferences → General, off by
+    default) opens the gate ~2.5 s after launch and prefetches missing
+    site icons; cached icons never need it.
     Chromium also runs with background networking, component updates,
     safe-browsing pings, sync and DNS prefetch disabled (`src/main.cpp`).
   - Network is async QNAM: `RemoteSource::searchFinished`,
@@ -228,7 +231,8 @@ instead of just exiting).
     traffic. `allowed()` is false for a fresh profile; favicons and the
     Chromium capture profile check it. `allow()` is called only from
     explicit actions (browse tab/search/download, Hydrus tab, manual
-    classifier run, prefs Test/Refresh). Session-only; every launch
+    classifier run, prefs Test/Refresh) or from the opt-in
+    `app/autoFavicons` startup prefetch. Session-only; every launch
     starts closed.
   - `explicittags.h`: built-in set (`:20`), `explicitTagsHash()` cache-buster
     (`:110`), `inferExplicit()` (`:122`).
@@ -604,13 +608,16 @@ instead of just exiting).
     folder without a row are indexed in a worker (hash-trusting
     `<sha256>.<ext>` names) and appear untagged.
 - LAN sharing (`mainwindow_share.cpp`, `shareserver.cpp`):
-  - Sources: Hydrus tab rows, the downloads folder, favourites, and/or a
-    local archive folder. They merge into one `ShareCatalog`; duplicate
-    rows collapse by site+id, media URL, md5/sha256 or canonical path
-    (local copies and richest tags win). Folder scans run in a worker;
-    favourites/Hydrus rows are read on the UI thread. A snapshot is
-    refreshed manually; a running server keeps serving the old snapshot
-    until the new one is ready.
+  - Sources: Hydrus tab rows, the downloads folder, favourites, and/or
+    any number of read-only local archive folders. They merge into one
+    `ShareCatalog`; duplicate rows collapse by site+id, media URL,
+    md5/sha256 or canonical path (local copies and richest tags win).
+    Nested scan roots are pruned (an archive plus its subfolder, or the
+    downloads folder inside an archive, is scanned once). The picker
+    seeds the first run with every open local archive tab. Folder scans
+    run in a worker; favourites/Hydrus rows are read on the UI thread. A
+    snapshot is refreshed manually; a running server keeps serving the
+    old snapshot until the new one is ready.
   - API: Danbooru JSON at `/posts.json` (tags, page, limit),
     `/posts/<id>.json`, `/tags.json` (`search[name_matches]`) and
     `/counts/posts.json`. IDs are stable hash-based numbers. Media is
@@ -627,8 +634,15 @@ instead of just exiting).
     `preview_file_url` directly.
   - Settings `share/bind`, `share/port` (default 0.0.0.0:7071),
     `share/hydrus`, `share/downloads`, `share/favourites`,
-    `share/localFolder`, `share/folder`. The picker is shown on every
-    start; there is no auto-start.
+    `share/localFolder`, `share/folders` (`share/folder` is the legacy
+    single-folder key and mirrors the first entry). The picker is shown
+    on every start; there is no auto-start.
+  - `ShareServer::addresses()` (`src/remote/shareserver.cpp`) returns
+    every URL the listener answers on with a `ShareAddress::Kind`
+    (Bind/LAN/Tailscale/VPN/Virtual/Loopback), most useful first and
+    loopback last. `ShareAddressDialog` (`src/ui/sharedialog.cpp`) shows
+    that list after a fresh start/restart so the user can copy or open
+    the LAN/Tailscale/local URL; `urls()` is the same list as strings.
 - Tag classification (`src/library/tagtypes.h` `TagTypeFetcher`): ONE
   user-selected backend, never a hidden waterfall. Keys:
   `off` (default), `hydrus` (local namespaces), `danbooru`, `gelbooru`,
@@ -672,8 +686,13 @@ instead of just exiting).
 `boorus/<key>` groups (`settings.cpp:265,346`). `saveSettings` is
 atomic (tmp-file stage + rename) and rotates the replaced file to
 `settings.ini.bak`; `loadSettings` heals a missing/truncated ini from
-the backup. Tab add/close/move persist synchronously (`saveTabsNow`);
-switches/edits coalesce 1500 ms (`saveTabs`). The Preferences `Move…`
+the backup. Tab add/close/move/switch persist synchronously
+(`saveTabsNow`; switches used to sit in the coalesce window, so a crash
+right after landing on a tab forgot it); filter/tag edits still
+coalesce 1500 ms (`saveTabs`). `tabs/saved*` includes local archive
+tabs, so a crash/restart restores every open archive tab (dead roots are
+skipped on restore), and the welcome resume button is hidden at startup
+when the marker is not resumable. The Preferences `Move…`
 (`src/settings.cpp:36` `moveConfigFiles` + `writeConfigStub`) copies the
 ini + `boorus.json` to the target and leaves only the pointer stub.
 

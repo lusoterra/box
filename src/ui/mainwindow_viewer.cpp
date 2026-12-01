@@ -350,9 +350,12 @@ void MainWindow::showViewerContextMenu(const Post &post,
     connect(favAction, &QAction::triggered, this, [this, post, fav] {
         if (fav) {
             const auto [s, id] = favIdentity(post);
-            m_favDb.remove(s, id);
-            m_unfavVeto.insert(favVetoKey(s, id));
-            refreshFavTabs();
+            QSet<QString> removed;
+            if (m_favDb.remove(s, id)) {
+                m_unfavVeto.insert(favVetoKey(s, id));
+                removed.insert(favVetoKey(s, id));
+            }
+            removeFavRows(removed);
             repaintFavMarks();
             updateViewerBadges();
         } else {

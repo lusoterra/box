@@ -625,6 +625,7 @@ void PrefsDialog::harvestInto(AppSettings &out) {
     out = m_result; // carry history/session/geometry: not edited here
     out.tabsDefault = m_defaultTab->currentData().toString();
     out.language = m_language ? m_language->currentData().toString() : out.language;
+    out.autoFavicons = m_autoFavicons && m_autoFavicons->isChecked();
     if (m_classifyBackend)
         out.classifyBackend = classifyBackendKey(
             m_classifyBackend->currentData().toString());

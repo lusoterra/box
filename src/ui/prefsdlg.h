@@ -73,6 +73,7 @@ private:
     QPushButton *m_applyBtn = nullptr;
     QComboBox *m_defaultTab;
     QComboBox *m_language = nullptr;
+    QCheckBox *m_autoFavicons = nullptr;
     QComboBox *m_classifyBackend = nullptr;
     QCheckBox *m_classifyAuto = nullptr;
     QLineEdit *m_classifyCustomUrl = nullptr;

@@ -843,7 +843,15 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
     RemoteSource::setConfiguredBoorus(m_settings.boorus);
     RemotePosts::setDisabledBuckets(m_settings.disabledBuckets);
     RemotePosts::setGlobalProxy(m_settings.globalProxy);
-    // No prefetchFavicons() here: see allowNetwork().
+    // First launch stays offline (NetworkPolicy closed). The opt-in
+    // setting fetches missing site icons shortly after launch; cached
+    // icons are adopted from disk without network either way.
+    if (m_settings.autoFavicons) {
+        QTimer::singleShot(2500, this, [this] {
+            allowNetwork();
+            prefetchFavicons();
+        });
+    }
     // Remembered folder wins when no explicit root was given on the CLI.
     m_root = root;
     if (!rootExplicit && !m_settings.lastRoot.isEmpty() &&
@@ -1903,7 +1911,12 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
         m_settings.tabsDefault = on ? QStringLiteral("last") : QStringLiteral("welcome");
         saveSettings(m_settings);
     });
-    m_welcome->setLastPlace(describeLastPlace()); // startup home state
+    // Startup home state: never offer a dead-end resume button. After a
+    // crash the marker may be stale while the tab list is gone; show the
+    // label only when there is something resumable. (In-session,
+    // showWelcome() still explains the closed-everything case.)
+    m_welcome->setLastPlace(m_settings.hasLastPlace ? describeLastPlace()
+                                                    : QString());
     m_stage = new QStackedWidget(this);
     m_stage->addWidget(m_welcome);
     m_stage->addWidget(split);

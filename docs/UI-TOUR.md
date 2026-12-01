@@ -30,9 +30,11 @@ as a new local tab. A second process never stays alive.
 ## 01-welcome - home tab (`WelcomePage`, `src/ui/welcomepage.cpp`)
 Tab 0, shown when no tab is active. From top: app icon + `Box` title,
 tagline + version, four big buttons - `Back to last session` (only when
-a session was saved: restores every tab, lands on the saved current
-one, and returns to its post/scroll; if every tab was closed it warns
-"Nothing to resume" instead of resurrecting one), `New browse tab` (restores the session first when empty, then
+a resumable session was saved: restores every tab - local archive,
+browse, favourites and Hydrus tabs alike - lands on the saved current
+one, and returns to its post/scroll; the marker is flushed on every tab
+switch so a crash does not forget it, and after a crash/restart the
+button is hidden rather than offering a dead end), `New browse tab` (restores the session first when empty, then
 opens the default source: online default boorus, the chosen local
 archive, or the Hydrus tab), `Favourites`
 (filled heart icon), `Downloads` (download icon; the online-booru Downloads view) - and the `Always load
@@ -184,6 +186,11 @@ and `Show in folder` (file manager opens with the file
 selected). Multi-row `Unfavourite` and any multi-post `Download` ask for
 confirmation first (count + destination; unfavourite also warns when
 the settings delete files); `Delete from disk…` always confirms.
+Unfavouriting (single or multi) removes the affected cards in place
+instead of clearing and rebuilding the grid: scroll position and
+thumbnails stay put, other open Favourites tabs lose only those rows,
+and an open viewer steps to the neighbouring post (or back to the grid
+when none is left).
 Favourite-only remote cards keep `Copy file (clipboard)`: missing bytes
 are fetched into the shared temp folder (`/tmp/box-ext` on Linux) before
 the clipboard gets the file URL. Dragging cards exports linked
@@ -417,6 +424,10 @@ threads collapse behind a show-all toggle).
 `Default tab`, `Language` (`System default`, `English (US)`, `English (UK)`,
 `Français`, `Português (Brasil)`, `Português (Portugal)`; pinned as
 `app/language`, applies on next launch), `Always load last session on startup`,
+`Fetch site icons automatically on launch` (off by default: a fresh
+launch stays offline until you browse/download/open Hydrus; on, missing
+booru favicons are fetched in the background after ~2.5 s, while cached
+icons always load offline),
 `Config folder` (effective folder + `Move…`: copies
 `settings.ini` + `boorus.json` there, leaves a `[app] configDir` pointer
 stub at the default folder; takes effect next launch),
@@ -471,10 +482,12 @@ URL`/`Type` (engine) editor with cookie capture + favicon override and
 `Detect` (probes every engine signature, including e-shuushuu, e621,
 AnimePictures, HyBooru, Philomena, Booru-on-Rails and the older families;
 5s per probe, adopts a Szurubooru `/booru` subpath). The
-dialog is 780px wide, the editor column 560px, and the booru list sits
-in one grid with the button block below it: `Add`/`Remove`, then the
-up/down arrows (same two-column widths), then `Restore presets` and
-`Refresh favicons` across both columns, with one 6px gap throughout.
+dialog opens at 860px and `DialogTitleFilter` grows it to the widest
+tab page's layout minimum (capped to the screen), so no page can clip
+its right-hand controls; the editor column stays 560px and the booru
+list sits in one grid with the button block below it: `Add`/`Remove`,
+then the up/down arrows (same two-column widths), then `Restore presets`
+and `Refresh favicons` across both columns, with one 6px gap throughout.
 `Test` shares the `Favicon` row (preview left, `Test`/`Choose…`/`Clear`
 right). The badge swatch stays a compact chip: labels, fields and the
 wrapping cookie row line up with no dead band between the list and the
@@ -679,17 +692,30 @@ masking was skipped.
 `Tools → Share library on LAN (API only)…` or `… (browser gallery +
 API)…` opens a per-start picker: `Hydrus tab` (disabled when Hydrus is
 off/empty), `Online mode: downloads`, `Online mode: favourites`, and
-`Local archive folder` with Browse. Any mix is merged into one read-only
-Box Share gallery + Danbooru API; duplicate rows collapse by site+id,
-content hash, media URL or path. `Serve the browser gallery page (web +
-API)` mirrors the menu choice and can be changed before a restart.
-Network fields: `Bind address` (default `0.0.0.0` = LAN) and `Port`
-(default `7071`). Buttons: `Start sharing` / `Restart with these
-sources`, `Refresh snapshot` (rebuild while the listener stays up),
-`Stop sharing`, `Close`. While live the dialog shows a red `LIVE` line,
-the post count, the primary URL, `Copy URL` and `Open in browser`. A
-warning says there is no authentication: anyone who can reach the
-address can browse the selected posts.
+`Local archive folders`. The folder list is full width (paths are
+middle-elided with the full path in the tooltip); `Add folder…` and
+`Remove` manage several read-only archives, and a red inline note names
+missing folders (they are skipped, or keep Start disabled when no other
+source is selected). The first run seeds the list with every open local
+archive tab. Any mix is merged into one read-only Box Share gallery +
+Danbooru API; duplicate rows collapse by site+id, content hash, media
+URL or path, and nested folders are scanned once. `Serve the browser
+gallery page (web + API)` mirrors the menu choice and can be changed
+before a restart. Network fields: `Bind address` (default `0.0.0.0` =
+LAN) and `Port` (default `7071`). Buttons: `Start sharing` / `Restart
+with these sources`, `Refresh snapshot` (rebuild while the listener
+stays up), `Stop sharing`, `Close`. While live the dialog shows a red
+`LIVE` line, the post count, the primary URL, `Copy URL` and `Open in
+browser`. A warning says there is no authentication: anyone who can
+reach the address can browse the selected posts.
+
+After a fresh start/restart a `Box Share is live` picker lists every
+address the listener answers on: `Local network` (with the adapter
+name), `Tailscale`, `VPN`, `Virtual adapter`, and `This computer only`
+for `http://127.0.0.1:<port>`, most useful first. Selecting a row and
+pressing `Copy URL` or `Open in browser` (or double-clicking the row)
+uses that address; `Close` dismisses it. A snapshot refresh does not
+reopen the picker.
 
 The root URL is the single-page Box Share web UI (search, autocomplete,
 rating filter, infinite scroll, viewer, video, themes) when enabled;

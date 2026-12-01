@@ -49,6 +49,7 @@
 #include <QProgressDialog>
 #include <QPushButton>
 #include <QScrollBar>
+#include <QSet>
 #include <QSettings>
 #include <QSlider>
 #include <QStandardItemModel>
@@ -383,6 +384,157 @@ private slots:
                  qPrintable(QStringLiteral("revisit %1ms").arg(second)));
         QVERIFY2(third < 700,
                  qPrintable(QStringLiteral("third visit %1ms").arg(third)));
+    }
+
+    // A crash must not forget the session: local archive tabs are part of
+    // tabs/saved*, and the marker is written before the process can die.
+    void localArchiveTabsPersistForCrashRecovery() {
+        QTemporaryDir xdg;
+        QVERIFY(xdg.isValid());
+        qputenv("XDG_CONFIG_HOME", xdg.filePath("config").toUtf8());
+        qputenv("XDG_DATA_HOME", xdg.filePath("data").toUtf8());
+        qputenv("XDG_CACHE_HOME", xdg.filePath("cache").toUtf8());
+        QDir().mkpath(xdg.filePath("config/box"));
+        QTemporaryDir archive;
+        QVERIFY(archive.isValid());
+        QImage img(32, 32, QImage::Format_RGB32);
+        img.fill(QColor(90, 140, 90));
+        QVERIFY(img.save(archive.filePath(QStringLiteral("pic.png"))));
+        {
+            MainWindow w(archive.path(), true);
+            w.show();
+            QTest::qWait(250);
+            QVERIFY(QMetaObject::invokeMethod(&w, "saveTabsNow"));
+        }
+        const AppSettings s = loadSettings();
+        QVERIFY(s.hasLastPlace);
+        QCOMPARE(s.lastPlace.kind, QStringLiteral("local"));
+        QCOMPARE(QDir(s.lastPlace.root).canonicalPath(),
+                 QDir(archive.path()).canonicalPath());
+        bool found = false;
+        for (const AppSettings::SavedTab &t : s.savedTabs) {
+            if (t.kind == QStringLiteral("local") &&
+                QDir(t.root).canonicalPath() ==
+                    QDir(archive.path()).canonicalPath()) {
+                found = true;
+                break;
+            }
+        }
+        QVERIFY2(found, "local archive tab missing from tabs/saved*");
+    }
+
+    // The next launch after a crash restores the local archive tab even
+    // though there is no CLI root (the old code only kept one lastRoot).
+    void crashSessionRestoresLocalArchiveTab() {
+        QTemporaryDir xdg;
+        QVERIFY(xdg.isValid());
+        qputenv("XDG_CONFIG_HOME", xdg.filePath("config").toUtf8());
+        qputenv("XDG_DATA_HOME", xdg.filePath("data").toUtf8());
+        qputenv("XDG_CACHE_HOME", xdg.filePath("cache").toUtf8());
+        QDir().mkpath(xdg.filePath("config/box"));
+        QTemporaryDir archive;
+        QVERIFY(archive.isValid());
+        QImage img(32, 32, QImage::Format_RGB32);
+        img.fill(QColor(140, 90, 90));
+        QVERIFY(img.save(archive.filePath(QStringLiteral("pic.png"))));
+        {
+            QSettings c(xdg.filePath("config/box/settings.ini"),
+                        QSettings::IniFormat);
+            c.setValue(QStringLiteral("startup/defaultTab"),
+                       QStringLiteral("last"));
+            c.setValue(QStringLiteral("tabs/saved/0/kind"),
+                       QStringLiteral("local"));
+            c.setValue(QStringLiteral("tabs/saved/0/root"), archive.path());
+            c.setValue(QStringLiteral("tabs/savedCurrent"), 0);
+            c.setValue(QStringLiteral("last/kind"),
+                       QStringLiteral("local"));
+            c.setValue(QStringLiteral("last/root"), archive.path());
+            c.sync();
+        }
+        MainWindow w(QString(), false);
+        w.show();
+        QTest::qWait(300);
+        auto *bar = w.findChild<MarqueeTabBar *>();
+        QVERIFY(bar);
+        QVERIFY2(bar->count() >= 2,
+                 qPrintable(QStringLiteral("tab count %1").arg(bar->count())));
+        GridView *grid = w.findChild<GridView *>();
+        QVERIFY(grid);
+        for (int i = 0; i < 200 && grid->model()->rowCount() < 1; ++i)
+            QTest::qWait(10);
+        QCOMPARE(grid->model()->rowCount(), 1);
+    }
+
+    // Unfavouriting from the grid must drop just that card (no model
+    // reset / flash), not refill the tab.
+    void unfavouriteRemovesRowInPlace() {
+        QTemporaryDir xdg;
+        QVERIFY(xdg.isValid());
+        qputenv("XDG_CONFIG_HOME", xdg.filePath("config").toUtf8());
+        qputenv("XDG_DATA_HOME", xdg.filePath("data").toUtf8());
+        qputenv("XDG_CACHE_HOME", xdg.filePath("cache").toUtf8());
+        QDir().mkpath(xdg.filePath("config/box"));
+        {
+            QSettings ini(xdg.filePath("config/box/settings.ini"),
+                          QSettings::IniFormat);
+            ini.setValue(QStringLiteral("classify/enabled"), false);
+            ini.sync();
+        }
+        FavDb db;
+        QVERIFY(db.open());
+        QTemporaryDir favFiles;
+        QVERIFY(favFiles.isValid());
+        QVector<Post> posts;
+        for (int i = 1; i <= 3; ++i) {
+            const QString path =
+                favFiles.filePath(QStringLiteral("fav%1.png").arg(i));
+            QImage img(24, 24, QImage::Format_RGB32);
+            img.fill(QColor(40 + i * 40, 90, 120));
+            QVERIFY(img.save(path));
+            Post p;
+            p.isRemote = false;
+            p.absFile = path;
+            p.file = QFileInfo(path).fileName();
+            p.ext = QStringLiteral("png");
+            p.rating = QStringLiteral("general");
+            p.tags = QStringLiteral("solo");
+            posts << p;
+        }
+        QCOMPARE(db.addMany(posts), 3);
+
+        QTemporaryDir archive;
+        QVERIFY(archive.isValid());
+        MainWindow w(archive.path(), true);
+        w.show();
+        QTest::qWait(200);
+        QVERIFY(QMetaObject::invokeMethod(&w, "openFavTab"));
+        GridView *grid = w.findChild<GridView *>();
+        QVERIFY(grid);
+        for (int i = 0; i < 200 && grid->model()->rowCount() < 3; ++i)
+            QTest::qWait(10);
+        QCOMPARE(grid->model()->rowCount(), 3);
+
+        QSignalSpy resetSpy(grid->model(),
+                            &QAbstractItemModel::modelReset);
+        // The offscreen Qt platform cannot drive QMenu popups (no active
+        // popup / keyboard grab), so call the same in-place helper the
+        // grid/viewer unfavourite actions use after removing the DB row.
+        const auto [site, pid] = favIdentity(posts.first());
+        QVERIFY(db.remove(site, pid));
+        const QSet<QString> removed{favVetoKey(site, pid)};
+        QVERIFY(QMetaObject::invokeMethod(
+            &w, "removeFavRows", Q_ARG(QSet<QString>, removed)));
+        QCOMPARE(grid->model()->rowCount(), 2);
+        QCOMPARE(resetSpy.count(), 0);
+        QCOMPARE(db.count(), 2);
+        int left = 0;
+        for (const Post &p : posts) {
+            const auto [s, id] = favIdentity(p);
+            if (db.isFavourite(s, id))
+                ++left;
+        }
+        QCOMPARE(left, 2);
+        db.close();
     }
 
     // New tabs start on "Recently added" (favourites/Downloads by add or
@@ -1434,20 +1586,14 @@ private slots:
                 qobject_cast<QDialog *>(QApplication::activeModalWidget());
             if (!dlg)
                 return;
-            QCheckBox *local = nullptr;
-            QLineEdit *folder = nullptr;
-            for (QCheckBox *cb : dlg->findChildren<QCheckBox *>()) {
-                if (cb->text().startsWith(QStringLiteral("Local archive")))
-                    local = cb;
+            auto *local = dlg->findChild<QListWidget *>(
+                QStringLiteral("shareFolderList"));
+            if (local && local->count() == 0) {
+                // Seeding from the open archive tab did not run; add it so
+                // the rest of the flow is still exercised.
+                auto *item = new QListWidgetItem(archive, local);
+                item->setData(Qt::UserRole, archive);
             }
-            for (QLineEdit *le : dlg->findChildren<QLineEdit *>()) {
-                if (le->placeholderText().startsWith(QStringLiteral("Choose")))
-                    folder = le;
-            }
-            if (local && !local->isChecked())
-                local->setChecked(true);
-            if (folder)
-                folder->setText(archive);
             for (QPushButton *b : dlg->findChildren<QPushButton *>()) {
                 if (b->text().startsWith(QStringLiteral("Start sharing"))) {
                     b->click();
@@ -1455,6 +1601,15 @@ private slots:
                 }
             }
         });
+        // The post-start address picker is modal: close it as soon as it
+        // shows so the test can keep inspecting the live server.
+        QTimer addressCloser;
+        QObject::connect(&addressCloser, &QTimer::timeout, [&] {
+            auto *m = QApplication::activeModalWidget();
+            if (m && m->objectName() == QStringLiteral("shareAddressDialog"))
+                m->close();
+        });
+        addressCloser.start(50);
         // Failure guard: never leave a modal dialog blocking the test.
         QTimer::singleShot(8000, &w, [&] {
             if (auto *m = QApplication::activeModalWidget())
@@ -1567,6 +1722,39 @@ private slots:
         QVERIFY(!w.windowTitle().contains(QStringLiteral("order:score_asc")));
     }
 
+    // The post-start picker lists LAN, Tailscale/VPN and loopback with a
+    // readable label, so the user can hand out the right address.
+    void shareAddressDialogListsEveryAdapter() {
+        ShareAddress lan;
+        lan.url = QStringLiteral("http://192.168.1.20:7071");
+        lan.address = QStringLiteral("192.168.1.20");
+        lan.interfaceName = QStringLiteral("wlan0");
+        lan.kind = ShareAddress::Kind::Lan;
+        ShareAddress tail;
+        tail.url = QStringLiteral("http://100.101.102.103:7071");
+        tail.address = QStringLiteral("100.101.102.103");
+        tail.interfaceName = QStringLiteral("tailscale0");
+        tail.kind = ShareAddress::Kind::Tailscale;
+        ShareAddress loop;
+        loop.url = QStringLiteral("http://127.0.0.1:7071");
+        loop.address = QStringLiteral("127.0.0.1");
+        loop.kind = ShareAddress::Kind::Loopback;
+
+        ShareAddressDialog dlg({lan, tail, loop}, 42, true);
+        auto *tree = dlg.findChild<QTreeWidget *>(
+            QStringLiteral("shareAddressList"));
+        QVERIFY(tree);
+        QCOMPARE(tree->topLevelItemCount(), 3);
+        QCOMPARE(tree->topLevelItem(0)->text(0), lan.url);
+        QCOMPARE(tree->topLevelItem(0)->text(1),
+                 QStringLiteral("Local network - wlan0"));
+        QCOMPARE(tree->topLevelItem(1)->text(1),
+                 QStringLiteral("Tailscale - tailscale0"));
+        QCOMPARE(tree->topLevelItem(2)->text(1),
+                 QStringLiteral("This computer only"));
+        QCOMPARE(dlg.selectedUrl(), lan.url);
+    }
+
     // Every dialog (custom, message/progress/input) must be wide enough
     // for its title; otherwise the WM elides it ("my very b... title").
     void dialogTitlesHaveRoom() {
@@ -1597,6 +1785,13 @@ private slots:
                 << new MetadataDialog(Post(), QString(), QJsonObject())
                 << new ShareDialog(share, false, 0, false, false, 0,
                                    QStringList())
+                << new ShareAddressDialog(
+                       {ShareAddress{QStringLiteral(
+                                         "http://192.168.100.200:7071"),
+                                     QStringLiteral("192.168.100.200"),
+                                     QStringLiteral("enp0s31f6"),
+                                     ShareAddress::Kind::Lan}},
+                       123, true)
                 << new StatsDialog(report)
                 << new DedupDialog(dedupSources, nullptr)
                 << new PrefsDialog(AppSettings(), nullptr)
@@ -1608,6 +1803,15 @@ private slots:
             const int need = DialogTitleFilter::requiredWidthForTitle(
                 dlg, dlg->windowTitle());
             QVERIFY2(dlg->width() >= need, qPrintable(dlg->windowTitle()));
+            // Controls must fit too: a narrow dialog silently clipped
+            // right-hand buttons (the Prefs Browse/Booru manager page).
+            const int content =
+                DialogTitleFilter::requiredWidthForContent(dlg);
+            QVERIFY2(dlg->width() >= content,
+                     qPrintable(QStringLiteral("%1: %2 < %3")
+                                    .arg(dlg->windowTitle())
+                                    .arg(dlg->width())
+                                    .arg(content)));
             dlg->close();
             delete dlg;
         }

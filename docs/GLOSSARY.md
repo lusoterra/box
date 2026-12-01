@@ -119,8 +119,10 @@
   API started from `File → Share library on LAN…`
   (`src/remote/shareserver.h`, `src/library/sharecatalog.h`,
   `src/ui/sharedialog.h`). It merges any mix of Hydrus tab, downloads,
-  favourites and a local folder into one snapshot (`share/bind`,
-  `share/port`, default `0.0.0.0:7071`); IDs are stable hash numbers,
+  favourites and one or more read-only local archive folders into one
+  snapshot (`share/bind`, `share/port`, `share/folders`, default
+  `0.0.0.0:7071`); after a fresh start a picker lists the LAN, Tailscale,
+  VPN and `127.0.0.1` URLs to copy; IDs are stable hash numbers,
   media is `/share/file/<id>` and previews are `/share/thumb/<id>`.
   `/` serves the embedded single-file Svelte UI; `/posts.json` etc. are
   the Danbooru API. Local media serves directly; remote-only favourites

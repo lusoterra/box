@@ -105,7 +105,13 @@ struct AppSettings {
     bool shareLocalFolder = false;
     // Serve the embedded browser gallery at "/" as well as the API.
     bool shareWebUi = true;
+    // Local archive folders picked for sharing (read-only). `shareFolder`
+    // is the legacy single-folder key; it mirrors the first entry.
+    QStringList shareFolders;
     QString shareFolder;
+    // Fetch missing site icons after launch. Off by default: a fresh
+    // profile stays fully offline until the user browses or asks.
+    bool autoFavicons = false;
     // Blacklisted tags: hidden everywhere (local + browse).
     QStringList blacklist;
     // Ugoira downloads: converted from the served .zip to an animated
@@ -432,7 +438,9 @@ inline bool operator==(const AppSettings &a, const AppSettings &b) {
            a.shareFavourites == b.shareFavourites &&
            a.shareLocalFolder == b.shareLocalFolder &&
            a.shareWebUi == b.shareWebUi &&
+           a.shareFolders == b.shareFolders &&
            a.shareFolder == b.shareFolder &&
+           a.autoFavicons == b.autoFavicons &&
            a.dragLinkMode == b.dragLinkMode &&
            a.blacklist == b.blacklist &&
            a.hideAi == b.hideAi && a.wallAutoPopup == b.wallAutoPopup &&

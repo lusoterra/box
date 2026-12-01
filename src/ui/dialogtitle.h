@@ -11,8 +11,10 @@
 #include <QFont>
 #include <QFontMetrics>
 #include <QGuiApplication>
+#include <QLayout>
 #include <QPointer>
 #include <QScreen>
+#include <QScrollArea>
 #include <QTimer>
 #include <QWidget>
 
@@ -36,10 +38,35 @@ public:
         return std::max(0, need);
     }
 
+    // Width the dialog needs so its controls are not clipped. Settings
+    // pages live in a QScrollArea with horizontal scrolling disabled:
+    // the narrow dialog + hidden scrollbar silently cut the right edge
+    // (the Browse page's Booru manager buttons were the worst case).
+    static int requiredWidthForContent(const QWidget *w) {
+        if (!w)
+            return 0;
+        int need = 0;
+        if (const QLayout *l = w->layout())
+            need = std::max(need, l->minimumSize().width());
+        for (const QScrollArea *scroll : w->findChildren<QScrollArea *>()) {
+            if (scroll->horizontalScrollBarPolicy() != Qt::ScrollBarAlwaysOff)
+                continue;
+            const QWidget *page = scroll->widget();
+            if (!page || !page->layout())
+                continue;
+            need = std::max(need, page->layout()->minimumSize().width() + 40);
+        }
+        if (QScreen *screen = w->screen())
+            need = std::min(need, screen->availableGeometry().width() - 40);
+        return std::max(0, need);
+    }
+
     static void ensureTitleFits(QWidget *w) {
         if (!w)
             return;
-        const int need = requiredWidthForTitle(w, w->windowTitle());
+        const int need = std::max(
+            requiredWidthForTitle(w, w->windowTitle()),
+            requiredWidthForContent(w));
         if (need <= 0)
             return;
         // QMessageBox/QProgressDialog can lock themselves to a fixed

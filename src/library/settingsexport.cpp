@@ -232,6 +232,7 @@ QJsonObject exportJson(const AppSettings &s, const QVector<Post> &favs) {
     o[QStringLiteral("cache")] = cache;
     o[QStringLiteral("tabsDefault")] = s.tabsDefault;
     o[QStringLiteral("language")] = s.language;
+    o[QStringLiteral("autoFavicons")] = s.autoFavicons;
     QJsonObject video;
     video[QStringLiteral("muted")] = s.videoMuted;
     video[QStringLiteral("loop")] = s.videoLoop;
@@ -266,7 +267,9 @@ QJsonObject exportJson(const AppSettings &s, const QVector<Post> &favs) {
     share[QStringLiteral("favourites")] = s.shareFavourites;
     share[QStringLiteral("localFolder")] = s.shareLocalFolder;
     share[QStringLiteral("webUi")] = s.shareWebUi;
-    share[QStringLiteral("folder")] = s.shareFolder;
+    share[QStringLiteral("folders")] = strList(s.shareFolders);
+    // Legacy single-folder key (first entry).
+    share[QStringLiteral("folder")] = s.shareFolders.value(0);
     o[QStringLiteral("share")] = share;
     o[QStringLiteral("viewerMaxSide")] = s.viewerMaxSide;
     QJsonObject grid;
@@ -484,8 +487,23 @@ bool importJson(const QJsonObject &o, AppSettings *s, QVector<Post> *favs,
             share.value(QStringLiteral("localFolder")).toBool();
     if (share.contains(QStringLiteral("webUi")))
         s->shareWebUi = share.value(QStringLiteral("webUi")).toBool();
-    if (share.contains(QStringLiteral("folder")))
-        s->shareFolder = share.value(QStringLiteral("folder")).toString();
+    if (share.contains(QStringLiteral("folders"))) {
+        QStringList folders;
+        for (const QString &f :
+             strList(share.value(QStringLiteral("folders")))) {
+            const QString t = f.trimmed();
+            if (!t.isEmpty() && !folders.contains(t))
+                folders << t;
+        }
+        s->shareFolders = folders;
+    }
+    if (share.contains(QStringLiteral("folder"))) {
+        const QString folder =
+            share.value(QStringLiteral("folder")).toString().trimmed();
+        if (s->shareFolders.isEmpty() && !folder.isEmpty())
+            s->shareFolders << folder;
+    }
+    s->shareFolder = s->shareFolders.value(0);
     const QJsonObject cache = o.value(QStringLiteral("cache")).toObject();
     if (cache.contains(QStringLiteral("dir")))
         s->cacheDir = cache.value(QStringLiteral("dir")).toString();
@@ -495,6 +513,10 @@ bool importJson(const QJsonObject &o, AppSettings *s, QVector<Post> *favs,
         s->cacheFavs = cache.value(QStringLiteral("favs")).toBool(s->cacheFavs);
     if (o.contains(QStringLiteral("language")))
         s->language = o.value(QStringLiteral("language")).toString();
+    if (o.contains(QStringLiteral("autoFavicons")))
+        s->autoFavicons =
+            o.value(QStringLiteral("autoFavicons")).toBool();
+
     const QJsonObject video = o.value(QStringLiteral("video")).toObject();
     if (video.contains(QStringLiteral("muted")))
         s->videoMuted = video.value(QStringLiteral("muted")).toBool();

@@ -10,6 +10,7 @@
 #include "losnimport.h"
 #include "metaparser.h"
 #include "migrations/runner.h"
+#include "netpolicy.h"
 #include "prefsdlg.h"
 #include "progressbar.h"
 #include "queryor.h"
@@ -310,6 +311,10 @@ void MainWindow::applyPreferences(const AppSettings &app) {
                              QStringLiteral("/favicons"));
     WebApiFetcher::setProfilePath(effectiveDataDir(m_settings) +
                                   QStringLiteral("/webprofile"));
+    // Enabling the opt-in is an explicit request: open the gate so the
+    // queued icons are not dropped while waiting for a first browse.
+    if (m_settings.autoFavicons)
+        NetworkPolicy::allow();
     prefetchFavicons();
     rebuildSitesMenu();
     updateSortBox();

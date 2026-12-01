@@ -402,6 +402,7 @@ void MainWindow::toggleFavourite(const Post &post) {
             break;
         }
     }
+    QSet<QString> removedKeys;
     if (faved) {
         for (const auto &key : keys) {
             if (m_favDb.remove(key.first, key.second)) {
@@ -409,6 +410,7 @@ void MainWindow::toggleFavourite(const Post &post) {
                 // download finishing later must not resurrect the row
                 // (nor the file, when the option deletes it).
                 m_unfavVeto.insert(favVetoKey(key.first, key.second));
+                removedKeys.insert(favVetoKey(key.first, key.second));
             }
         }
         if (!post.fileUrl.isEmpty())
@@ -430,10 +432,13 @@ void MainWindow::toggleFavourite(const Post &post) {
         if (m_settings.favAutoDownload && post.isRemote && !post.fileUrl.isEmpty())
             downloadPosts({post});
     }
-    // Refresh every open favourites tab (not just the current one), then
-    // repaint the current tab's marks in place (fillModel recomputes them
-    // on the next refill anyway).
-    refreshFavTabs();
+    // An unfavourite drops the row in place (no grid flash); a new
+    // favourite still re-lists the DB into the background favourites
+    // tabs, then the current tab's marks are repainted either way.
+    if (faved)
+        removeFavRows(removedKeys);
+    else
+        refreshFavTabs();
     repaintFavMarks();
 }
 

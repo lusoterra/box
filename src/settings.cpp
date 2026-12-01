@@ -13,6 +13,7 @@
 #include <QStandardPaths>
 
 #include <algorithm>
+#include <utility>
 
 static QString s_configDirOverride;
 void setConfigDirOverride(const QString &dir) { s_configDirOverride = dir; }
@@ -204,6 +205,9 @@ AppSettings loadSettings() {
     s.language = c.value(QStringLiteral("app/language"),
                          c.value(QStringLiteral("General/language"),
                                  s.language)).toString();
+    // Opt-in only: default false keeps a fresh profile offline.
+    s.autoFavicons =
+        c.value(QStringLiteral("app/autoFavicons"), s.autoFavicons).toBool();
     s.favAutoDownload =
         c.value(QStringLiteral("fav/autoDownload"), s.favAutoDownload).toBool();
     s.favAutoFav = c.value(QStringLiteral("fav/autoFav"), s.favAutoFav).toBool();
@@ -252,8 +256,21 @@ AppSettings loadSettings() {
         c.value(QStringLiteral("share/localFolder"), s.shareLocalFolder).toBool();
     s.shareWebUi =
         c.value(QStringLiteral("share/webUi"), s.shareWebUi).toBool();
+    s.shareFolders =
+        c.value(QStringLiteral("share/folders"), s.shareFolders).toStringList();
     s.shareFolder =
         c.value(QStringLiteral("share/folder"), s.shareFolder).toString();
+    // Older configs stored one folder under share/folder.
+    if (s.shareFolders.isEmpty() && !s.shareFolder.trimmed().isEmpty())
+        s.shareFolders << s.shareFolder;
+    QStringList folders;
+    for (const QString &f : std::as_const(s.shareFolders)) {
+        const QString t = f.trimmed();
+        if (!t.isEmpty() && !folders.contains(t))
+            folders << t;
+    }
+    s.shareFolders = folders;
+    s.shareFolder = s.shareFolders.value(0);
     if (c.contains(QStringLiteral("filter/blacklist")))
         s.blacklist =
             normalizeExplicitTags(c.value(QStringLiteral("filter/blacklist")).toStringList());
@@ -500,6 +517,7 @@ void writeSettingsTo(QSettings &c, const AppSettings &s) {
                s.historyTokens.mid(0, 200));
     c.setValue(QStringLiteral("app/restoreSession"), s.restoreSession);
     c.setValue(QStringLiteral("app/language"), s.language);
+    c.setValue(QStringLiteral("app/autoFavicons"), s.autoFavicons);
     c.setValue(QStringLiteral("fav/autoDownload"), s.favAutoDownload);
     c.setValue(QStringLiteral("fav/autoFav"), s.favAutoFav);
     c.setValue(QStringLiteral("fav/unfavDeletesFile"), s.unfavDeletesFile);
@@ -596,7 +614,9 @@ void writeSettingsTo(QSettings &c, const AppSettings &s) {
     c.setValue(QStringLiteral("share/favourites"), s.shareFavourites);
     c.setValue(QStringLiteral("share/localFolder"), s.shareLocalFolder);
     c.setValue(QStringLiteral("share/webUi"), s.shareWebUi);
-    c.setValue(QStringLiteral("share/folder"), s.shareFolder);
+    c.setValue(QStringLiteral("share/folders"), s.shareFolders);
+    // Keep the older single-folder key in sync for downgrades/imports.
+    c.setValue(QStringLiteral("share/folder"), s.shareFolders.value(0));
     c.setValue(QStringLiteral("storage/dataDir"), s.dataDir);
     c.setValue(QStringLiteral("startup/defaultTab"), s.tabsDefault);
     c.setValue(QStringLiteral("window/geometry"), s.geometry);

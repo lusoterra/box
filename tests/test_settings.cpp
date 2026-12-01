@@ -54,6 +54,8 @@ private slots:
         QVERIFY(!s.deleteUnfavs);    // unfavourite-on-delete defaults OFF
         QVERIFY(!s.hasLastPlace);    // nothing to resume on first run
         QVERIFY(s.archives.isEmpty()); // no saved local archive by default
+        QVERIFY(!s.autoFavicons); // first launch never fetches icons
+
     }
 
     void settingsRoundTrip() {
@@ -83,6 +85,10 @@ private slots:
         s.customTagCategories = {QStringLiteral("Favourite faces")};
         s.tagCustomCategories.insert(QStringLiteral("smile"),
                                      QStringLiteral("Favourite faces"));
+        s.shareLocalFolder = true;
+        s.shareFolders = {QStringLiteral("/pics/share-a"),
+                          QStringLiteral("/pics/share-b")};
+        s.shareFolder = QStringLiteral("/pics/share-a");
         s.blacklist = {QStringLiteral("loli"), QStringLiteral("shota")};
         s.browseSites = {QStringLiteral("danbooru")};
         s.defaultSource = QStringLiteral("local");
@@ -123,6 +129,7 @@ private slots:
         s.gridScrollRows = 2.5;
         s.tabsDefault = QStringLiteral("last");
         s.language = QStringLiteral("fr");
+        s.autoFavicons = true;
         s.mascotPath = QStringLiteral("/pics/mascot.png");
         s.mascotHidden = true;
         s.mascotOpacity = 0.5;
@@ -161,6 +168,9 @@ private slots:
         QCOMPARE(back.tagCategoryMerges, s.tagCategoryMerges);
         QCOMPARE(back.customTagCategories, s.customTagCategories);
         QCOMPARE(back.tagCustomCategories, s.tagCustomCategories);
+        QVERIFY(back.shareLocalFolder);
+        QCOMPARE(back.shareFolders, s.shareFolders);
+        QCOMPARE(back.shareFolder, QStringLiteral("/pics/share-a"));
         QCOMPARE(back.blacklist, s.blacklist);
         QCOMPARE(back.browseSites, QStringList({QStringLiteral("danbooru")}));
         QCOMPARE(back.defaultSource, QStringLiteral("local"));
@@ -205,6 +215,7 @@ private slots:
         QCOMPARE(back.gridScrollRows, 2.5);
         QCOMPARE(back.tabsDefault, QStringLiteral("last"));
         QCOMPARE(back.language, QStringLiteral("fr"));
+        QVERIFY(back.autoFavicons);
         QCOMPARE(back.mascotPath, QStringLiteral("/pics/mascot.png"));
         QVERIFY(back.mascotHidden);
         QCOMPARE(back.mascotOpacity, 0.5);
@@ -215,6 +226,18 @@ private slots:
         QCOMPARE(back.lastPlace.sites, QStringList({QStringLiteral("danbooru")}));
         QCOMPARE(back.lastPlace.tags, QStringList({QStringLiteral("sky")}));
         QCOMPARE(back.lastPlace.sort, QStringLiteral("score-desc"));
+    }
+
+    void legacyShareFolderMigrates() {
+        QSettings c(settingsFilePath(), QSettings::IniFormat);
+        c.remove(QStringLiteral("share/folders"));
+        c.setValue(QStringLiteral("share/folder"),
+                   QStringLiteral("/pics/legacy-archive"));
+        c.sync();
+        const AppSettings s = loadSettings();
+        QCOMPARE(s.shareFolders,
+                 QStringList{QStringLiteral("/pics/legacy-archive")});
+        QCOMPARE(s.shareFolder, QStringLiteral("/pics/legacy-archive"));
     }
 
     void listsNormalizeOnLoad() {

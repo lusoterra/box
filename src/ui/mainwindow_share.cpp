@@ -16,11 +16,57 @@
 #include <QFutureWatcher>
 #include <QMessageBox>
 #include <QNetworkRequest>
+#include <QPair>
 #include <QProgressDialog>
 #include <QPushButton>
 #include <QStatusBar>
 #include <QTimer>
 #include <QtConcurrent>
+
+namespace {
+
+QString canonicalOrClean(const QString &path) {
+    const QString canon = QDir(path).canonicalPath();
+    return canon.isEmpty() ? QDir::cleanPath(path) : canon;
+}
+
+// Drop repeated and nested folders: scanning both an archive and one of
+// its subfolders (or the downloads folder inside an archive) would index
+// the same files twice for no gain.
+QStringList uniqueScanDirs(const QStringList &dirs) {
+    QVector<QPair<QString, QString>> entries; // shown path, canonical key
+    for (const QString &dir : dirs) {
+        const QString path = dir.trimmed();
+        if (path.isEmpty())
+            continue;
+        const QString key = canonicalOrClean(path);
+        bool seen = false;
+        for (const auto &entry : entries) {
+            if (entry.second == key) {
+                seen = true;
+                break;
+            }
+        }
+        if (!seen)
+            entries.append({path, key});
+    }
+    QStringList out;
+    for (int i = 0; i < entries.size(); ++i) {
+        bool nested = false;
+        for (int j = 0; j < entries.size() && !nested; ++j) {
+            if (i == j)
+                continue;
+            if (entries[i].second.startsWith(entries[j].second +
+                                             QStringLiteral("/")))
+                nested = true;
+        }
+        if (!nested)
+            out << entries[i].first;
+    }
+    return out;
+}
+
+} // namespace
 
 void MainWindow::openShareDialog() {
     openShareDialogWithMode(m_settings.shareWebUi);
@@ -42,12 +88,25 @@ void MainWindow::openShareDialogWithMode(bool webUi) {
             hydrusCount = m_hydrusDb.count();
     }
 
+    // Every open read-only archive tab, deduplicated. Used to seed the
+    // picker when nothing was remembered yet.
+    QStringList openLocalRoots;
+    for (const BrowserTab *t : m_tabs) {
+        if (!t || t->isRemote || t->isFavourites || t->isHydrus)
+            continue;
+        const QString root = t->root.trimmed();
+        if (root.isEmpty())
+            continue;
+        openLocalRoots << canonicalOrClean(root);
+    }
+    openLocalRoots.removeDuplicates();
+
     ShareOptions current;
     current.hydrus = m_settings.shareHydrus;
     current.downloads = m_settings.shareDownloads;
     current.favourites = m_settings.shareFavourites;
     current.localFolder = m_settings.shareLocalFolder;
-    current.localFolderPath = m_settings.shareFolder;
+    current.localFolderPaths = m_settings.shareFolders;
     current.bindAddress = m_settings.shareBind;
     current.port = m_settings.sharePort;
     current.webUi = webUi;
@@ -56,19 +115,18 @@ void MainWindow::openShareDialogWithMode(bool webUi) {
     // looking at, still showing the picker.
     if (!current.hydrus && !current.downloads && !current.favourites &&
         !current.localFolder) {
-        if (BrowserTab *t = currentTab()) {
-            if (t->isHydrus) {
-                if (hydrusAvailable)
-                    current.hydrus = true;
-            } else if (t->isFavourites) {
-                current.favourites = true;
-            } else if (isDownloadsTab()) {
-                current.downloads = true;
-            } else if (!t->isRemote) {
-                current.localFolder = true;
-                if (current.localFolderPath.isEmpty())
-                    current.localFolderPath = t->root;
-            }
+        BrowserTab *t = currentTab();
+        if (t && t->isHydrus) {
+            if (hydrusAvailable)
+                current.hydrus = true;
+        } else if (t && t->isFavourites) {
+            current.favourites = true;
+        } else if (isDownloadsTab()) {
+            current.downloads = true;
+        } else if (!openLocalRoots.isEmpty()) {
+            current.localFolder = true;
+            if (current.localFolderPaths.isEmpty())
+                current.localFolderPaths = openLocalRoots;
         }
     }
 
@@ -90,7 +148,8 @@ void MainWindow::openShareDialogWithMode(bool webUi) {
     m_settings.shareFavourites = opts.favourites;
     m_settings.shareLocalFolder = opts.localFolder;
     m_settings.shareWebUi = opts.webUi;
-    m_settings.shareFolder = opts.localFolderPath;
+    m_settings.shareFolders = opts.localFolderPaths;
+    m_settings.shareFolder = opts.localFolderPaths.value(0);
     saveSettings(m_settings);
 
     switch (dlg.action()) {
@@ -192,9 +251,9 @@ void MainWindow::startShareBuild(const ShareOptions &opts) {
         if (!dir.isEmpty())
             scanDirs << dir;
     }
-    if (opts.localFolder && !opts.localFolderPath.trimmed().isEmpty())
-        scanDirs << opts.localFolderPath.trimmed();
-    scanDirs.removeDuplicates();
+    if (opts.localFolder)
+        scanDirs << opts.localFolderPaths;
+    scanDirs = uniqueScanDirs(scanDirs);
 
     if (scanDirs.isEmpty()) {
         if (m_shareProgress) {
@@ -306,6 +365,18 @@ void MainWindow::finishShareBuild(
             .arg(catalog->size())
             .arg(first),
         12000);
+    // Fresh start/restart: let the user pick the address to hand out.
+    // A snapshot refresh keeps the old address dialog closed.
+    showShareAddresses();
+}
+
+void MainWindow::showShareAddresses() {
+    if (!m_shareServer || !m_shareServer->isRunning())
+        return;
+    ShareAddressDialog dlg(m_shareServer->addresses(),
+                           m_shareServer->postCount(),
+                           m_shareServer->hasWebUi(), this);
+    dlg.exec();
 }
 
 void MainWindow::stopShareServer() {

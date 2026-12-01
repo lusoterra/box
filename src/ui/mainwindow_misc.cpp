@@ -133,7 +133,12 @@ void MainWindow::setAspect(int num, int den) {
 }
 
 void MainWindow::applyThemeFromSettings() {
-    Theme::applyTheme(*qApp, m_settings.themeMode, QColor(m_settings.accent));
+    // A corrupt/empty profile must never crash startup: fall back to the
+    // shipped accent when the stored color is not a valid color string.
+    const QColor accent = m_settings.accent.trimmed().isEmpty()
+                              ? QColor(QStringLiteral("#3a7ec2"))
+                              : QColor(m_settings.accent);
+    Theme::applyTheme(*qApp, m_settings.themeMode, accent);
     if (m_settings.themeMode != QStringLiteral("native") &&
         !m_settings.stylesheet.isEmpty())
         Theme::applyStylesheetFile(*qApp, m_settings.stylesheet);

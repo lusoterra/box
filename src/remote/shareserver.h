@@ -13,6 +13,7 @@
 #include <QString>
 #include <QStringList>
 #include <QUrl>
+#include <QVector>
 
 #include <functional>
 #include <memory>
@@ -22,6 +23,16 @@ class QNetworkRequest;
 class QTcpServer;
 class QNetworkReply;
 class ShareConnection;
+
+// One address a running share server answers on. `kind` lets the UI label
+// LAN vs Tailscale/VPN/virtual adapters instead of listing bare IPs.
+struct ShareAddress {
+    enum class Kind { Bind, Lan, Tailscale, Vpn, Virtual, Loopback };
+    QString url;       // http://<address>:<port>
+    QString address;   // bare IP
+    QString interfaceName; // OS adapter name, empty for a loopback bind
+    Kind kind = Kind::Lan;
+};
 
 class ShareServer : public QObject {
     Q_OBJECT
@@ -53,7 +64,9 @@ public:
     void setWebUiEnabled(bool on) { m_webUiEnabled = on; }
     int port() const { return m_port; }
     int postCount() const;
-    // http://<lan-ip>:<port> entries, loopback included last.
+    // Every address the listener answers on, most useful first (the bound
+    // address or LAN, then Tailscale/VPN/virtual adapters, loopback last).
+    QVector<ShareAddress> addresses() const;
     QStringList urls() const;
 
     // Replacing the catalog is safe while connections are active: each

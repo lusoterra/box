@@ -238,6 +238,7 @@ void MainWindow::showGridMenu(const QPoint &pos) {
                     return;
             }
             QSet<QString> urls;
+            QSet<QString> removedKeys;
             int removed = 0;
             // DB rows for path-linked keys (fileUrl for download cancels).
             QHash<QPair<QString, qint64>, Post> favByKey;
@@ -259,6 +260,8 @@ void MainWindow::showGridMenu(const QPoint &pos) {
                         // Explicit removal vetoes any later auto-favourite.
                         m_unfavVeto.insert(
                             favVetoKey(key.first, key.second));
+                        removedKeys.insert(
+                            favVetoKey(key.first, key.second));
                         touched = true;
                     }
                 }
@@ -279,7 +282,7 @@ void MainWindow::showGridMenu(const QPoint &pos) {
             }
             if (!urls.isEmpty())
                 m_downloads->cancelUrls(urls);
-            refreshFavTabs();
+            removeFavRows(removedKeys);
             repaintFavMarks();
             statusBar()->showMessage(tr("Removed %1 from favourites")
                                          .arg(removed),

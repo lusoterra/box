@@ -203,6 +203,36 @@ private slots:
         server.stop();
     }
 
+    void addressesListLoopbackForLocalBind() {
+        ShareServer server;
+        server.setCatalog(std::make_shared<ShareCatalog>());
+        QString error;
+        QVERIFY2(server.start(QStringLiteral("127.0.0.1"), 0, {}, &error),
+                 qPrintable(error));
+        const QVector<ShareAddress> addrs = server.addresses();
+        QCOMPARE(addrs.size(), 1);
+        QVERIFY(addrs.first().kind == ShareAddress::Kind::Loopback);
+        QCOMPARE(addrs.first().address, QStringLiteral("127.0.0.1"));
+        QCOMPARE(addrs.first().url,
+                 QStringLiteral("http://127.0.0.1:%1").arg(server.port()));
+        QCOMPARE(server.urls(), QStringList{addrs.first().url});
+        server.stop();
+    }
+
+    void anyBindAlwaysEndsWithLoopback() {
+        ShareServer server;
+        server.setCatalog(std::make_shared<ShareCatalog>());
+        QString error;
+        QVERIFY2(server.start(QStringLiteral("0.0.0.0"), 0, {}, &error),
+                 qPrintable(error));
+        const QVector<ShareAddress> addrs = server.addresses();
+        QVERIFY(!addrs.isEmpty());
+        QVERIFY(addrs.last().kind == ShareAddress::Kind::Loopback);
+        QCOMPARE(addrs.last().url,
+                 QStringLiteral("http://127.0.0.1:%1").arg(server.port()));
+        server.stop();
+    }
+
     void emptyCatalogIsSafe() {
         ShareServer server;
         server.setCatalog(std::make_shared<ShareCatalog>());

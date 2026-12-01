@@ -138,8 +138,10 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
     setModal(true);
     // Wide enough that the Booru manager editor (name/badge/base/type +
     // cookie buttons) fits at 1600x900 and 1080p without overflow; the
-    // page scrolls vertically, never horizontally.
-    resize(780, 740);
+    // page scrolls vertically, never horizontally. DialogTitleFilter
+    // grows this further to the widest page's layout minimum, so the
+    // Browse page can never clip its right-hand buttons.
+    resize(860, 740);
     auto *outer = new QVBoxLayout(this);
     auto *tabs = new QTabWidget(this);
     // Document mode: no tab-pane frame. The framed pane rounds its
@@ -246,6 +248,18 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
     langRow->addWidget(m_language, 1);
     genLay->addLayout(langRow);
     genLay->addWidget(note(tr("Language applies on next launch.")));
+    m_autoFavicons =
+        new QCheckBox(tr("Fetch site icons automatically on launch"), this);
+    m_autoFavicons->setChecked(current.autoFavicons);
+    m_autoFavicons->setToolTip(
+        tr("Off by default: a fresh launch stays offline until you browse, "
+           "download or open Hydrus. On: missing booru favicons are fetched "
+           "in the background shortly after startup (cached ones are used "
+           "offline). Only that icon traffic opens the network gate."));
+    genLay->addWidget(m_autoFavicons);
+    genLay->addWidget(note(tr(
+        "Site icons are always fetched once you browse; this toggle only "
+        "allows the background fetch on a fresh launch.")));
     // Config folder (where settings.ini lives). Moving copies the current
     // files to the chosen folder and leaves a pointer stub at the default
     // location; the app restarts from the stub on next launch.
@@ -2292,6 +2306,8 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
                 m_defaultTab->setCurrentIndex(0);
                 if (m_language)
                     m_language->setCurrentIndex(0);
+                if (m_autoFavicons)
+                    m_autoFavicons->setChecked(d.autoFavicons);
                 if (m_classifyBackend) {
                     const int idx = m_classifyBackend->findData(
                         classifyBackendKey(d.classifyBackend));

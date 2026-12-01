@@ -108,6 +108,47 @@ void MainWindow::refreshFavTabs() {
     updateViewerBadges();
 }
 
+void MainWindow::removeFavRows(const QSet<QString> &removedKeys) {
+    if (removedKeys.isEmpty() || !m_favDb.isOpen())
+        return;
+    bool currentChanged = false;
+    for (int i = 0; i < m_tabs.size(); ++i) {
+        BrowserTab *tab = m_tabs.at(i);
+        if (!tab || !tab->isFavourites)
+            continue;
+        QVector<Post> kept;
+        kept.reserve(tab->localPosts.size());
+        for (const Post &p : tab->localPosts) {
+            const auto [site, pid] = favIdentity(p);
+            if (!removedKeys.contains(favVetoKey(site, pid)))
+                kept.append(p);
+        }
+        if (kept.size() == tab->localPosts.size())
+            continue;
+        tab->localPosts = kept;
+        updateTabTitle(i);
+        if (i == m_curTab)
+            currentChanged = true;
+    }
+    if (!currentChanged || !m_model)
+        return;
+    // Remove the visible rows in place instead of rebuilding the grid:
+    // scroll position, thumbnails and selections stay put, no flash.
+    // Iterate backwards so the row indices stay valid.
+    for (int row = m_current.size() - 1; row >= 0; --row) {
+        const auto [site, pid] = favIdentity(m_current.at(row));
+        if (!removedKeys.contains(favVetoKey(site, pid)))
+            continue;
+        m_current.removeAt(row);
+        m_model->removeRow(row);
+    }
+    // The viewer follows the same post if it still exists, otherwise it
+    // steps to the neighbour (or back to the grid when nothing is left).
+    syncViewerToGrid();
+    updateResultLabel();
+    rebuildBrowseSidebar();
+}
+
 QString MainWindow::describeLastPlace() const {
     // Deliberately ignores hasLastPlace: after the last tab is closed the
     // label stays visible so clicking it can explain that there is nothing
@@ -168,6 +209,11 @@ void MainWindow::openLastPlace() {
         QMessageBox::information(
             this, tr("Nothing to resume"),
             tr("The previous session has no open tabs left to return to."));
+        // Persist the clear: otherwise the same dead-end button came back
+        // after the next restart (crash or not).
+        m_settings.hasLastPlace = false;
+        m_settings.lastPlace = AppSettings::SavedTab();
+        saveSettings(m_settings);
         m_welcome->setLastPlace({});
         return;
     }

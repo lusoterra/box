@@ -168,8 +168,9 @@ void MainWindow::stageTabs() {
     }
     m_settings.savedTabs.clear();
     for (BrowserTab *t : m_tabs) {
-        if (!t->isRemote && !t->isFavourites && !t->isHydrus)
-            continue; // local archives never persist (library untouched)
+        // Local archive tabs persist too (their files are never written):
+        // without them a crash or restart silently dropped every open
+        // archive and only the single lastRoot fallback survived.
         AppSettings::SavedTab st;
         if (t->isHydrus)
             st.kind = QStringLiteral("hydrus");
@@ -410,14 +411,17 @@ void MainWindow::onTabChanged(int index) {
     m_suggester->cancel();
     m_completer->popup()->hide();
     saveCurrentTab();
+    // A switch is the moment the crash-recoverable session changes: flush
+    // it now instead of inside the coalesce window, otherwise a crash
+    // right after landing on a tab forgot it on the next launch.
     if (index <= 0) {
         m_curTab = -1;
         showWelcome();
-        saveTabs();
+        saveTabsNow();
         return;
     }
     activateTab(index - 1);
-    saveTabs();
+    saveTabsNow();
 }
 
 void MainWindow::onTabClosed(int index) {

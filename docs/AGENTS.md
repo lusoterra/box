@@ -24,8 +24,10 @@
   enough for their window title and contents to render fully: never ship
   a window the WM elides (`my very b... title`) or a cramped layout.
   `DialogTitleFilter` (`src/ui/dialogtitle.h`, installed in `main.cpp`)
-  widens every QDialog on show; keep it in place and size new dialogs
-  from their real title/content.
+  widens every QDialog on show to fit the title and the widest layout
+  minimum (including non-scrolling QScrollArea pages); keep it in place
+  and size new dialogs from their real title/content. Scroll pages must
+  not hide horizontal overflow unless their layout minimum is included.
 
 ## Migrations (one-time upgrades)
 

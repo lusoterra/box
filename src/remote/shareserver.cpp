@@ -7,6 +7,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QFutureWatcher>
+#include <QHash>
 #include <QHostAddress>
 #include <QImage>
 #include <QImageReader>
@@ -931,35 +932,138 @@ int ShareServer::postCount() const {
     return m_catalog ? m_catalog->size() : 0;
 }
 
-QStringList ShareServer::urls() const {
-    QStringList out;
+namespace {
+
+// Tailscale hands out 100.64.0.0/10 (CGNAT) addresses.
+bool isTailscaleIpv4(const QHostAddress &a) {
+    return a.protocol() == QAbstractSocket::IPv4Protocol &&
+           (a.toIPv4Address() & 0xffc00000u) == 0x64400000u;
+}
+
+ShareAddress::Kind classifyAdapter(const QString &iface, const QHostAddress &a,
+                                   bool bound) {
+    if (bound)
+        return ShareAddress::Kind::Bind;
+    if (a.isLoopback())
+        return ShareAddress::Kind::Loopback;
+    const QString n = iface.toLower();
+    if (isTailscaleIpv4(a) || n.startsWith(QStringLiteral("tailscale")))
+        return ShareAddress::Kind::Tailscale;
+    if (n.startsWith(QStringLiteral("docker")) ||
+        n.startsWith(QStringLiteral("br-")) ||
+        n.startsWith(QStringLiteral("veth")) ||
+        n.startsWith(QStringLiteral("virbr")) ||
+        n.startsWith(QStringLiteral("vmnet")) ||
+        n.startsWith(QStringLiteral("lxc")) ||
+        n.startsWith(QStringLiteral("podman")) ||
+        n.startsWith(QStringLiteral("cni")) ||
+        n.contains(QStringLiteral("virtualbox")))
+        return ShareAddress::Kind::Virtual;
+    if (n.startsWith(QStringLiteral("tun")) ||
+        n.startsWith(QStringLiteral("tap")) ||
+        n.startsWith(QStringLiteral("wg")) ||
+        n.startsWith(QStringLiteral("utun")) ||
+        n.startsWith(QStringLiteral("ppp")) ||
+        n.startsWith(QStringLiteral("ipsec")))
+        return ShareAddress::Kind::Vpn;
+    return ShareAddress::Kind::Lan;
+}
+
+int kindRank(ShareAddress::Kind k) {
+    switch (k) {
+    case ShareAddress::Kind::Bind:
+        return 0;
+    case ShareAddress::Kind::Lan:
+        return 1;
+    case ShareAddress::Kind::Tailscale:
+        return 2;
+    case ShareAddress::Kind::Vpn:
+        return 3;
+    case ShareAddress::Kind::Virtual:
+        return 4;
+    case ShareAddress::Kind::Loopback:
+        return 5;
+    }
+    return 1;
+}
+
+QHash<QString, QString> adapterNamesByAddress() {
+    QHash<QString, QString> out;
+    for (const QNetworkInterface &iface : QNetworkInterface::allInterfaces()) {
+        const QString name = iface.humanReadableName().isEmpty()
+                                 ? iface.name()
+                                 : iface.humanReadableName();
+        for (const QNetworkAddressEntry &e : iface.addressEntries()) {
+            if (e.ip().protocol() != QAbstractSocket::IPv4Protocol)
+                continue;
+            if (!out.contains(e.ip().toString()))
+                out.insert(e.ip().toString(), name);
+        }
+    }
+    return out;
+}
+
+} // namespace
+
+QVector<ShareAddress> ShareServer::addresses() const {
+    QVector<ShareAddress> out;
     if (!isRunning())
         return out;
+    const auto makeUrl = [this](const QString &ip) {
+        return QStringLiteral("http://%1:%2").arg(ip).arg(m_port);
+    };
     const QString bind = m_bind.trimmed();
-    if (bind.compare(QStringLiteral("localhost"), Qt::CaseInsensitive) == 0) {
-        out << QStringLiteral("http://127.0.0.1:%1").arg(m_port);
+    if (bind.compare(QStringLiteral("localhost"), Qt::CaseInsensitive) == 0 ||
+        bind == QStringLiteral("127.0.0.1")) {
+        out.append({makeUrl(QStringLiteral("127.0.0.1")),
+                    QStringLiteral("127.0.0.1"), {}, ShareAddress::Kind::Loopback});
         return out;
     }
     if (!bind.isEmpty() && bind != QStringLiteral("0.0.0.0") &&
         bind != QStringLiteral("*") && bind != QStringLiteral("::")) {
         QHostAddress a;
         if (a.setAddress(bind)) {
-            if (a.isLoopback())
-                out << QStringLiteral("http://127.0.0.1:%1").arg(m_port);
-            else
-                out << QStringLiteral("http://%1:%2").arg(a.toString()).arg(m_port);
+            const QString ip = a.toString();
+            out.append({makeUrl(ip), ip, {},
+                        classifyAdapter({}, a, !a.isLoopback())});
             return out;
         }
     }
+    const QHash<QString, QString> names = adapterNamesByAddress();
+    QStringList seen;
     for (const QHostAddress &a : QNetworkInterface::allAddresses()) {
-        if (a.protocol() != QAbstractSocket::IPv4Protocol)
+        if (a.protocol() != QAbstractSocket::IPv4Protocol || a.isNull())
             continue;
-        if (a.isLoopback() || a.isNull())
+        const QString ip = a.toString();
+        if (seen.contains(ip))
             continue;
-        out << QStringLiteral("http://%1:%2").arg(a.toString()).arg(m_port);
+        seen << ip;
+        const QString iface = names.value(ip);
+        out.append({makeUrl(ip), ip, iface, classifyAdapter(iface, a, false)});
     }
-    std::sort(out.begin(), out.end());
-    out << QStringLiteral("http://127.0.0.1:%1").arg(m_port);
+    const bool hasLoopback =
+        std::any_of(out.cbegin(), out.cend(), [](const ShareAddress &a) {
+            return a.kind == ShareAddress::Kind::Loopback;
+        });
+    if (!hasLoopback)
+        out.append({makeUrl(QStringLiteral("127.0.0.1")),
+                    QStringLiteral("127.0.0.1"), {},
+                    ShareAddress::Kind::Loopback});
+    std::sort(out.begin(), out.end(),
+              [](const ShareAddress &x, const ShareAddress &y) {
+                  const int rx = kindRank(x.kind);
+                  const int ry = kindRank(y.kind);
+                  if (rx != ry)
+                      return rx < ry;
+                  return x.address < y.address;
+              });
+    return out;
+}
+
+QStringList ShareServer::urls() const {
+    QStringList out;
+    for (const ShareAddress &a : addresses())
+        out << a.url;
     return out;
 }
 
