@@ -246,7 +246,7 @@
     <message>
         <location filename="../src/ui/dedupdialog.cpp" line="145"/>
         <source> / 64 bits</source>
-        <translation>/ 64 bits</translation>
+        <translation> / 64 bits</translation>
     </message>
     <message>
         <location filename="../src/ui/dedupdialog.cpp" line="147"/>
@@ -967,7 +967,7 @@ Essayer le hash %2 hérité ? (Les anciennes bases hydrus ont conservé des inde
     <message>
         <location filename="../src/ui/hydrusdialog.cpp" line="388"/>
         <source> · Hydrus file #%1</source>
-        <translation>· fichier Hydrus #%1</translation>
+        <translation> · fichier Hydrus #%1</translation>
     </message>
 </context>
 <context>
@@ -1039,7 +1039,7 @@ Essayer le hash %2 hérité ? (Les anciennes bases hydrus ont conservé des inde
     <message>
         <location filename="../src/library/losnimport.cpp" line="1396"/>
         <source> - done</source>
-        <translation>- terminé</translation>
+        <translation> - terminé</translation>
     </message>
     <message>
         <location filename="../src/library/losnimport.cpp" line="1399"/>
@@ -1228,12 +1228,12 @@ Seules les entrées favorites sont retirées ; les fichiers téléchargés reste
     <message>
         <location filename="../src/library/losnimport.cpp" line="1413"/>
         <source>  + %1</source>
-        <translation>+ %1</translation>
+        <translation>  + %1</translation>
     </message>
     <message>
         <location filename="../src/library/losnimport.cpp" line="1415"/>
         <source>  + %1 more…</source>
-        <translation>+ %1 de plus…</translation>
+        <translation>  + %1 de plus…</translation>
     </message>
     <message>
         <location filename="../src/library/losnimport.cpp" line="1283"/>
@@ -1797,7 +1797,7 @@ Seules les entrées favorites sont retirées ; les fichiers téléchargés reste
     <message>
         <location filename="../src/ui/mainwindow.cpp" line="1979"/>
         <source> (%1 already downloaded)</source>
-        <translation>(%1 déjà téléchargés)</translation>
+        <translation> (%1 déjà téléchargés)</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_sites.cpp" line="233"/>
@@ -1899,7 +1899,7 @@ Seules les entrées favorites sont retirées ; les fichiers téléchargés reste
     <message>
         <location filename="../src/ui/mainwindow_search.cpp" line="533"/>
         <source> · %1 login-walled hidden</source>
-        <translation>· %1 masqués (connexion requise)</translation>
+        <translation> · %1 masqués (connexion requise)</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_search.cpp" line="586"/>
@@ -1909,7 +1909,7 @@ Seules les entrées favorites sont retirées ; les fichiers téléchargés reste
     <message>
         <location filename="../src/ui/mainwindow_search.cpp" line="568"/>
         <source> · retrying…</source>
-        <translation>· nouvel essai…</translation>
+        <translation> · nouvel essai…</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_downloads.cpp" line="96"/>
@@ -2509,7 +2509,7 @@ Continuer reprend la file (les fichiers déjà terminés sont ignorés). Supprim
         <location filename="../src/ui/mainwindow_classify.cpp" line="350"/>
         <location filename="../src/ui/mainwindow_classify.cpp" line="465"/>
         <source> · %1 failed, will retry</source>
-        <translation>· %1 échecs, nouvel essai plus tard</translation>
+        <translation> · %1 échecs, nouvel essai plus tard</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow.cpp" line="1109"/>
@@ -2653,7 +2653,7 @@ Continuer reprend la file (les fichiers déjà terminés sont ignorés). Supprim
     <message>
         <location filename="../src/ui/mainwindow_result.cpp" line="120"/>
         <source> · %1 auto-flagged explicit</source>
-        <translation>· %1 marqués explicites automatiquement</translation>
+        <translation> · %1 marqués explicites automatiquement</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_result.cpp" line="160"/>
@@ -2961,7 +2961,7 @@ Vos paramètres suppriment aussi leurs fichiers téléchargés.</translation>
     <message>
         <location filename="../src/ui/mainwindow_stray.cpp" line="285"/>
         <source> and </source>
-        <translation>et</translation>
+        <translation> et </translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_stray.cpp" line="288"/>
@@ -3040,7 +3040,7 @@ Vos paramètres suppriment aussi leurs fichiers téléchargés.</translation>
     <message>
         <location filename="../src/ui/mainwindow_stray.cpp" line="624"/>
         <source> (skipped %1)</source>
-        <translation>(dont %1 ignorés)</translation>
+        <translation> (dont %1 ignorés)</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_favtab.cpp" line="169"/>
@@ -3384,7 +3384,7 @@ Fenêtre
     <message>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="817"/>
         <source> · querying Hydrus tags…</source>
-        <translation>· interrogation des tags Hydrus…</translation>
+        <translation> · interrogation des tags Hydrus…</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="975"/>
@@ -4077,7 +4077,7 @@ Ouvrir %1 avec l&apos;application par défaut du système ?</translation>
     <message>
         <location filename="../src/ui/prefsdlg.cpp" line="500"/>
         <source> MB (0 = unlimited)</source>
-        <translation>Mo (0 = illimité)</translation>
+        <translation> Mo (0 = illimité)</translation>
     </message>
     <message>
         <location filename="../src/ui/prefsdlg.cpp" line="517"/>
@@ -4921,7 +4921,7 @@ Les entrées SFW restent ; les entrées NSFW et inconnues/héritées sont suppri
     <message>
         <location filename="../src/ui/prefsdlg.cpp" line="1325"/>
         <source> ms</source>
-        <translation>ms</translation>
+        <translation> ms</translation>
     </message>
     <message>
         <location filename="../src/ui/prefsdlg.cpp" line="1327"/>
@@ -5457,7 +5457,7 @@ Continuer ?</translation>
     <message>
         <location filename="../src/ui/prefsdlg.cpp" line="2150"/>
         <source> px</source>
-        <translation>px</translation>
+        <translation> px</translation>
     </message>
     <message>
         <location filename="../src/ui/prefsdlg.cpp" line="2153"/>
@@ -5578,7 +5578,7 @@ Continuer ?</translation>
     <message>
         <location filename="../src/ui/prefsdlg.cpp" line="2196"/>
         <source> rows</source>
-        <translation>lignes</translation>
+        <translation> lignes</translation>
     </message>
     <message>
         <location filename="../src/ui/prefsdlg.cpp" line="2198"/>
@@ -5915,17 +5915,17 @@ Cookies envoyés : %1</translation>
         <location filename="../src/remote/remotesource.cpp" line="424"/>
         <location filename="../src/remote/remotesource.cpp" line="771"/>
         <source> This site rotates its proof-of-work clearance even when logged in: reload it via Booru manager → Refresh (no puzzle), Apply, then retry.</source>
-        <translation>Ce site renouvelle son clearance de preuve de travail même connecté : rechargez-le via Gestionnaire de boorus → Actualiser (sans puzzle), Appliquer, puis réessayez.</translation>
+        <translation> Ce site renouvelle son clearance de preuve de travail même connecté : rechargez-le via Gestionnaire de boorus → Actualiser (sans puzzle), Appliquer, puis réessayez.</translation>
     </message>
     <message>
         <location filename="../src/remote/remotesource.cpp" line="430"/>
         <source> (automatic proof-of-work failed: %1)</source>
-        <translation>(la preuve de travail automatique a échoué : %1)</translation>
+        <translation> (la preuve de travail automatique a échoué : %1)</translation>
     </message>
     <message>
         <location filename="../src/remote/remotesource.cpp" line="434"/>
         <source> (Tor rotates exit IPs and this clearance is IP-bound: set this booru&apos;s proxy to direct).</source>
-        <translation>(Tor fait tourner ses IP de sortie et ce clearance est lié à l&apos;IP : passez le proxy de ce booru en direct).</translation>
+        <translation> (Tor fait tourner ses IP de sortie et ce clearance est lié à l&apos;IP : passez le proxy de ce booru en direct).</translation>
     </message>
     <message>
         <location filename="../src/remote/remotesource.cpp" line="514"/>
@@ -5966,7 +5966,7 @@ Cookies envoyés : %1</translation>
     <message>
         <location filename="../src/remote/remotesource.cpp" line="712"/>
         <source> User ID must be the number on the API credentials page, not your login; anonymous access is not allowed.</source>
-        <translation>L&apos;ID utilisateur doit être le numéro figurant sur la page d&apos;identifiants API, et non votre identifiant de connexion ; l&apos;accès anonyme n&apos;est pas autorisé.</translation>
+        <translation> L&apos;ID utilisateur doit être le numéro figurant sur la page d&apos;identifiants API, et non votre identifiant de connexion ; l&apos;accès anonyme n&apos;est pas autorisé.</translation>
     </message>
     <message>
         <location filename="../src/remote/remotesource.cpp" line="761"/>
@@ -7175,7 +7175,7 @@ Cookies envoyés : %1</translation>
     <message>
         <location filename="../src/ui/viewerpage_nav.cpp" line="404"/>
         <source> (inferred)</source>
-        <translation>(déduit)</translation>
+        <translation> (déduit)</translation>
     </message>
     <message>
         <location filename="../src/ui/viewerpage_tags.cpp" line="72"/>
