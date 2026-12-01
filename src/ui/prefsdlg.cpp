@@ -235,9 +235,12 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
     m_language = new QComboBox(this);
     m_language->setToolTip(tr("Applies after a restart"));
     m_language->addItem(tr("System default"), QString());
+    m_language->addItem(QStringLiteral("English (US)"), QStringLiteral("en_US"));
     m_language->addItem(QStringLiteral("English (UK)"), QStringLiteral("en_GB"));
     m_language->addItem(QStringLiteral("Français"), QStringLiteral("fr"));
     m_language->addItem(QStringLiteral("Português (Brasil)"), QStringLiteral("pt_BR"));
+    m_language->addItem(QStringLiteral("Português (Portugal)"),
+                        QStringLiteral("pt_PT"));
     m_language->setCurrentIndex(
         qMax(0, m_language->findData(current.language)));
     langRow->addWidget(m_language, 1);
