@@ -13,8 +13,10 @@ build=${1:-"$root/build-dev"}
 jobs=${JOBS:-$(( $(nproc) / 2 ))}
 ccache_flags=()
 if command -v ccache >/dev/null 2>&1; then
-    ccache_flags+=(-DCMAKE_C_COMPILER_LAUNCHER=ccache
-                   -DCMAKE_CXX_COMPILER_LAUNCHER=ccache)
+    # Wrapper keeps the cache in <repo>/.ccache (gitignored) instead of the
+    # user's global cache, so clean build dirs still reuse objects.
+    ccache_flags+=(-DCMAKE_C_COMPILER_LAUNCHER="$root/scripts/ccache-local.sh"
+                   -DCMAKE_CXX_COMPILER_LAUNCHER="$root/scripts/ccache-local.sh")
 fi
 link_flags=()
 if command -v ld.lld >/dev/null 2>&1; then

@@ -13,8 +13,9 @@ JOBS=${JOBS:-$(nproc 2>/dev/null || echo 4)}
 BUILD_TYPE=${BOX_BUILD_TYPE:-Release}
 LAUNCHER=()
 if command -v ccache >/dev/null 2>&1; then
-	LAUNCHER=(-DCMAKE_C_COMPILER_LAUNCHER=ccache
-		-DCMAKE_CXX_COMPILER_LAUNCHER=ccache)
+	# Repo-local cache via the wrapper: clean build dirs still hit it.
+	LAUNCHER=(-DCMAKE_C_COMPILER_LAUNCHER="$ROOT/scripts/ccache-local.sh"
+		-DCMAKE_CXX_COMPILER_LAUNCHER="$ROOT/scripts/ccache-local.sh")
 fi
 
 SUDO=()

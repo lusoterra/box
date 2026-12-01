@@ -24,7 +24,13 @@
 - `JOBS=8 scripts/dev-build.sh` uses all cores for one run if you do not
   need the half-core default.
 - Install `ccache` and rerun the script to enable the compiler launcher;
-  clean rebuilds and branch switches then reuse object files.
+  clean rebuilds and branch switches then reuse object files. The cache
+  lives in `<repo>/.ccache` (gitignored) through
+  `scripts/ccache-local.sh`, never in the global `~/.cache/ccache`: both
+  `scripts/dev-build.sh` and `scripts/install-latest.sh` configure the
+  wrapper as `CMAKE_C/CXX_COMPILER_LAUNCHER`. A manually configured
+  build tree can do the same with
+  `-DCMAKE_CXX_COMPILER_LAUNCHER="$PWD/scripts/ccache-local.sh"`.
 - `scripts/install-latest.sh` defaults to `build/` + CMake `Release` and
   builds only the `box` target (tests are not needed to install). Override
   with `BOX_BUILD_TYPE=Debug`, `BOX_BUILD_DIR=build-dev`, `BOX_PREFIX=…`.

@@ -4,6 +4,8 @@ build-asan/
 build-install/
 *.pkg.tar.zst
 *.db
+# Repo-local compiler cache (scripts/ccache-local.sh).
+.ccache/
 # Local-only work logs: keep them out of the repository.
 docs/PENDING_TASKS.md
 docs/DONE.md
