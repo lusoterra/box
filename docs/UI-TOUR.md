@@ -414,7 +414,9 @@ Meta/General, which pins a manual override with no network use), then notes + co
 threads collapse behind a show-all toggle).
 
 ## 12-prefs-general - Preferences → General
-`Default tab`, `Language`, `Always load last session on startup`,
+`Default tab`, `Language` (`System default`, `English (US)`, `English (UK)`,
+`Français`, `Português (Brasil)`, `Português (Portugal)`; pinned as
+`app/language`, applies on next launch), `Always load last session on startup`,
 `Config folder` (effective folder + `Move…`: copies
 `settings.ini` + `boorus.json` there, leaves a `[app] configDir` pointer
 stub at the default folder; takes effect next launch),

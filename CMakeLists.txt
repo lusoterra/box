@@ -154,12 +154,14 @@ endif()
 target_compile_definitions(box PRIVATE
     BOX_VERSION="${PROJECT_VERSION}")
 
-# i18n: UI strings are tr()-wrapped (English source for now).
+# i18n: UI strings are tr()-wrapped, British English as the source language.
 #   cmake --build build --target update_translations  # refresh .ts from sources
-# Translators copy translations/box.ts to
-# translations/box_<locale>.ts (e.g. _de, _ja) and fill in the
-# translations; the glob below picks new files up on reconfigure, and the
-# matching :/i18n/box_<locale>.qm embeds + loads automatically.
+# Ship locales: translations/box_<locale>.ts (en_US, en_GB, fr, pt_BR, pt_PT).
+# Adding one = copy box.ts to box_<newlocale>.ts, set its language attribute,
+# run update_translations and fill in the translations; the glob below picks
+# new files up on reconfigure, and the matching :/i18n/box_<locale>.qm embeds
+# + loads automatically. ctest's check_translations fails on empty values,
+# placeholder/mnemonic/markup drift and messages missing from a locale.
 file(GLOB APP_TS_FILES CONFIGURE_DEPENDS
      ${CMAKE_CURRENT_SOURCE_DIR}/translations/box*.ts)
 if(NOT APP_TS_FILES)

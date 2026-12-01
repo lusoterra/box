@@ -10,7 +10,10 @@
 - Do not modify code for doc-only tasks; do not build when told read-only.
 - Keep docs tight: short bullets, `file:line` refs, no essays, no emojis.
 - i18n: wrap new user-visible strings in `tr()`; keep `%1..%9` placeholders
-  and `&` accelerators consistent; run the translations check via ctest.
+  and `&` accelerators consistent; after adding strings run
+  `cmake --build build --target update_translations` so every locale in
+  `translations/` (en_US, en_GB, fr, pt_BR, pt_PT) gains the message, then
+  `ctest --test-dir build` (check_translations + test_i18n enforce it).
 
 ## Docs on UI/behavior changes
 

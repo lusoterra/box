@@ -742,10 +742,16 @@ Never a group named `General` (QSettings reserves it; see
 
 ## i18n
 
-UI strings `tr()`-wrapped (English source). `CMakeLists.txt:63-89`:
-`update_translations` target refreshes `.ts`; translators copy
-`translations/box.ts` -> `translations/box_<locale>.ts`; `.qm` embeds under
-`:/i18n` and auto-loads (`src/main.cpp:61-87`; prefs `app/language` pin or
-system locale). `tests/check_translations.py:1-68` enforces per-locale:
-non-empty translations, `%1..%9` placeholder match, `&` accelerator count,
-`language` attribute present.
+UI strings `tr()`-wrapped (British-English source). `CMakeLists.txt:157-186`:
+`update_translations` refreshes the `.ts` files from `src/`; locales live in
+`translations/box_<locale>.ts` (`en_US`, `en_GB`, `fr`, `pt_BR`, `pt_PT`; a new
+one is a copy of `box.ts` with a `language` attribute). `.qm` embeds under
+`:/i18n` and auto-loads (`src/main.cpp:163-176`; prefs `app/language` pin or
+system locale). `tests/check_translations.py:1-110` enforces per-locale:
+non-empty translations, `%1..%9` + `%n` match, `&` accelerator count,
+`<b>`/`<br>` markup match, `language` attribute present, and template coverage
+(every `box.ts` context+source exists in every locale, so a locale cannot
+silently fall behind the UI). `en_US`/`en_GB` are spelling passes over the
+source (favourite/favorite, cancelled/canceled, -ise/-ize); `pt_BR` vs `pt_PT`
+differ by vocabulary (arquivo/ficheiro, aba/separador, baixar/transferir,
+tela/ecrã) and by the progressive form (gerund vs `a` + infinitive).

@@ -22,6 +22,11 @@
 - favourite tags = starred tags (`fav/tags`, managed in Preferences →
   General or by right-clicking any tag). They lead every suggestion list and
   fill the omnibar dropdown when the box is empty.
+- language = `AppSettings.language` (`src/settings.h:62`), the `app/language`
+  pin behind Preferences → General: `en_US`/`en_GB`/`fr`/`pt_BR`/`pt_PT`,
+  empty = system locale; the first catalogue that exists as
+  `:/i18n/box_<locale>.qm` is installed (`src/main.cpp:163-176`), everything
+  else falls back to the British English `tr()` source text.
 - tag cache = `tags.db` (`TagCountCache`, data dir): tag + bucket + post
   count learned from tag-API answers and the archive; instant, popularity
   ranked omnibar answers before the network replies.
