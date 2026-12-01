@@ -310,6 +310,13 @@ add_unit_test(test_security test_security.cpp ${REMOTE_SOURCES}
               ${UGOIRA_SOURCES}
               ../src/ui/progressbar.cpp ${MIGRATION_SOURCES})
 
+# Locale catalogues: the .qm files lrelease writes into the build dir must
+# load and translate, so a locale that is present but empty fails here
+# instead of silently falling back to English at runtime.
+add_unit_test(test_i18n test_i18n.cpp)
+target_compile_definitions(test_i18n PRIVATE BOX_QM_DIR="${CMAKE_BINARY_DIR}")
+add_dependencies(test_i18n Box_lrelease)
+
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_FOUND)
     add_test(NAME check_translations
