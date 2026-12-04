@@ -195,6 +195,11 @@ QString postPageUrlFor(const BooruSite &site, qint64 id);
 // wall and point at cookie capture instead of quoting markup.
 bool looksLikeCloudflareWall(const QByteArray &body);
 bool looksLikeChallengePage(const QByteArray &body);
+// API-wall kind named by a body/page: "pow" for pow_required,
+// "captcha" for captcha_required, empty otherwise. Used by the capture
+// browser to switch a Cloudflare-cleared API 449 answer to the site's
+// main page (bare JSON cannot run the site's PoW/captcha JS). Pure.
+QString apiWallKind(const QByteArray &body);
 // Magic-byte sniff for media bodies: some hosts (Shimmie among them) serve
 // JPEG/PNG/WebP/MP4 with an empty or misleading Content-Type. Accepting
 // bytes by signature avoids both wall pages and false "unexpected content

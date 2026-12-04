@@ -566,6 +566,15 @@ private slots:
             QByteArray("[{\"id\":1}]")));
         QVERIFY(!RemotePosts::looksLikeChallengePage(
             QByteArray("{\"posts\":[]}")));
+        // API-wall kind used by the capture browser's two-stage pipeline.
+        QCOMPARE(RemotePosts::apiWallKind(
+                     QByteArray("{\"error\":\"pow_required\"}")),
+                 QStringLiteral("pow"));
+        QCOMPARE(RemotePosts::apiWallKind(
+                     QByteArray("{\"error\":\"captcha_required\"}")),
+                 QStringLiteral("captcha"));
+        QVERIFY(RemotePosts::apiWallKind(QByteArray("{\"posts\":[]}")).isEmpty());
+        QVERIFY(RemotePosts::apiWallKind(QByteArray()).isEmpty());
         QVERIFY(!RemotePosts::looksLikeCloudflareWall(
             QByteArray(200000, 'x')));
         QVERIFY(!RemotePosts::looksLikeChallengePage(

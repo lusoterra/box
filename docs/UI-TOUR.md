@@ -81,7 +81,11 @@ click toggles filter pills, right-click stars/un-stars favourite tags or
 recategorises one (the pane reloads in place, so a source category left
 with its last tag moved away disappears immediately). The
 omnibar has no extra buttons: typing (or clicking it empty) drives the
-suggestions. A captcha/PoW wall failure pops the solve browser open (opt out in Preferences → Browse, back to a small menu: solve the challenge in the capture browser, or drop the booru (deselect in multibooru, close a solo tab)). Grid thumbnails hit the same walls: a failed preview retries through the capture browser on its own, and the first failure per site opens one capture pass (never one browser per black card), including on Favourites tabs. Center: post grid. Bottom-left: `40 results · page 1` and infinite scroll (more loads at the bottom); a failed query leaves its one-liner there (click = full server response) plus a `Solve … in browser…` button while walls are reported. The browser
+suggestions. A captcha/PoW wall failure pops the solve browser open (opt out in Preferences → Browse, back to a small menu: solve the challenge in the capture browser, or drop the booru (deselect in multibooru, close a solo tab)). Grid thumbnails hit the same walls: a failed preview retries through the capture browser on its own, and the first failure per site opens one capture pass (never one browser per black card), including on Favourites tabs. Two-stage walls (soybooru) are handled
+inside the capture browser: after Cloudflare clears, an API
+`pow_required`/`captcha_required` answer reloads the site's main page so
+its JS can solve the PoW; the capture collects and closes automatically
+once the token cookie lands, and the search retries. Center: post grid. Bottom-left: `40 results · page 1` and infinite scroll (more loads at the bottom); a failed query leaves its one-liner there (click = full server response) plus a `Solve … in browser…` button while walls are reported. The browser
 opens AT the failing search request. Media walls on a sibling CDN
 (`cdn.donmai.us`) open the site root instead: that CDN page can serve the
 image with no challenge (and mint no cookies), while one site clearance

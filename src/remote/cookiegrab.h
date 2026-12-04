@@ -183,6 +183,7 @@ private:
     void maybeAutoAcceptJson();
     QString m_host;
     QString m_siteHost; // entry base host (m_host may be a media URL)
+    QUrl m_siteRoot;    // entry base URL (main page for the PoW stage)
     QString m_wallKind; // pow | captcha | challenge (empty = login capture)
     QUrl m_first;      // loaded on first show, not in the ctor
     bool m_loaded = false;
@@ -202,4 +203,9 @@ private:
     bool m_jsonPage = false;  // current page is a JSON API answer
     bool m_cfSeen = false;   // a Cloudflare cookie appeared this session
     bool m_restoredClearance = false; // cf_clearance predates this capture
+    // Two-stage soybooru wall: the API answers pow_required after the
+    // Cloudflare clearance. Switch to the site root so its JS can solve
+    // the PoW, then collect/close automatically once its cookie lands.
+    bool m_powStage = false;
+    bool m_powSolved = false;
 };

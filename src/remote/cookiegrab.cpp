@@ -114,7 +114,8 @@ CookieGrabDialog::CookieGrabDialog(const QString &siteLabel,
                                    const QString &wallKind,
                                    const QUrl &startUrl)
     : QDialog(parent), m_host(QUrl(baseUrl).host().toLower()),
-      m_siteHost(QUrl(baseUrl).host().toLower()), m_wallKind(wallKind) {
+      m_siteHost(QUrl(baseUrl).host().toLower()), m_siteRoot(QUrl(baseUrl)),
+      m_wallKind(wallKind) {
     // A failing URL opens AT the wall (media/file hosts challenge while
     // the homepage lets you through); cookies still harvest for the
     // entry's host, the profile jar keeps the rest for browser fetches.
@@ -251,10 +252,43 @@ void CookieGrabDialog::onLoadFinished(bool ok) {
     m_page->runJavaScript(
         QStringLiteral("(function(){var b=document.body?"
                        "document.body.innerText:'';"
-                       "return b.slice(0,64);})()"),
+                       "return b.slice(0,2048);})()"),
         [this](const QVariant &v) {
-            const QString head = v.toString().trimmed();
-            if (!head.startsWith(u'{') && !head.startsWith(u'['))
+            const QString text = v.toString().trimmed();
+            const QString kind = RemotePosts::apiWallKind(text.toUtf8());
+            const bool powWall = kind == QStringLiteral("pow");
+            const bool captchaWall = kind == QStringLiteral("captcha");
+            if (powWall || captchaWall) {
+                // soybooru: Cloudflare cleared, but the API now demands
+                // its own PoW/captcha. Bare JSON cannot run the site JS,
+                // so switch to the main page and let it solve the
+                // challenge; its cookie triggers the auto-collect below.
+                m_jsonPage = false;   // the old JSON must not auto-accept
+                m_jsonHandled = false; // a later real JSON may still close
+                const bool firstStage = !m_powStage;
+                m_powStage = true;
+                m_powSolved = false;
+                m_autoFired = false; // allow the PoW cookie to trigger
+                if (firstStage && m_siteRoot.isValid() &&
+                    m_page->url() != m_siteRoot) {
+                    setStatus(
+                        powWall
+                            ? tr("Cloudflare passed - switching to the main "
+                                 "page for proof-of-work…")
+                            : tr("Cloudflare passed - switching to the main "
+                                 "page for the captcha…"));
+                    m_view->load(m_siteRoot);
+                } else {
+                    setStatus(
+                        powWall
+                            ? tr("Solve the proof-of-work on the page - "
+                                 "browsing continues automatically.")
+                            : tr("Solve the captcha on the page - browsing "
+                                 "continues automatically."));
+                }
+                return;
+            }
+            if (!text.startsWith(u'{') && !text.startsWith(u'['))
                 return;
             m_jsonPage = true;
             setStatus(tr("API answered with JSON - this browser is already "
@@ -299,6 +333,25 @@ void CookieGrabDialog::onCookieAdded(const QNetworkCookie &cookie) {
             m_restoredClearance = true; // pre-existing login, not a fresh solve
         return;
     }
+    // Second soybooru stage: after the pow_required redirect, the site's
+    // own JS solves the PoW and sets its `pow_token` cookie. That exact
+    // token (or another pow-named cookie) means the stage is done; a
+    // generic session/analytics cookie must not close us early.
+    if (m_powStage && !m_powSolved) {
+        const bool cfCookie =
+            name == QStringLiteral("cf_clearance") ||
+            name.startsWith(QStringLiteral("cf_")) ||
+            name.startsWith(QStringLiteral("__cf"));
+        const bool powCookie = name == QStringLiteral("pow_token") ||
+                               name.contains(QStringLiteral("pow"));
+        if (!cfCookie && powCookie && cookie.value().size() >= 8) {
+            m_powSolved = true;
+            m_autoFired = true;
+            setStatus(tr("Proof-of-work solved - collecting cookies…"));
+            QTimer::singleShot(1500, this, &CookieGrabDialog::autoHarvest);
+            return;
+        }
+    }
     if (m_autoFired || m_flushing)
         return;
     // Fresh clearance for this host: a challenge was just solved (Cloudflare
@@ -318,8 +371,12 @@ void CookieGrabDialog::onCookieAdded(const QNetworkCookie &cookie) {
 }
 
 void CookieGrabDialog::autoHarvest() {
-    if (m_flushing)
-        return; // a manual harvest is running; it closes by itself
+    if (m_flushing) {
+        // A manual/previous harvest is still in flight: retry after it
+        // lands instead of dropping the solved-stage collection.
+        QTimer::singleShot(500, this, &CookieGrabDialog::autoHarvest);
+        return;
+    }
     m_autoAccept = false;
     useCookies();
 }
@@ -349,6 +406,13 @@ void CookieGrabDialog::finishHarvest() {
         setStatus(tr("No cookies for this site yet - log in (or solve the "
                      "challenge) first, then try again."));
         m_autoAccept = true;
+        return;
+    }
+    // The soybooru two-stage pipeline is complete: PoW solved on the main
+    // page, cookies include its token. Close so the caller retries the
+    // search/browse automatically instead of waiting for a manual press.
+    if (m_powSolved) {
+        accept();
         return;
     }
     if (!m_autoAccept) {

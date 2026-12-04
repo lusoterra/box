@@ -330,6 +330,19 @@ bool looksLikeChallengePage(const QByteArray &body) {
             text.contains(QStringLiteral("cloudflare"), Qt::CaseInsensitive));
 }
 
+QString apiWallKind(const QByteArray &body) {
+    if (body.isEmpty() || body.size() > 65536)
+        return {};
+    const QString text = QString::fromUtf8(body);
+    if (text.contains(QStringLiteral("pow_required"), Qt::CaseInsensitive) ||
+        text.contains(QStringLiteral("pow required"), Qt::CaseInsensitive))
+        return QStringLiteral("pow");
+    if (text.contains(QStringLiteral("captcha_required"),
+                      Qt::CaseInsensitive))
+        return QStringLiteral("captcha");
+    return {};
+}
+
 bool looksLikeMediaBytes(const QByteArray &head) {
     if (head.size() < 4)
         return false;

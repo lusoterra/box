@@ -85,77 +85,102 @@
 <context>
     <name>CookieGrabDialog</name>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="125"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="126"/>
         <source>Solve proof-of-work - %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="127"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="128"/>
         <source>Solve captcha - %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="129"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="130"/>
         <source>Capture cookies - %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="134"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="135"/>
         <source>Log in and solve any captcha/verification challenge in the page below. A solved challenge collects the cookies but the window stays open - verify the page, then press &lt;b&gt;Use these cookies&lt;/b&gt; to save. The login itself stays in a separate capture profile; only the harvested &lt;b&gt;name=value&lt;/b&gt; pairs are kept with this booru.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="166"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="167"/>
         <source>Use these cookies</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="174"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="175"/>
         <source>Loading %1… - then search for anything on the site so the %2 appears (proof-of-work solves itself, a captcha needs you), then press &lt;b&gt;Use these cookies&lt;/b&gt;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="180"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="181"/>
         <source>Loading %1…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="190"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="191"/>
         <source>Existing login found - press &lt;b&gt;Use these cookies&lt;/b&gt; if it is still valid, or log in again to refresh it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="241"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="242"/>
         <source>Page failed to load - check the address and retry.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="260"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="276"/>
+        <source>Cloudflare passed - switching to the main page for proof-of-work…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/remote/cookiegrab.cpp" line="278"/>
+        <source>Cloudflare passed - switching to the main page for the captcha…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/remote/cookiegrab.cpp" line="284"/>
+        <source>Solve the proof-of-work on the page - browsing continues automatically.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/remote/cookiegrab.cpp" line="286"/>
+        <source>Solve the captcha on the page - browsing continues automatically.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/remote/cookiegrab.cpp" line="294"/>
         <source>API answered with JSON - this browser is already cleared. Collecting cookies and retrying…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="288"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="322"/>
         <source>%1 cookies in capture profile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="316"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="347"/>
+        <source>Proof-of-work solved - collecting cookies…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/remote/cookiegrab.cpp" line="366"/>
         <source>Challenge solved - collecting cookies…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="337"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="391"/>
         <source>Collecting cookies…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="349"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="403"/>
         <source>No cookies for this site yet - log in (or solve the challenge) first, then try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="358"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="419"/>
         <source>Challenge solved - %1 cookies ready. Verify the page, then press &lt;b&gt;Use these cookies&lt;/b&gt; to save.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5927,22 +5952,22 @@ Cookies sent: %1</source>
 <context>
     <name>RemotePosts</name>
     <message>
-        <location filename="../src/remote/remotesource.cpp" line="375"/>
+        <location filename="../src/remote/remotesource.cpp" line="388"/>
         <source>The server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/remotesource.cpp" line="376"/>
+        <location filename="../src/remote/remotesource.cpp" line="389"/>
         <source>Challenge page from %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/remotesource.cpp" line="379"/>
+        <location filename="../src/remote/remotesource.cpp" line="392"/>
         <source>%1 instead of media (captcha/wall still active — use Solve … in browser… so the capture opens this exact media host, or Booru manager → Capture in browser…, then retry).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/remotesource.cpp" line="386"/>
+        <location filename="../src/remote/remotesource.cpp" line="399"/>
         <source>Unexpected content type: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5950,94 +5975,94 @@ Cookies sent: %1</source>
 <context>
     <name>RemoteSource</name>
     <message>
-        <location filename="../src/remote/remotesource.cpp" line="398"/>
+        <location filename="../src/remote/remotesource.cpp" line="411"/>
         <source>HTTP 449 — captcha required by %1. This entry has no cookies saved: solve the captcha in the capture browser (search on the site so it appears), Apply, then retry.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/remotesource.cpp" line="402"/>
+        <location filename="../src/remote/remotesource.cpp" line="415"/>
         <source>HTTP 449 — proof-of-work required by %1. This entry has no cookies saved: open the capture browser and search on the site so the challenge runs (it self-solves), Apply, then retry.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/remotesource.cpp" line="409"/>
+        <location filename="../src/remote/remotesource.cpp" line="422"/>
         <source>HTTP 449 — captcha required by %1. The saved clearance was rejected or expired: re-capture (search on the site so the challenge appears), Apply, then retry.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/remotesource.cpp" line="413"/>
+        <location filename="../src/remote/remotesource.cpp" line="426"/>
         <source>HTTP 449 — proof-of-work required by %1. The saved clearance was rejected or expired: re-capture (search on the site so the challenge runs), Apply, then retry.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/remotesource.cpp" line="424"/>
-        <location filename="../src/remote/remotesource.cpp" line="771"/>
+        <location filename="../src/remote/remotesource.cpp" line="437"/>
+        <location filename="../src/remote/remotesource.cpp" line="784"/>
         <source> This site rotates its proof-of-work clearance even when logged in: reload it via Booru manager → Refresh (no puzzle), Apply, then retry.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/remotesource.cpp" line="430"/>
+        <location filename="../src/remote/remotesource.cpp" line="443"/>
         <source> (automatic proof-of-work failed: %1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/remotesource.cpp" line="434"/>
+        <location filename="../src/remote/remotesource.cpp" line="447"/>
         <source> (Tor rotates exit IPs and this clearance is IP-bound: set this booru&apos;s proxy to direct).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/remotesource.cpp" line="514"/>
-        <location filename="../src/remote/remotesource.cpp" line="553"/>
+        <location filename="../src/remote/remotesource.cpp" line="527"/>
+        <location filename="../src/remote/remotesource.cpp" line="566"/>
         <source>Could not build the search URL.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/remotesource.cpp" line="543"/>
+        <location filename="../src/remote/remotesource.cpp" line="556"/>
         <source>No matching %1 tag for the search.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/remotesource.cpp" line="602"/>
+        <location filename="../src/remote/remotesource.cpp" line="615"/>
         <source>Tag lookup failed (HTTP %1: %2)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/remotesource.cpp" line="605"/>
+        <location filename="../src/remote/remotesource.cpp" line="618"/>
         <source>Tag lookup failed: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/remotesource.cpp" line="621"/>
+        <location filename="../src/remote/remotesource.cpp" line="634"/>
         <source>No %1 tag matched &quot;%2&quot;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/remotesource.cpp" line="694"/>
+        <location filename="../src/remote/remotesource.cpp" line="707"/>
         <source>HTTP 403 - challenge from %1. This entry has no cookies saved: capture them (Booru manager → Capture in browser…), Apply, then retry.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/remotesource.cpp" line="700"/>
+        <location filename="../src/remote/remotesource.cpp" line="713"/>
         <source>HTTP 403 - challenge from %1. The saved clearance was rejected or expired: re-capture (Booru manager → Capture in browser…), Apply, then retry.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/remotesource.cpp" line="712"/>
+        <location filename="../src/remote/remotesource.cpp" line="725"/>
         <source> User ID must be the number on the API credentials page, not your login; anonymous access is not allowed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/remotesource.cpp" line="761"/>
+        <location filename="../src/remote/remotesource.cpp" line="774"/>
         <source>HTTP 200 - verification challenge from %1 instead of data. Solve it in the capture browser (Booru manager → Capture in browser…), then retry.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/remotesource.cpp" line="1108"/>
+        <location filename="../src/remote/remotesource.cpp" line="1121"/>
         <source>(browser fallback also hit the wall)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/remotesource.cpp" line="1109"/>
+        <location filename="../src/remote/remotesource.cpp" line="1122"/>
         <source>(browser fallback: %1)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7575,17 +7600,17 @@ Scanned read-only; nothing is written.</source>
 <context>
     <name>WebApiFetcher</name>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="662"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="723"/>
         <source>Browser fetch timed out (challenge unsolved in %1s)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="735"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="796"/>
         <source>Cloudflare wants a click - solve it once in the capture browser</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="748"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="809"/>
         <source>Browser landed on a login page</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7593,18 +7618,18 @@ Scanned read-only; nothing is written.</source>
 <context>
     <name>WebEngineDownloadBackend</name>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="504"/>
-        <location filename="../src/remote/cookiegrab.cpp" line="560"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="565"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="621"/>
         <source>Browser download timed out</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="544"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="605"/>
         <source>Download did not start</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="605"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="666"/>
         <source>Server returned a page, not media (challenge still active - solve once in Capture in browser…)</source>
         <translation type="unfinished"></translation>
     </message>

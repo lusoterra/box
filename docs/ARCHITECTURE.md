@@ -138,7 +138,11 @@ instead of just exiting).
     zero-post rows are dropped at parse for count-reporting engines and
     pruned from the cache on open, so stale aliases/empties never crowd
     out ranked tags), `faviconcache`
-    (site icons), `cookiegrab` (WebEngine cookie capture for walled hosts),
+    (site icons), `cookiegrab` (WebEngine cookie capture for walled hosts;
+    a Cloudflare-cleared API answer naming `pow_required` /
+    `captcha_required` automatically reloads the capture browser at the
+    entry root, then collects and closes once the site's PoW token cookie
+    arrives),
     `postmeta` (notes + comments + artist commentary for viewer; rows are
     scoped by `post_id` so an unscoped endpoint can never paint another
     post's notes/comments). Notes sources: Danbooru/e621 `/notes.json`,
