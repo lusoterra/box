@@ -9,6 +9,7 @@
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -438,6 +439,50 @@ private slots:
         QDir dlDir(tmp.filePath(QStringLiteral("dl/_Stray")));
         QVERIFY(dlDir.entryList(QDir::Files).isEmpty());
         QVERIFY(!dlDir.exists());
+    }
+
+    void downloadLogReplaysSkippedBatch() {
+        // A popup opened after the batch started replays the manager log
+        // instead of starting empty. Fully-on-disk batches finish without
+        // pumping, so their skipped rows must still be logged.
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        QJsonObject raw;
+        raw[QStringLiteral("id")] = 9;
+        raw[QStringLiteral("md5")] =
+            QStringLiteral("cccccccccccccccccccccccccccccccc");
+        raw[QStringLiteral("file_ext")] = QStringLiteral("png");
+        const QString dest = tmp.filePath(QStringLiteral("dl"));
+        const QList<DownloadJob> jobs = DownloadManager::plan(
+            {remotePost(QStringLiteral("Gelbooru"),
+                        QStringLiteral("https://img.example/c.png"), raw)},
+            dest);
+        QCOMPARE(jobs.size(), 1);
+        QVERIFY(QDir().mkpath(
+            QFileInfo(jobs.first().filePath).absolutePath()));
+        QFile f(jobs.first().filePath);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("already here");
+        f.close();
+
+        DownloadManager dl;
+        dl.enqueue(jobs);
+        const QVector<DownloadManager::LogEvent> events = dl.logEvents();
+        QVERIFY(events.size() >= 3);
+        QVERIFY(events.first().type == DownloadManager::LogEvent::BatchStarted);
+        bool skipped = false;
+        bool finished = false;
+        for (const DownloadManager::LogEvent &e : events) {
+            if (e.type == DownloadManager::LogEvent::FileSkipped) {
+                skipped = true;
+                QCOMPARE(e.fileName, jobs.first().fileName);
+            } else if (e.type == DownloadManager::LogEvent::Finished) {
+                finished = true;
+                QCOMPARE(e.summary.skipped, 1);
+            }
+        }
+        QVERIFY(skipped);
+        QVERIFY(finished);
     }
 };
 

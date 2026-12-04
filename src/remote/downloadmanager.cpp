@@ -43,6 +43,67 @@ DownloadManager::DownloadManager(QObject *parent)
                 m_notesActiveSidecar.clear();
                 pumpNotesCache();
             });
+    auto record = [this](LogEvent e) { m_logEvents.append(std::move(e)); };
+    connect(this, &DownloadManager::batchStarted, this, [this, record](int total) {
+        // A fresh batch starts its own history; appended batches keep it.
+        m_logEvents.clear();
+        LogEvent e;
+        e.type = LogEvent::BatchStarted;
+        e.total = total;
+        record(std::move(e));
+    });
+    connect(this, &DownloadManager::progress, this,
+            [record](int done, int total, const QString &current) {
+                LogEvent e;
+                e.type = LogEvent::Progress;
+                e.done = done;
+                e.total = total;
+                e.detail = current;
+                record(std::move(e));
+            });
+    connect(this, &DownloadManager::fileStarted, this,
+            [record](const QString &fileName) {
+                LogEvent e;
+                e.type = LogEvent::FileStarted;
+                e.fileName = fileName;
+                record(std::move(e));
+            });
+    connect(this, &DownloadManager::fileFinished, this,
+            [record](const QString &fileName, bool ok, const QString &error) {
+                LogEvent e;
+                e.type = LogEvent::FileFinished;
+                e.fileName = fileName;
+                e.ok = ok;
+                e.detail = error;
+                record(std::move(e));
+            });
+    connect(this, &DownloadManager::fileSkipped, this,
+            [record](const QString &fileName) {
+                LogEvent e;
+                e.type = LogEvent::FileSkipped;
+                e.fileName = fileName;
+                record(std::move(e));
+            });
+    connect(this, &DownloadManager::fileRenamed, this,
+            [record](const QString &oldName, const QString &newName) {
+                LogEvent e;
+                e.type = LogEvent::FileRenamed;
+                e.fileName = oldName;
+                e.detail = newName;
+                record(std::move(e));
+            });
+    connect(this, &DownloadManager::finished, this,
+            [record](const DownloadSummary &summary) {
+                LogEvent e;
+                e.type = LogEvent::Finished;
+                e.summary = summary;
+                record(std::move(e));
+            });
+    connect(this, &DownloadManager::cancelled, this, [record] {
+        LogEvent e;
+        e.type = LogEvent::Cancelled;
+        record(std::move(e));
+    });
 }
 
 DownloadManager::~DownloadManager() {
@@ -357,6 +418,10 @@ void DownloadManager::enqueue(const QList<DownloadJob> &jobsIn) {
     m_total += static_cast<int>(accepted.size() + skipped.size());
     if (fresh)
         emit batchStarted(m_total);
+    // Skipped rows belong to the log even when every job was already on
+    // disk (that batch finishes below without ever pumping).
+    for (const DownloadJob &j : std::as_const(skipped))
+        emit fileSkipped(j.fileName);
     if (m_queue.isEmpty() && m_flights.isEmpty() && m_cacheWait.isEmpty()) {
         m_active = false;
         emit finished(m_summary);
@@ -366,8 +431,6 @@ void DownloadManager::enqueue(const QList<DownloadJob> &jobsIn) {
     m_active = true;
     persistAccepted(accepted);
     emit progress(m_done, m_total, QString());
-    for (const DownloadJob &j : std::as_const(skipped))
-        emit fileSkipped(j.fileName);
     pump();
 }
 
@@ -1170,19 +1233,7 @@ DownloadsDialog::DownloadsDialog(DownloadManager *manager, const QString &destDi
     connect(m_cancelBtn, &QPushButton::clicked, this, [this] {
         if (!m_manager->isActive())
             return;
-        m_manager->cancel();
-        m_cancelled = true;
-        for (auto it = m_rows.begin(); it != m_rows.end(); ++it) {
-            if (it.value() &&
-                !it.value()->data(Qt::UserRole + 1).toString().isEmpty()) {
-                it.value()->setData(Qt::UserRole + 1, QVariant());
-                it.value()->setIcon(UiIcons::icon(
-                    QStringLiteral("circle"), UiIcons::normal(), 32));
-                it.value()->setText(tr("%1 (cancelled)").arg(it.key()));
-            }
-        }
-        m_current->setText(tr("Cancelled."));
-        m_cancelBtn->setEnabled(false);
+        m_manager->cancel(); // emits cancelled -> onCancelled()
     });
     m_closeBtn = new QPushButton(tr("Close"), this);
     connect(m_closeBtn, &QPushButton::clicked, this, [this] { accept(); });
@@ -1196,6 +1247,39 @@ DownloadsDialog::DownloadsDialog(DownloadManager *manager, const QString &destDi
     row->addWidget(m_cancelBtn);
     row->addWidget(m_closeBtn);
     lay->addLayout(row);
+
+    // Opened mid-batch: replay everything the manager recorded since the
+    // batch started, so the log is complete instead of starting empty.
+    if (m_manager) {
+        for (const DownloadManager::LogEvent &e : m_manager->logEvents()) {
+            switch (e.type) {
+            case DownloadManager::LogEvent::BatchStarted:
+                onBatchStarted(e.total);
+                break;
+            case DownloadManager::LogEvent::Progress:
+                onProgress(e.done, e.total, e.detail);
+                break;
+            case DownloadManager::LogEvent::FileStarted:
+                onFileStarted(e.fileName);
+                break;
+            case DownloadManager::LogEvent::FileFinished:
+                onFileFinished(e.fileName, e.ok, e.detail);
+                break;
+            case DownloadManager::LogEvent::FileSkipped:
+                onFileSkipped(e.fileName);
+                break;
+            case DownloadManager::LogEvent::FileRenamed:
+                onFileRenamed(e.fileName, e.detail);
+                break;
+            case DownloadManager::LogEvent::Finished:
+                onFinished(e.summary);
+                break;
+            case DownloadManager::LogEvent::Cancelled:
+                onCancelled();
+                break;
+            }
+        }
+    }
 }
 
 void DownloadsDialog::setTotal(int n) {
@@ -1297,5 +1381,20 @@ void DownloadsDialog::onFinished(const DownloadSummary &summary) {
     if (summary.failed == 0 && !m_cancelled)
         m_log->addItem(tr("All files downloaded."));
     m_log->scrollToBottom();
+    m_cancelBtn->setEnabled(false);
+}
+
+void DownloadsDialog::onCancelled() {
+    m_cancelled = true;
+    for (auto it = m_rows.begin(); it != m_rows.end(); ++it) {
+        if (it.value() &&
+            !it.value()->data(Qt::UserRole + 1).toString().isEmpty()) {
+            it.value()->setData(Qt::UserRole + 1, QVariant());
+            it.value()->setIcon(UiIcons::icon(
+                QStringLiteral("circle"), UiIcons::normal(), 32));
+            it.value()->setText(tr("%1 (cancelled)").arg(it.key()));
+        }
+    }
+    m_current->setText(tr("Cancelled."));
     m_cancelBtn->setEnabled(false);
 }

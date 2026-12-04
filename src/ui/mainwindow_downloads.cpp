@@ -252,6 +252,8 @@ void MainWindow::showDlDialog() {
                 &DownloadsDialog::onFileRenamed);
         connect(m_downloads, &DownloadManager::finished, m_dlDialog,
                 &DownloadsDialog::onFinished);
+        connect(m_downloads, &DownloadManager::cancelled, m_dlDialog,
+                &DownloadsDialog::onCancelled);
         connect(m_dlDialog, &DownloadsDialog::browseRequested, this,
                 &MainWindow::openPath);
     }

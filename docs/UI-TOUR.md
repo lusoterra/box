@@ -786,9 +786,17 @@ copies can only be checked when Preferences → Library → `Allow duplicate
 cleanup to delete files in local archives` is on; everything else in Box
 still treats archives as read-only.
 
+## Downloads progress dialog
+The status-bar `Downloads` button (bottom-right) opens it: overall bar,
+current file, and a per-file log with active/saved/failed/skipped rows
+(clicking a failed row opens the server response when one was captured).
+`Cancel` stops the batch, `Open folder` / `Browse in app` act on the
+download folder. The log is recorded from the moment the batch starts, so
+opening the dialog late - even after every file finished - replays the whole
+history instead of starting empty.
+
 ## Not yet documented (keep unchecked until done)
 - [ ] Downloads tab (non-empty: sidecar-backed offline rows)
-- [ ] Downloads progress dialog (batch with per-file rows)
 - [ ] Cookie capture browser dialog
 - [ ] Update-sidecars scope dialog (multi-site)
 - [ ] Search-errors inspector (status-bar probe popup)

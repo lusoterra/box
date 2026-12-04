@@ -87,6 +87,29 @@ public:
     void resumePersistedQueue();
     void discardPersistedQueue(); // forget rows + stray .part files
     int pendingCount() const; // queued + in-flight + waiting on the cache
+    // Replay log for a downloads popup opened mid-batch (or after it
+    // finished): every lifecycle signal is recorded from enqueue time, so
+    // opening the dialog late does not lose the files already logged.
+    struct LogEvent {
+        enum Type {
+            BatchStarted,
+            Progress,
+            FileStarted,
+            FileFinished,
+            FileSkipped,
+            FileRenamed,
+            Finished,
+            Cancelled,
+        };
+        Type type = Progress;
+        int done = 0;
+        int total = 0;
+        bool ok = false;
+        QString fileName; // file name, or old name for FileRenamed
+        QString detail;   // current file, new name or error
+        DownloadSummary summary;
+    };
+    QVector<LogEvent> logEvents() const { return m_logEvents; }
     // Drop queued/in-flight jobs for these file URLs (explicit unfavourite:
     // a finishing download must neither resurrect the row nor rewrite the
     // deleted file). Dropped flights report Cancelled, never failure.
@@ -176,6 +199,7 @@ private:
     qint64 m_webNextId = 1;
     QMap<QString, class QNetworkAccessManager *> m_proxyNams;
     DownloadSummary m_summary;
+    QVector<LogEvent> m_logEvents;
     int m_done = 0;
     int m_total = 0;
     bool m_active = false;
@@ -213,6 +237,7 @@ public slots:
     void onFileSkipped(const QString &fileName);
     void onFileRenamed(const QString &oldName, const QString &newName);
     void onFinished(const DownloadSummary &summary);
+    void onCancelled();
 
 signals:
     void browseRequested(const QString &dir);
