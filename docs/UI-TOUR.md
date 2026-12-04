@@ -208,7 +208,8 @@ selected bold-font difference (plus a couple of pixels), so titles are
 not clipped when the tab becomes current; longer titles still marquee.
 
 ## 04-file-menu - File
-`Open ▸` (folder picker), `Browse Downloads` (online Downloads view), `Import LoliSnatcher
+`Open ▸` (folder picker), `Open history…` (full-history folder picker),
+`Browse Downloads` (online Downloads view), `Import LoliSnatcher
 backup…` (favourite and downloaded flags are independent: import favs,
 download/download-as-favourite/skip downloaded rows, optionally cross
 them; imports only add favourites, and the opt-in `Sync` checkbox asks

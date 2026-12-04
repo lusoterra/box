@@ -925,6 +925,20 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
             }
         });
     });
+    QAction *histAct = fileMenu->addAction(tr("Open &history…"));
+    connect(histAct, &QAction::triggered, this, [this] {
+        bool ok = false;
+        const QStringList items = m_settings.history;
+        const QString pick = QInputDialog::getItem(
+            this, tr("Open history"), tr("Folder:"), items, 0, false,
+            &ok);
+        if (ok && !pick.isEmpty() && QDir(pick).exists()) {
+            m_settings.lastRoot = pick;
+            noteFolderOpened(m_settings, pick);
+            saveSettings(m_settings);
+            addLocalTab(pick);
+        }
+    });
     fileMenu->addAction(tr("Browse &Downloads"), this, [this] {
         addRemoteTab({kSrcDownloads}, {});
     });
@@ -968,21 +982,6 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
     prefsAct->setShortcut(QKeySequence(QStringLiteral("Ctrl+,")));
     editMenu->addAction(tr("Load Custom &Stylesheet…"), this,
                         &MainWindow::loadStylesheet);
-    editMenu->addSeparator();
-    QAction *histAct = editMenu->addAction(tr("Open &history…"));
-    connect(histAct, &QAction::triggered, this, [this] {
-        bool ok = false;
-        const QStringList items = m_settings.history;
-        const QString pick = QInputDialog::getItem(
-            this, tr("Open history"), tr("Folder:"), items, 0, false,
-            &ok);
-        if (ok && !pick.isEmpty() && QDir(pick).exists()) {
-            m_settings.lastRoot = pick;
-            noteFolderOpened(m_settings, pick);
-            saveSettings(m_settings);
-            addLocalTab(pick);
-        }
-    });
 
     auto *toolsMenu = menuBar()->addMenu(tr("&Tools"));
     QAction *dedupAct = toolsMenu->addAction(
