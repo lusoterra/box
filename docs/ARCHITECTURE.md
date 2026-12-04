@@ -205,8 +205,14 @@ instead of just exiting).
   - `tagcountcache.h` `TagCountCache` (`<data>/tags.db`): tag + bucket +
     post count + `updated` (last tag-API confirmation) learned from every
     tag-API answer (and from the archive after a scan); prefix query
-    ordered by count, favourites lifted. Feeds the omnibar instantly,
-    before the network answers. Rows a host has not re-confirmed in a
+    ordered by count, favourites lifted. The prefix is bucketed by its
+    first two characters (`substr(name,1,2), count DESC` index), so a
+    broad prefix walks rows already sorted by popularity instead of
+    sorting every match (200k-row vocabulary: ~0.5 ms vs ~300 ms).
+    Feeds the omnibar instantly, before the network answers:
+    `TagSuggester::suggestLocal` emits `localReady` on the keystroke
+    itself, while the 150 ms timer only debounces the network request.
+    Rows a host has not re-confirmed in a
     week (`TagSuggester::kFreshSeconds`) are not used as instant answers;
     the network refills them, so popularity never ages silently. The
     popup paints the count right-aligned (`500`, `7k`, `1.5M`); a merge

@@ -133,7 +133,12 @@ so a whole query can be picked with the mouse; Esc closes the dropdown
 only (the second Esc clears pills/query as before). Typing ranks exact
 match, then starred tags, then cached/archive tags by post count, then
 remote answers that merge in when they land; every row shows its post
-count right-aligned (`500`, `7k`, `1.5M`). Cached counts a host has not
+count right-aligned (`500`, `7k`, `1.5M`). Cached/index/favourite rows
+paint on the keystroke itself; the 150 ms debounce only gates the remote
+request, so common tags never wait for the host. A tag the cache has
+never seen (typical on a new booru with its own vocabulary) still waits
+for that host's first answer; browser-backed walls add their page-load
+time there. Cached counts a host has not
 re-confirmed in a week are re-fetched instead of displayed, so the order
 never relies on stale popularity. Multibooru tabs rank through their
 first booru (last one when the first has no URL). Enter commits: the box is

@@ -61,6 +61,16 @@ bool TagCountCache::open(const QString &dbPath) {
         close();
         return false;
     }
+    // Prefix bucket + count: a plain LIKE prefix query ordered by count
+    // made SQLite sort every matching row (300 ms for a 200k vocabulary
+    // at broad prefixes). The first-two-char bucket lets the same query
+    // walk rows already ordered by popularity and stop at the LIMIT.
+    if (!q.exec(QStringLiteral(
+            "CREATE INDEX IF NOT EXISTS tags_prefix_count "
+            "ON tags(substr(name,1,2) COLLATE NOCASE, count DESC)"))) {
+        close();
+        return false;
+    }
     m_open = true;
     // Cap the vocabulary: drop the least popular rows when the table has
     // grown past the limit (keeps prefix queries small and fast).
@@ -146,10 +156,21 @@ QVector<CachedTag> TagCountCache::suggest(const QString &prefix, int limit,
     // Dense pool: favourites are lifted above counts below, so ask for a
     // few extra rows instead of only the top `limit`.
     QSqlQuery query(db);
-    query.prepare(QStringLiteral(
-        "SELECT tag, bucket, count, updated FROM tags WHERE name LIKE ? "
-        "ORDER BY count DESC, length(tag) ASC, tag ASC LIMIT ?"));
-    query.addBindValue(q + u'%');
+    if (q.size() >= 2) {
+        // Prefix bucket + count index: rows arrive already ordered by
+        // popularity, so a broad prefix does not sort the whole match set.
+        query.prepare(QStringLiteral(
+            "SELECT tag, bucket, count, updated FROM tags "
+            "WHERE substr(name,1,2) = substr(?,1,2) COLLATE NOCASE "
+            "AND name LIKE ? ORDER BY count DESC LIMIT ?"));
+        query.addBindValue(q);
+        query.addBindValue(q + u'%');
+    } else {
+        query.prepare(QStringLiteral(
+            "SELECT tag, bucket, count, updated FROM tags WHERE name LIKE ? "
+            "ORDER BY count DESC LIMIT ?"));
+        query.addBindValue(q + u'%');
+    }
     query.addBindValue(qMax(limit, qMin(64, limit * 3)));
     if (!query.exec())
         return out;

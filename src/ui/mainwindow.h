@@ -387,6 +387,13 @@ private slots:
     void onSearchEdited(const QString &text);
     void onRemoteSuggest(const QString &siteKey, const QString &prefix,
                          QVector<TagSuggestion> suggestions);
+    void onLocalSuggest(const QString &siteKey, const QString &prefix,
+                        QVector<TagSuggestion> suggestions);
+    void applySuggestions(const QString &siteKey, const QString &prefix,
+                          QVector<TagSuggestion> suggestions, bool learn);
+    // Site whose tag API drives this tab's suggestions (first configured
+    // entry with a URL, else the last one).
+    const BooruSite *suggestionSite();
     void fillSuggestModel(const QStringList &tags, const QStringList &buckets,
                           const QVector<int> &counts = {});
     // Empty omnibar: the popup becomes the favourite-tag picker (ranked by

@@ -1088,11 +1088,26 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
     m_suggester->setTagCache(&m_tagCache);
     connect(m_suggester, &TagSuggester::finished, this,
             &MainWindow::onRemoteSuggest);
+    connect(m_suggester, &TagSuggester::localReady, this,
+            &MainWindow::onLocalSuggest);
     m_completeTimer = new QTimer(this);
     m_completeTimer->setSingleShot(true);
     m_completeTimer->setInterval(150);
     connect(m_searchEdit, &QLineEdit::textEdited, m_completeTimer,
             static_cast<void (QTimer::*)()>(&QTimer::start));
+    // Cached/local rows paint on the keystroke itself; the 150 ms timer
+    // above still debounces the network request. On big vocabularies this
+    // turns the old 150 ms + SQLite sort into an instant popup.
+    connect(m_searchEdit, &QLineEdit::textEdited, this,
+            [this](const QString &text) {
+        if (!isBrowse() || !m_suggester)
+            return;
+        const QString bare = QueryOr::suggestBare(text);
+        if (bare.size() < 2)
+            return;
+        if (const BooruSite *site = suggestionSite())
+            m_suggester->suggestLocal(*site, bare);
+    });
     connect(m_completeTimer, &QTimer::timeout, this,
             [this] { onSearchEdited(m_searchEdit->text()); });
     connect(m_searchEdit, &QLineEdit::returnPressed, this, &MainWindow::onSearchReturn);

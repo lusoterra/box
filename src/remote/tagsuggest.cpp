@@ -580,21 +580,16 @@ QUrl TagSuggester::urlFor(BooruEngine engine, const QString &baseUrl,
     return {}; // Shimmie: no tag autocomplete endpoint
 }
 
-void TagSuggester::suggest(const BooruSite &site, const SiteCreds &creds,
-                           const QString &prefix) {
-    cancel();
-    // Metatag heads never hit the network: complete locally from the
-    // engine's verified spellings (instant + offline, LoliSnatcher-style).
-    if (const QVector<TagSuggestion> meta = metaFor(prefix, site.engine);
-        !meta.isEmpty()) {
-        emit finished(site.key, prefix, meta);
-        return;
-    }
+QVector<TagSuggestion> TagSuggester::localFor(const BooruSite &site,
+                                              const QString &prefix,
+                                              bool includeIndex) const {
     const QString cacheKey = site.key + u'\n' + prefix.toLower();
     QVector<TagSuggestion> local;
-    if (m_localIndex) {
+    if (m_localIndex && includeIndex) {
         // Instant offline answers from the local archive; the remote
-        // fetch below replaces them when (and if) it arrives.
+        // fetch below replaces them when (and if) it arrives. The
+        // keystroke-time localReady path skips this (linear archive
+        // scan) and lets the debounced full suggest merge it.
         for (const auto &s : m_localIndex->suggest(prefix, 24, m_favTags)) {
             TagSuggestion t;
             t.tag = s.tag;
@@ -636,14 +631,38 @@ void TagSuggester::suggest(const BooruSite &site, const SiteCreds &creds,
     QVector<TagSuggestion> remembered;
     if (m_cache.contains(cacheKey))
         remembered = m_cache.value(cacheKey);
-    if (!local.isEmpty() || !cached.isEmpty() || !remembered.isEmpty()) {
-        // One relevance pass before the popup sees them: favourites first,
-        // then post count - the same contract the remote merge follows.
-        cached += remembered;
-        emit finished(site.key, prefix,
-                      merge(prefix, local, cached, m_favTags, 20));
+    if (local.isEmpty() && cached.isEmpty() && remembered.isEmpty())
+        return {};
+    cached += remembered;
+    return merge(prefix, local, cached, m_favTags, 20);
+}
+
+void TagSuggester::suggestLocal(const BooruSite &site, const QString &prefix) {
+    if (const QVector<TagSuggestion> meta = metaFor(prefix, site.engine);
+        !meta.isEmpty()) {
+        emit localReady(site.key, prefix, meta);
+        return;
     }
-    if (!remembered.isEmpty())
+    const QVector<TagSuggestion> out = localFor(site, prefix, false);
+    if (!out.isEmpty())
+        emit localReady(site.key, prefix, out);
+}
+
+void TagSuggester::suggest(const BooruSite &site, const SiteCreds &creds,
+                           const QString &prefix) {
+    cancel();
+    // Metatag heads never hit the network: complete locally from the
+    // engine's verified spellings (instant + offline, LoliSnatcher-style).
+    if (const QVector<TagSuggestion> meta = metaFor(prefix, site.engine);
+        !meta.isEmpty()) {
+        emit finished(site.key, prefix, meta);
+        return;
+    }
+    const QString cacheKey = site.key + u'\n' + prefix.toLower();
+    const QVector<TagSuggestion> instant = localFor(site, prefix);
+    if (!instant.isEmpty())
+        emit finished(site.key, prefix, instant);
+    if (m_cache.contains(cacheKey))
         return; // answered from memory: no request needed
     const QUrl url = urlFor(site.engine, site.baseUrl, prefix, creds);
     if (!url.isValid() || url.isEmpty()) {

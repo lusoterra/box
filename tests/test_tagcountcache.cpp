@@ -59,6 +59,25 @@ private slots:
         QCOMPARE(plain.at(2).tag, QStringLiteral("sailor_moon"));
     }
 
+    void broadPrefixKeepsTopCounts() {
+        // The two-char bucket index must preserve the "most popular first"
+        // contract when many rows share the same broad prefix.
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        TagCountCache cache;
+        QVERIFY(cache.open(TagCountCache::dbPath(dir.path())));
+        QVector<CachedTag> rows;
+        for (int i = 0; i < 200; ++i)
+            rows.append(row(QStringLiteral("tag_number_%1").arg(i), i));
+        rows.append(row(QStringLiteral("tag_number_999"), 100000));
+        cache.upsert(rows);
+        const auto out = cache.suggest(QStringLiteral("tag_number"), 10);
+        QCOMPARE(out.size(), 10);
+        QCOMPARE(out.first().tag, QStringLiteral("tag_number_999"));
+        QCOMPARE(out.first().count, 100000);
+        QCOMPARE(out.at(1).count, 199);
+    }
+
     void countsNeverShrink() {
         QTemporaryDir dir;
         QVERIFY(dir.isValid());

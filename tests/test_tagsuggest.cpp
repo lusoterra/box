@@ -2,8 +2,13 @@
 // caps, garbage tolerance.
 #include "tagsuggest.h"
 
+#include "tagcountcache.h"
+
 #include <QCoreApplication>
+#include <QTemporaryDir>
 #include <QtTest>
+
+#include <utility>
 
 class TestTagSuggest : public QObject {
     Q_OBJECT
@@ -59,6 +64,51 @@ private slots:
         QVERIFY(TagSuggester::parse(BooruEngine::Gelbooru, QByteArray("{}")).isEmpty());
         QVERIFY(TagSuggester::parse(BooruEngine::Szurubooru, QByteArray("[]")).isEmpty());
         QVERIFY(TagSuggester::parse(BooruEngine::Shimmie, QByteArray("[{}]")).isEmpty());
+    }
+
+    void localSuggestionsUseCacheWithoutNetwork() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        TagCountCache cache;
+        QVERIFY(cache.open(TagCountCache::dbPath(dir.path())));
+        CachedTag row;
+        row.tag = QStringLiteral("needy_girl_overdose");
+        row.bucket = QStringLiteral("copyright");
+        row.count = 6647;
+        cache.upsert({row});
+
+        BooruSite site;
+        site.key = QStringLiteral("soy");
+        site.engine = BooruEngine::Nuuru;
+        site.baseUrl = QStringLiteral("https://soybooru.com");
+        TagSuggester suggester;
+        suggester.setTagCache(&cache);
+
+        bool fired = false;
+        QString firedKey, firedPrefix;
+        QVector<TagSuggestion> got;
+        QObject::connect(
+            &suggester, &TagSuggester::localReady,
+            [&](const QString &key, const QString &prefix,
+                QVector<TagSuggestion> rows) {
+                fired = true;
+                firedKey = key;
+                firedPrefix = prefix;
+                got = std::move(rows);
+            });
+        suggester.suggestLocal(site, QStringLiteral("nee"));
+        QVERIFY(fired);
+        QCOMPARE(firedKey, QStringLiteral("soy"));
+        QCOMPARE(firedPrefix, QStringLiteral("nee"));
+        QCOMPARE(got.size(), 1);
+        QCOMPARE(got.first().tag, QStringLiteral("needy_girl_overdose"));
+        QCOMPARE(got.first().count, 6647);
+
+        // No local rows for an unrelated prefix: stay silent (the popup
+        // keeps whatever it had until the network answers).
+        fired = false;
+        suggester.suggestLocal(site, QStringLiteral("zzz"));
+        QVERIFY(!fired);
     }
 
     void zeroCountDropped() {

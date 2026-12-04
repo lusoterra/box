@@ -29,6 +29,11 @@ public:
 
     void suggest(const BooruSite &site, const SiteCreds &creds,
                  const QString &prefix);
+    // Instant subset of suggest(): archive index, persistent vocabulary,
+    // history and remembered prefix answers, no network. The popup can
+    // paint these on the first keystroke while the debounced remote
+    // request is still waiting; emits localReady only when non-empty.
+    void suggestLocal(const BooruSite &site, const QString &prefix);
     void cancel();
     // Local archive index: its matches emit instantly on every keystroke
     // (offline completion from your own vocabulary); the remote fetch
@@ -90,8 +95,14 @@ public:
 signals:
     void finished(const QString &siteKey, const QString &prefix,
                   QVector<TagSuggestion> suggestions);
+    // Cached/local rows for the instant popup (no network, no cache write).
+    void localReady(const QString &siteKey, const QString &prefix,
+                    QVector<TagSuggestion> suggestions);
 
 private:
+    QVector<TagSuggestion> localFor(const BooruSite &site,
+                                    const QString &prefix,
+                                    bool includeIndex = true) const;
     static QUrl urlFor(BooruEngine engine, const QString &baseUrl,
                        const QString &prefix, const SiteCreds &creds);
     class QNetworkAccessManager *m_nam;

@@ -102,23 +102,7 @@ void MainWindow::onSearchEdited(const QString &text) {
     }
     if (isBrowse()) {
         // Remote tags: ask the tab's first real site (cached per site+prefix).
-        BrowserTab *t = currentTab();
-        const QStringList sites = t ? t->sites : m_settings.browseSites;
-        // Multibooru: rank from the first booru; an unset first entry
-        // falls back to the last configured one.
-        const BooruSite *first = nullptr;
-        const BooruSite *last = nullptr;
-        for (const QString &key : sites) {
-            if (isVirtualSource(key))
-                continue;
-            const BooruSite *entry = RemoteSource::siteFor(key);
-            if (!entry)
-                continue;
-            last = entry;
-            if (!first && !entry->baseUrl.isEmpty())
-                first = entry;
-        }
-        const BooruSite *site = first ? first : last;
+        const BooruSite *site = suggestionSite();
         if (!site) {
             m_suggester->cancel();
             return;
@@ -323,12 +307,46 @@ void MainWindow::fillSuggestModel(const QStringList &tags,
     }
 }
 
+const BooruSite *MainWindow::suggestionSite() {
+    BrowserTab *t = currentTab();
+    const QStringList sites = t ? t->sites : m_settings.browseSites;
+    // Multibooru: rank from the first booru; an unset first entry falls
+    // back to the last configured one.
+    const BooruSite *first = nullptr;
+    const BooruSite *last = nullptr;
+    for (const QString &key : sites) {
+        if (isVirtualSource(key))
+            continue;
+        const BooruSite *entry = RemoteSource::siteFor(key);
+        if (!entry)
+            continue;
+        last = entry;
+        if (!first && !entry->baseUrl.isEmpty())
+            first = entry;
+    }
+    return first ? first : last;
+}
+
 void MainWindow::onRemoteSuggest(const QString &siteKey, const QString &prefix,
                                  QVector<TagSuggestion> suggestions) {
+    applySuggestions(siteKey, prefix, std::move(suggestions), true);
+}
+
+void MainWindow::onLocalSuggest(const QString &siteKey, const QString &prefix,
+                                QVector<TagSuggestion> suggestions) {
+    // Instant cached rows: paint them, but do not rewrite the vocabulary
+    // cache on every keystroke (they came from it).
+    applySuggestions(siteKey, prefix, std::move(suggestions), false);
+}
+
+void MainWindow::applySuggestions(const QString &siteKey,
+                                  const QString &prefix,
+                                  QVector<TagSuggestion> suggestions,
+                                  bool learn) {
     Q_UNUSED(siteKey);
-    // Learn from every answer, stale or not: the vocabulary cache is what
-    // makes the next keystroke instant (and ranked by post count).
-    if (!suggestions.isEmpty() && m_tagCache.isOpen()) {
+    // Learn from every remote answer, stale or not: the vocabulary cache
+    // is what makes the next keystroke instant (and ranked by post count).
+    if (learn && !suggestions.isEmpty() && m_tagCache.isOpen()) {
         QVector<CachedTag> rows;
         rows.reserve(suggestions.size());
         for (const TagSuggestion &s : std::as_const(suggestions)) {
