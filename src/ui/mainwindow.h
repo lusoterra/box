@@ -487,6 +487,9 @@ private slots:
     void maybeScanHydrusOrphans(bool force = false);
     void showHydrusGridMenu(const QPoint &pos);
     void showHydrusViewerMenu(const Post &post, const QPoint &globalPos);
+    // Delete Box's Hydrus media copy + hydrus.db row (never the Hydrus
+    // client's own library, which stays read-only).
+    void deleteHydrusPosts(const QVector<Post> &posts);
     void editHydrusTags(const QVector<Post> &posts);
     void refreshHydrusTags(const QVector<Post> &posts, bool force);
     HydrusStore::Record hydrusRecordFor(const Post &p) const;

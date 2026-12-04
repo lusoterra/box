@@ -204,6 +204,11 @@ private slots:
         QCOMPARE(got.fileName, QStringLiteral("renamed.png"));
         QCOMPARE(got.bytes, qint64(99));
 
+        // Deleting a row (Hydrus tab delete / dedup) drops it from the DB.
+        QVERIFY(db.remove(second.sha256));
+        QVERIFY(!db.contains(second.sha256));
+        QCOMPARE(db.count(), 1);
+
         QVERIFY(db.updateTags(first.sha256, {QStringLiteral("fresh")}, true,
                               7, 9000));
         got = db.record(first.sha256);
@@ -213,8 +218,9 @@ private slots:
 
         Db again;
         QVERIFY(again.open(path));
-        QCOMPARE(again.count(), 2);
-        QCOMPARE(again.record(second.sha256).fileName, second.fileName);
+        QCOMPARE(again.count(), 1);
+        QCOMPARE(again.record(first.sha256).fileName,
+                 QStringLiteral("renamed.png"));
     }
 
     void namespaceBucketsAreLocal() {

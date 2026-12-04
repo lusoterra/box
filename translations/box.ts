@@ -512,41 +512,41 @@ Their JSON sidecars are removed too%3%4.</source>
 <context>
     <name>DownloadManager</name>
     <message>
-        <location filename="../src/remote/downloadmanager.cpp" line="534"/>
-        <location filename="../src/remote/downloadmanager.cpp" line="555"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="597"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="618"/>
         <source>Cancelled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/downloadmanager.cpp" line="656"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="719"/>
         <source>Waiting for the viewer download: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/downloadmanager.cpp" line="770"/>
-        <location filename="../src/remote/downloadmanager.cpp" line="825"/>
-        <location filename="../src/remote/downloadmanager.cpp" line="887"/>
-        <location filename="../src/remote/downloadmanager.cpp" line="1074"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="833"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="888"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="950"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="1137"/>
         <source>Cannot write %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/downloadmanager.cpp" line="771"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="834"/>
         <source>Empty response</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/downloadmanager.cpp" line="1014"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="1077"/>
         <source>Server returned a page, not media (challenge still active - solve once in Capture in browser…)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/downloadmanager.cpp" line="1057"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="1120"/>
         <source>Ugoira conversion failed (zip kept)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/downloadmanager.cpp" line="844"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="907"/>
         <source>HTTP %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -554,78 +554,78 @@ Their JSON sidecars are removed too%3%4.</source>
 <context>
     <name>DownloadsDialog</name>
     <message>
-        <location filename="../src/remote/downloadmanager.cpp" line="1155"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="1218"/>
         <source>Downloads</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/downloadmanager.cpp" line="1166"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="1229"/>
         <source>Open folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/downloadmanager.cpp" line="1169"/>
-        <location filename="../src/remote/downloadmanager.cpp" line="1212"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="1232"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="1296"/>
         <source>Cancel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/downloadmanager.cpp" line="1181"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="1395"/>
         <source>%1 (cancelled)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/downloadmanager.cpp" line="1184"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="1398"/>
         <source>Cancelled.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/downloadmanager.cpp" line="1187"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="1238"/>
         <source>Close</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/downloadmanager.cpp" line="1190"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="1241"/>
         <source>Browse in app</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/downloadmanager.cpp" line="1191"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="1242"/>
         <source>Open the download folder as a library tab</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/downloadmanager.cpp" line="1244"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="1328"/>
         <source>Downloading %1…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/downloadmanager.cpp" line="1257"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="1341"/>
         <source>Saved %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/downloadmanager.cpp" line="1260"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="1344"/>
         <source>%1 - %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/downloadmanager.cpp" line="1268"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="1352"/>
         <source>Failed %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/downloadmanager.cpp" line="1275"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="1359"/>
         <source>%1 (already on disk)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/downloadmanager.cpp" line="1293"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="1377"/>
         <source>Done: %1  Skipped: %2  Failed: %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/remote/downloadmanager.cpp" line="1298"/>
+        <location filename="../src/remote/downloadmanager.cpp" line="1382"/>
         <source>All files downloaded.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -720,17 +720,17 @@ Their JSON sidecars are removed too%3%4.</source>
 <context>
     <name>GifView</name>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="354"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="355"/>
         <source>Cannot play gif</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="438"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="439"/>
         <source>Cannot play ugoira</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="465"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="466"/>
         <source>Cannot play ugoira: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1600,7 +1600,7 @@ Only favourite entries are removed; downloaded files stay on disk. This cannot b
     </message>
     <message>
         <location filename="../src/ui/mainwindow.cpp" line="1610"/>
-        <location filename="../src/ui/mainwindow_downloads.cpp" line="461"/>
+        <location filename="../src/ui/mainwindow_downloads.cpp" line="463"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="339"/>
         <source>Deleted %1</source>
         <translation type="unfinished"></translation>
@@ -1653,18 +1653,18 @@ Only favourite entries are removed; downloaded files stay on disk. This cannot b
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1959"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1958"/>
         <location filename="../src/ui/mainwindow_share.cpp" line="416"/>
         <source>LIVE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="2038"/>
+        <location filename="../src/ui/mainwindow.cpp" line="2037"/>
         <source>Download cancelled - quit cancelled.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="2051"/>
+        <location filename="../src/ui/mainwindow.cpp" line="2050"/>
         <source>Ready</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1749,7 +1749,7 @@ Only favourite entries are removed; downloaded files stay on disk. This cannot b
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1941"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1940"/>
         <location filename="../src/ui/mainwindow_tabs.cpp" line="315"/>
         <location filename="../src/ui/mainwindow_sites.cpp" line="151"/>
         <location filename="../src/ui/mainwindow_misc2.cpp" line="153"/>
@@ -1779,12 +1779,12 @@ Only favourite entries are removed; downloaded files stay on disk. This cannot b
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1995"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1994"/>
         <source>Downloads finished: %1 ok, %2 failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1999"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1998"/>
         <source> (%1 already downloaded)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1954,27 +1954,27 @@ Start the batch?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_downloads.cpp" line="388"/>
+        <location filename="../src/ui/mainwindow_downloads.cpp" line="390"/>
         <source>Hydrus media is always local; favourites do not apply</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_downloads.cpp" line="393"/>
+        <location filename="../src/ui/mainwindow_downloads.cpp" line="395"/>
         <source>Favourites unavailable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_downloads.cpp" line="421"/>
+        <location filename="../src/ui/mainwindow_downloads.cpp" line="423"/>
         <source>Removed from favourites</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_downloads.cpp" line="424"/>
+        <location filename="../src/ui/mainwindow_downloads.cpp" line="426"/>
         <source>Could not favourite</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_downloads.cpp" line="431"/>
+        <location filename="../src/ui/mainwindow_downloads.cpp" line="433"/>
         <source>Favourited</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2768,16 +2768,16 @@ Your settings also delete their downloaded files.</source>
     <message>
         <location filename="../src/ui/mainwindow_gridmenu.cpp" line="369"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="268"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1290"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1331"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1365"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1416"/>
         <source>Copy file path</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_gridmenu.cpp" line="388"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="276"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1300"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1335"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1375"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1420"/>
         <source>Copy file (clipboard)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2807,8 +2807,8 @@ Your settings also delete their downloaded files.</source>
     <message>
         <location filename="../src/ui/mainwindow_gridmenu.cpp" line="410"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="309"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1286"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1327"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1361"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1412"/>
         <source>Show in folder</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2840,6 +2840,8 @@ Your settings also delete their downloaded files.</source>
     <message>
         <location filename="../src/ui/mainwindow_gridmenu.cpp" line="496"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="320"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1351"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1402"/>
         <source>Delete from disk…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3094,13 +3096,13 @@ Your settings also delete their downloaded files.</source>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="233"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1311"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1386"/>
         <source>Exit fullscreen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="233"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1311"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1386"/>
         <source>Fullscreen</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3111,8 +3113,8 @@ Your settings also delete their downloaded files.</source>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="280"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1294"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1339"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1369"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1424"/>
         <source>Open file</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3458,21 +3460,49 @@ Continue?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1270"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1316"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1260"/>
+        <source>Delete Hydrus media</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1261"/>
+        <source>Delete %1 file(s) from the Hydrus tab?
+
+This removes Box&apos;s copy from the Hydrus media folder and its hydrus.db row. Hydrus itself is not modified.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1306"/>
+        <source>Deleted %1 Hydrus file(s); %2 failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1310"/>
+        <source>Deleted %1 Hydrus file(s)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1337"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1391"/>
         <source>Edit Hydrus tags…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1274"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1319"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1341"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1394"/>
         <source>Refresh Hydrus tags</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1278"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1322"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1345"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1397"/>
         <source>Force refresh Hydrus tags…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1353"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1404"/>
+        <source>Removes Box&apos;s Hydrus media copy and its hydrus.db row; Hydrus itself is unchanged</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6977,119 +7007,119 @@ Scanned read-only; nothing is written.</source>
 <context>
     <name>VideoPane</name>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="857"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="869"/>
         <source>Mute / unmute</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="862"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="874"/>
         <source>Volume (system audio device)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="865"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="877"/>
         <source>Playback speed and pitch correction</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="883"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="895"/>
         <source>Playback speed (0.05× steps)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="884"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="896"/>
         <source>Pitch correction</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="887"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="899"/>
         <source>Keep the audio pitch when playing faster or slower</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="899"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="911"/>
         <source>This backend always preserves pitch</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="904"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="916"/>
         <source>This backend cannot preserve pitch</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="913"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="925"/>
         <source>Pitch correction needs Qt 6.10 or newer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="938"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="950"/>
         <source>Click for request details</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="970"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="982"/>
         <source>buffering…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1010"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1022"/>
         <source>Streaming continues as the download grows…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1014"/>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1490"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1026"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1502"/>
         <source>Cannot play this video</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1033"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1045"/>
         <source>buffering… %1%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1183"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1195"/>
         <source>Media failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1334"/>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1426"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1346"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1438"/>
         <source>downloading video…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1406"/>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1600"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1418"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1612"/>
         <source>downloading video… %1 / %2 (%3%)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1409"/>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1603"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1421"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1615"/>
         <source>downloading video… %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1463"/>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1467"/>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1670"/>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1673"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1475"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1479"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1682"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1685"/>
         <source>video unavailable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1490"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1502"/>
         <source>Video error: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1615"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1627"/>
         <source>streaming while downloading… %1 / %2 (%3%)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1618"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1630"/>
         <source>streaming while downloading… %1</source>
         <translation type="unfinished"></translation>
     </message>

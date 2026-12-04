@@ -333,7 +333,10 @@ instead of just exiting).
     "Not on Hydrus" filter). Per-file editor `hydrustagdialog`; the viewer
     hides favourite/download/comment/refresh buttons through
     `ViewerPage::setHydrusMode`. Hydrus thumbnails are session-memory only
-    (`requestVisibleThumbs` passes `persistToDisk=false`).
+    (`requestVisibleThumbs` passes `persistToDisk=false`). Delete removes
+    Box's `<hydrus>/<sha256>.<ext>` copy plus the `hydrus.db` row (path-
+    checked to the Hydrus media folder); the Hydrus client library is
+    untouched.
   - LAN sharing: `Tools → Share library on LAN (API only)…` / `… (browser
     gallery + API)…` opens `sharedialog` (source checkboxes, web toggle,
     bind/port, copy URL, open in browser, Start/Restart/Refresh/Stop);

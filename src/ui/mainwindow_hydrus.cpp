@@ -1244,6 +1244,73 @@ void MainWindow::refreshHydrusTags(const QVector<Post> &posts, bool force) {
     m_hydrusLookupSkipped = skipped;
 }
 
+void MainWindow::deleteHydrusPosts(const QVector<Post> &posts) {
+    if (posts.isEmpty() || !ensureHydrusDb())
+        return;
+    QVector<Post> withFiles;
+    for (const Post &p : posts) {
+        if (HydrusStore::isSha256Hex(p.sha256) ||
+            (!p.absFile.isEmpty() && QFileInfo::exists(p.absFile)))
+            withFiles.append(p);
+    }
+    if (withFiles.isEmpty())
+        return;
+    const int rows = static_cast<int>(withFiles.size());
+    if (QMessageBox::question(
+            this, tr("Delete Hydrus media"),
+            tr("Delete %1 file(s) from the Hydrus tab?\n\n"
+               "This removes Box's copy from the Hydrus media folder and its "
+               "hydrus.db row. Hydrus itself is not modified.")
+                .arg(rows),
+            QMessageBox::Yes | QMessageBox::No, QMessageBox::No) !=
+        QMessageBox::Yes)
+        return;
+
+    const QString mediaDir = QDir(effectiveHydrusDir(m_settings)).canonicalPath();
+    int deleted = 0;
+    int failed = 0;
+    for (const Post &p : withFiles) {
+        const QString sha = p.sha256.toLower();
+        const bool hasHash = HydrusStore::isSha256Hex(sha);
+        QString path;
+        if (!p.absFile.isEmpty()) {
+            path = QFileInfo(p.absFile).canonicalFilePath();
+            if (path.isEmpty() && QFileInfo::exists(p.absFile))
+                path = QFileInfo(p.absFile).absoluteFilePath();
+        }
+        // Hard safety: only files inside the tab's own media folder.
+        if (!path.isEmpty() && QFileInfo::exists(path)) {
+            if (mediaDir.isEmpty() ||
+                (path != mediaDir && !path.startsWith(mediaDir + u'/'))) {
+                ++failed;
+                continue;
+            }
+            if (!QFile::remove(path)) {
+                ++failed;
+                continue;
+            }
+        }
+        if (hasHash) {
+            if (!m_hydrusDb.remove(sha)) {
+                ++failed;
+                continue;
+            }
+            m_hydrusMissing.remove(sha);
+        }
+        ++deleted;
+    }
+    if (BrowserTab *t = currentTab(); t && t->isHydrus)
+        loadHydrusTab(t);
+    if (failed > 0) {
+        statusBar()->showMessage(
+            tr("Deleted %1 Hydrus file(s); %2 failed").arg(deleted).arg(failed),
+            8000);
+    } else {
+        statusBar()->showMessage(
+            tr("Deleted %1 Hydrus file(s)").arg(deleted), 5000);
+    }
+}
+
 void MainWindow::showHydrusGridMenu(const QPoint &pos) {
     const QModelIndex clicked = m_grid->indexAt(pos);
     if (!clicked.isValid() || clicked.row() < 0 ||
@@ -1279,6 +1346,14 @@ void MainWindow::showHydrusGridMenu(const QPoint &pos) {
     connect(forceRefresh, &QAction::triggered, this, [this, targets] {
         refreshHydrusTags(targets, true);
     });
+    menu.addSeparator();
+    QAction *del = menu.addAction(UiIcons::icon(QStringLiteral("trash-2")),
+                                  tr("Delete from disk…"));
+    del->setToolTip(
+        tr("Removes Box's Hydrus media copy and its hydrus.db row; "
+           "Hydrus itself is unchanged"));
+    connect(del, &QAction::triggered, this,
+            [this, targets] { deleteHydrusPosts(targets); });
     menu.addSeparator();
     if (targets.size() == 1) {
         const Post &p = targets.first();
@@ -1322,6 +1397,16 @@ void MainWindow::showHydrusViewerMenu(const Post &post,
     QAction *forceRefresh = menu.addAction(tr("Force refresh Hydrus tags…"));
     connect(forceRefresh, &QAction::triggered, this,
             [this, post] { refreshHydrusTags({post}, true); });
+    menu.addSeparator();
+    QAction *del = menu.addAction(UiIcons::icon(QStringLiteral("trash-2")),
+                                  tr("Delete from disk…"));
+    del->setToolTip(
+        tr("Removes Box's Hydrus media copy and its hydrus.db row; "
+           "Hydrus itself is unchanged"));
+    connect(del, &QAction::triggered, this, [this, post] {
+        deleteHydrusPosts({post});
+        backToGrid();
+    });
     menu.addSeparator();
     if (!post.absFile.isEmpty() && QFileInfo::exists(post.absFile)) {
         QAction *show = menu.addAction(tr("Show in folder"));

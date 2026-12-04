@@ -695,7 +695,9 @@ namespaced token. Cards honour the same grid size/aspect/stagger
 settings; thumbnails stay session-only (never in the booru media cache).
 Right-click a card or the open post: `Edit Hydrus tags…`, `Refresh Hydrus
 tags`, `Force refresh Hydrus tags…` (includes manual edits and previews
-each before/after), `Show in folder`, `Copy file path`, `Copy file
+each before/after), `Delete from disk…` (removes Box's copy from the
+Hydrus media folder and its `hydrus.db` row; the Hydrus client library is
+never modified), `Show in folder`, `Copy file path`, `Copy file
 (clipboard)`, `Open file`. The viewer hides favourite/download/comment/
 refresh buttons. Import flow: SHA-256 copy as `<sha256>.<ext>` ->
 Hydrus lookup -> native tags (masked below the configured count when
