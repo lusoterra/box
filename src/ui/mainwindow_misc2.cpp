@@ -132,6 +132,14 @@ void MainWindow::refreshFavicons() {
     statusBar()->showMessage(tr("Refreshing favicons…"), 4000);
 }
 
+void MainWindow::updateHomeButtons() {
+    if (!m_welcome)
+        return;
+    const QSet<QString> hidden(m_settings.homeHiddenButtons.begin(),
+                               m_settings.homeHiddenButtons.end());
+    m_welcome->setHomeButtons(hidden, m_settings.hydrusTab);
+}
+
 void MainWindow::showPlusMenu() {
     QMenu menu(this);
     QAction *homeAct = menu.addAction(

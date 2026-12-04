@@ -11,6 +11,8 @@
 #include <QImage>
 #include <QLabel>
 #include <QMovie>
+#include <QPushButton>
+#include <QSet>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QtTest>
@@ -50,6 +52,7 @@ private slots:
     void idleStartsBounceAndActivityResets();
     void shiftClickStartsBounce();
     void resizeCountsAsActivity();
+    void homeButtonsFollowSettings();
 };
 
 void TestWelcomePage::mascotFileEligibility() {
@@ -186,6 +189,64 @@ void TestWelcomePage::resizeCountsAsActivity() {
     QVERIFY(mascot->pos() != corner);
     QCOMPARE(mascot->geometry().right() + 1, page.width());
     QCOMPARE(mascot->geometry().bottom() + 1, page.height());
+}
+
+void TestWelcomePage::homeButtonsFollowSettings() {
+    WelcomePage page;
+    QPushButton *browse = page.findChild<QPushButton *>(
+        QStringLiteral("home-browse"));
+    QPushButton *fav = page.findChild<QPushButton *>(
+        QStringLiteral("home-favourites"));
+    QPushButton *dl = page.findChild<QPushButton *>(
+        QStringLiteral("home-downloads"));
+    QPushButton *hydrus = page.findChild<QPushButton *>(
+        QStringLiteral("home-hydrus"));
+    QPushButton *archive = page.findChild<QPushButton *>(
+        QStringLiteral("home-archive"));
+    QPushButton *settings = page.findChild<QPushButton *>(
+        QStringLiteral("home-settings"));
+    QPushButton *stats = page.findChild<QPushButton *>(
+        QStringLiteral("home-statistics"));
+    QPushButton *about = page.findChild<QPushButton *>(
+        QStringLiteral("home-about"));
+    QPushButton *resume = page.findChild<QPushButton *>(
+        QStringLiteral("home-resume"));
+    QVERIFY(browse && fav && dl && hydrus && archive && settings && stats &&
+            about && resume);
+
+    // Defaults: everything but the session-gated resume button shows, and
+    // Hydrus follows its own Preferences switch.
+    page.setHomeButtons({}, false);
+    QVERIFY(browse->isVisibleTo(&page));
+    QVERIFY(fav->isVisibleTo(&page));
+    QVERIFY(dl->isVisibleTo(&page));
+    QVERIFY(!hydrus->isVisibleTo(&page));
+    QVERIFY(archive->isVisibleTo(&page));
+    QVERIFY(settings->isVisibleTo(&page));
+    QVERIFY(stats->isVisibleTo(&page));
+    QVERIFY(about->isVisibleTo(&page));
+    QVERIFY(!resume->isVisibleTo(&page));
+
+    page.setLastPlace(QStringLiteral("Browse: sky"));
+    QVERIFY(resume->isVisibleTo(&page));
+    page.setHomeButtons({}, true);
+    QVERIFY(hydrus->isVisibleTo(&page));
+
+    // Hidden ids disappear without touching the rest.
+    page.setHomeButtons({QStringLiteral("downloads"),
+                         QStringLiteral("statistics"),
+                         QStringLiteral("resume")},
+                        true);
+    QVERIFY(!dl->isVisibleTo(&page));
+    QVERIFY(!stats->isVisibleTo(&page));
+    QVERIFY(!resume->isVisibleTo(&page));
+    QVERIFY(browse->isVisibleTo(&page));
+    QVERIFY(hydrus->isVisibleTo(&page));
+
+    // Disabling the Hydrus tab hides its home button even when enabled in
+    // the home list.
+    page.setHomeButtons({}, false);
+    QVERIFY(!hydrus->isVisibleTo(&page));
 }
 
 QTEST_MAIN(TestWelcomePage)

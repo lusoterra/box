@@ -231,6 +231,7 @@ QJsonObject exportJson(const AppSettings &s, const QVector<Post> &favs) {
     cache[QStringLiteral("favs")] = s.cacheFavs;
     o[QStringLiteral("cache")] = cache;
     o[QStringLiteral("tabsDefault")] = s.tabsDefault;
+    o[QStringLiteral("homeHiddenButtons")] = strList(s.homeHiddenButtons);
     o[QStringLiteral("language")] = s.language;
     o[QStringLiteral("autoFavicons")] = s.autoFavicons;
     QJsonObject video;
@@ -418,6 +419,9 @@ bool importJson(const QJsonObject &o, AppSettings *s, QVector<Post> *favs,
             20, ugoira.value(QStringLiteral("frameDelayMs")).toInt(100), 2000);
     if (!o.value(QStringLiteral("tabsDefault")).toString().isEmpty())
         s->tabsDefault = o.value(QStringLiteral("tabsDefault")).toString();
+    if (o.contains(QStringLiteral("homeHiddenButtons")))
+        s->homeHiddenButtons =
+            strList(o.value(QStringLiteral("homeHiddenButtons")));
     const QJsonObject hydrus = o.value(QStringLiteral("hydrus")).toObject();
     // Older exports had a single "enabled" switch for both features.
     const bool legacyHydrus =

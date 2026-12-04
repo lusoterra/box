@@ -148,6 +148,8 @@ private:
     QCheckBox *m_gridSnap = nullptr;
     QCheckBox *m_gridStaggered = nullptr;
     QCheckBox *m_plusLocalFolder = nullptr;
+    // Home tab quick-action buttons (key -> checkbox); unchecked = hidden.
+    QMap<QString, QCheckBox *> m_homeButtons;
     QLineEdit *m_booruTags = nullptr;
     QLineEdit *m_booruProxy = nullptr;
     QSlider *m_mascotOpacity = nullptr;

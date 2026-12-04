@@ -231,6 +231,11 @@ struct AppSettings {
     double mascotScale = 0.45;   // height fraction (0.1-0.65), 1.0 = max
                                  // height, 2.0 = full width
     int mascotMargin = 0;        // mascot right/bottom padding in px
+    // Home tab quick-action buttons hidden by the user (Preferences →
+    // General → Home page). Keys: resume, browse, favourites, downloads,
+    // hydrus, archive, settings, statistics, about. Missing = shown, so a
+    // button added in a later version appears by default.
+    QStringList homeHiddenButtons;
     // Grid
     int aspectNum = 1;
     int aspectDen = 1;
@@ -474,6 +479,7 @@ inline bool operator==(const AppSettings &a, const AppSettings &b) {
            qFuzzyCompare(a.mascotOpacity + 1.0, b.mascotOpacity + 1.0) &&
            qFuzzyCompare(a.mascotScale + 1.0, b.mascotScale + 1.0) &&
            a.mascotMargin == b.mascotMargin &&
+           a.homeHiddenButtons == b.homeHiddenButtons &&
            a.aspectNum == b.aspectNum && a.aspectDen == b.aspectDen &&
            a.gridBoxW == b.gridBoxW && a.gridSnap == b.gridSnap &&
            a.gridStaggered == b.gridStaggered &&

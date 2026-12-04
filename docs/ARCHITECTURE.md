@@ -720,7 +720,9 @@ Startup safeguard (`main.cpp`): if a configured `storage/dataDir`, `cache/dir`, 
 
 `storage/dataDir`, `startup/defaultTab`, `window/`, `boorus/` (+ per-entry
 `cacheMode`), `explicit/tags`, `theme/` (values are `assets/themes/*.ini` keys),
-`home/mascot*` (default embedded `マニフェスト.jpg`), `grid/`, `viewer/`,
+`home/mascot*` (default embedded `マニフェスト.jpg`), `home/hiddenButtons`
+(home tab quick-action ids hidden under Preferences → General → Home
+page), `grid/`, `viewer/`,
 `hydrus/` (`enabled`, `url`, `accessKey`, `proxy`, `mediaDir`, `dbPath`,
 `minTagPosts`, `dropUnknownTags`; read-only lookups + the isolated tab),
 `share/` (`bind`, `port`, `hydrus`, `downloads`, `favourites`,

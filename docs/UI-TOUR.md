@@ -29,7 +29,9 @@ as a new local tab. A second process never stays alive.
 
 ## 01-welcome - home tab (`WelcomePage`, `src/ui/welcomepage.cpp`)
 Tab 0, shown when no tab is active. From top: app icon + `Box` title,
-tagline + version, four big buttons - `Back to last session` (only when
+tagline + version, then the quick-action buttons (each can be hidden under
+Preferences → General → Home page; missing buttons stay gone): `Back to
+last session` (only when
 a resumable session was saved: restores every tab - local archive,
 browse, favourites and Hydrus tabs alike - lands on the saved current
 one, and returns to its post/scroll; the marker is flushed on every tab
@@ -37,7 +39,11 @@ switch so a crash does not forget it, and after a crash/restart the
 button is hidden rather than offering a dead end), `New browse tab` (restores the session first when empty, then
 opens the default source: online default boorus, the chosen local
 archive, or the Hydrus tab), `Favourites`
-(filled heart icon), `Downloads` (download icon; the online-booru Downloads view) - and the `Always load
+(filled heart icon), `Downloads` (download icon; the online-booru Downloads view),
+`Hydrus` (only when the Hydrus tab is enabled under Preferences →
+Hydrus), `Open archive` (folder picker for a read-only gallery-dl/LOSN
+archive), and a compact row: `Settings` (Preferences), `Statistics` (Info
+→ Statistics report) and `Info` (About Box) - plus the `Always load
 last session on
 startup` checkbox (mirrors Preferences → General). Tabs → `Start fresh
 session` closes everything and forgets the session. Optional mascot picture

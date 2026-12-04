@@ -393,6 +393,37 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
     genLay->addLayout(favTagRow);
     lay->addWidget(gen);
 
+    // ── Home page buttons ──
+    auto *home = new QGroupBox(tr("Home page"), this);
+    auto *homeLay = new QVBoxLayout(home);
+    homeLay->addWidget(note(tr(
+        "Choose which quick-action buttons appear on the home tab. "
+        "Hidden buttons can be brought back here at any time.")));
+    const QList<QPair<QString, QString>> homeRows = {
+        {QStringLiteral("resume"), tr("Back to last session")},
+        {QStringLiteral("browse"), tr("New browse tab")},
+        {QStringLiteral("favourites"), tr("Favourites")},
+        {QStringLiteral("downloads"), tr("Downloads")},
+        {QStringLiteral("hydrus"), tr("Hydrus")},
+        {QStringLiteral("archive"), tr("Open archive")},
+        {QStringLiteral("settings"), tr("Settings")},
+        {QStringLiteral("statistics"), tr("Statistics")},
+        {QStringLiteral("about"), tr("Info")},
+    };
+    for (const auto &row : homeRows) {
+        auto *cb = new QCheckBox(row.second, this);
+        cb->setChecked(!current.homeHiddenButtons.contains(row.first));
+        if (row.first == QStringLiteral("hydrus"))
+            cb->setToolTip(
+                tr("Only appears when the Hydrus tab is enabled under "
+                   "Preferences → Hydrus."));
+        connect(cb, &QCheckBox::toggled, this,
+                [this] { updateApplyState(); });
+        homeLay->addWidget(cb);
+        m_homeButtons.insert(row.first, cb);
+    }
+    lay->addWidget(home);
+
     // ── Favourites ──
     auto *fav = new QGroupBox(tr("Favourites"), this);
     auto *favLay = new QVBoxLayout(fav);

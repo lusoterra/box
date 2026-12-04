@@ -11,6 +11,7 @@
 #include <QGraphicsOpacityEffect>
 #include <QHBoxLayout>
 #include <QHideEvent>
+#include <QIcon>
 #include <QImageReader>
 #include <QKeyEvent>
 #include <QLabel>
@@ -88,32 +89,84 @@ WelcomePage::WelcomePage(QWidget *parent) : QWidget(parent) {
     col->addWidget(subtitle);
 
     m_resume = new QPushButton(tr("Back to last session"), this);
+    m_resume->setObjectName(QStringLiteral("home-resume"));
     m_resume->setIcon(UiIcons::icon(QStringLiteral("arrow-left")));
     m_resume->setIconSize(QSize(16, 16));
     m_resume->setMinimumHeight(44);
     m_resume->setVisible(false);
     connect(m_resume, &QPushButton::clicked, this, &WelcomePage::resumeRequested);
     col->addWidget(m_resume);
-    auto *browseBtn = new QPushButton(tr("New browse tab"), this);
-    browseBtn->setIcon(UiIcons::icon(QStringLiteral("plus")));
-    browseBtn->setIconSize(QSize(16, 16));
-    browseBtn->setMinimumHeight(44);
-    browseBtn->setToolTip(tr("Search Danbooru, Gelbooru and more online"));
-    connect(browseBtn, &QPushButton::clicked, this, &WelcomePage::browseTabRequested);
-    col->addWidget(browseBtn);
-    auto *favBtn = new QPushButton(tr("Favourites"), this);
-    favBtn->setIcon(UiIcons::heart(UiIcons::favRed(), true));
-    favBtn->setIconSize(QSize(16, 16));
-    favBtn->setMinimumHeight(44);
-    connect(favBtn, &QPushButton::clicked, this, &WelcomePage::favTabRequested);
-    col->addWidget(favBtn);
-    auto *dlBtn = new QPushButton(tr("Downloads"), this);
-    dlBtn->setIcon(UiIcons::icon(QStringLiteral("download")));
-    dlBtn->setIconSize(QSize(16, 16));
-    dlBtn->setMinimumHeight(44);
-    dlBtn->setToolTip(tr("Browse downloaded media from your boorus"));
-    connect(dlBtn, &QPushButton::clicked, this, &WelcomePage::downloadsRequested);
-    col->addWidget(dlBtn);
+    m_browseBtn = new QPushButton(tr("New browse tab"), this);
+    m_browseBtn->setObjectName(QStringLiteral("home-browse"));
+    m_browseBtn->setIcon(UiIcons::icon(QStringLiteral("plus")));
+    m_browseBtn->setIconSize(QSize(16, 16));
+    m_browseBtn->setMinimumHeight(44);
+    m_browseBtn->setToolTip(tr("Search Danbooru, Gelbooru and more online"));
+    connect(m_browseBtn, &QPushButton::clicked, this, &WelcomePage::browseTabRequested);
+    col->addWidget(m_browseBtn);
+    m_favBtn = new QPushButton(tr("Favourites"), this);
+    m_favBtn->setObjectName(QStringLiteral("home-favourites"));
+    m_favBtn->setIcon(UiIcons::heart(UiIcons::favRed(), true));
+    m_favBtn->setIconSize(QSize(16, 16));
+    m_favBtn->setMinimumHeight(44);
+    connect(m_favBtn, &QPushButton::clicked, this, &WelcomePage::favTabRequested);
+    col->addWidget(m_favBtn);
+    m_dlBtn = new QPushButton(tr("Downloads"), this);
+    m_dlBtn->setObjectName(QStringLiteral("home-downloads"));
+    m_dlBtn->setIcon(UiIcons::icon(QStringLiteral("download")));
+    m_dlBtn->setIconSize(QSize(16, 16));
+    m_dlBtn->setMinimumHeight(44);
+    m_dlBtn->setToolTip(tr("Browse downloaded media from your boorus"));
+    connect(m_dlBtn, &QPushButton::clicked, this, &WelcomePage::downloadsRequested);
+    col->addWidget(m_dlBtn);
+    m_hydrusBtn = new QPushButton(tr("Hydrus"), this);
+    m_hydrusBtn->setObjectName(QStringLiteral("home-hydrus"));
+    m_hydrusBtn->setIcon(UiIcons::icon(QStringLiteral("hydrus")));
+    m_hydrusBtn->setIconSize(QSize(16, 16));
+    m_hydrusBtn->setMinimumHeight(44);
+    m_hydrusBtn->setToolTip(
+        tr("Import and browse media from the local Hydrus library"));
+    connect(m_hydrusBtn, &QPushButton::clicked, this,
+            &WelcomePage::hydrusTabRequested);
+    col->addWidget(m_hydrusBtn);
+    m_archiveBtn = new QPushButton(tr("Open archive"), this);
+    m_archiveBtn->setObjectName(QStringLiteral("home-archive"));
+    m_archiveBtn->setIcon(UiIcons::icon(QStringLiteral("folder-open")));
+    m_archiveBtn->setIconSize(QSize(16, 16));
+    m_archiveBtn->setMinimumHeight(44);
+    m_archiveBtn->setToolTip(
+        tr("Browse a local gallery-dl/LOSN archive without changing it"));
+    connect(m_archiveBtn, &QPushButton::clicked, this,
+            &WelcomePage::openDialogRequested);
+    col->addWidget(m_archiveBtn);
+
+    // Compact row: settings, statistics and info.
+    auto *smallRow = new QHBoxLayout();
+    smallRow->setSpacing(8);
+    m_settingsBtn = new QPushButton(tr("Settings"), this);
+    m_settingsBtn->setObjectName(QStringLiteral("home-settings"));
+    m_settingsBtn->setIcon(UiIcons::icon(QStringLiteral("settings")));
+    m_statsBtn = new QPushButton(tr("Statistics"), this);
+    m_statsBtn->setObjectName(QStringLiteral("home-statistics"));
+    m_statsBtn->setIcon(UiIcons::icon(QStringLiteral("tag")));
+    m_aboutBtn = new QPushButton(tr("Info"), this);
+    m_aboutBtn->setObjectName(QStringLiteral("home-about"));
+    m_aboutBtn->setIcon(QIcon(QStringLiteral(":/icons/app.svg")));
+    for (QPushButton *b : {m_settingsBtn, m_statsBtn, m_aboutBtn}) {
+        b->setIconSize(QSize(14, 14));
+        b->setMinimumHeight(30);
+        smallRow->addWidget(b, 1);
+    }
+    m_settingsBtn->setToolTip(tr("Edit preferences"));
+    m_statsBtn->setToolTip(tr("View library and cache statistics"));
+    m_aboutBtn->setToolTip(tr("About Box"));
+    connect(m_settingsBtn, &QPushButton::clicked, this,
+            &WelcomePage::settingsRequested);
+    connect(m_statsBtn, &QPushButton::clicked, this,
+            &WelcomePage::statisticsRequested);
+    connect(m_aboutBtn, &QPushButton::clicked, this,
+            &WelcomePage::aboutRequested);
+    col->addLayout(smallRow);
 
     m_always = new QCheckBox(tr("Always load last session on startup"), this);
     connect(m_always, &QCheckBox::toggled, this, &WelcomePage::restoreToggled);
@@ -417,9 +470,41 @@ void WelcomePage::setRestore(bool on) {
 }
 
 void WelcomePage::setLastPlace(const QString &label) {
-    if (!m_resume)
-        return;
-    m_resume->setVisible(!label.isEmpty());
-    if (!label.isEmpty())
+    m_lastPlaceLabel = label;
+    if (m_resume)
         m_resume->setToolTip(label);
+    updateHomeButtons();
+}
+
+void WelcomePage::setHomeButtons(const QSet<QString> &hidden,
+                                 bool hydrusEnabled) {
+    m_hiddenButtons = hidden;
+    m_hydrusEnabled = hydrusEnabled;
+    updateHomeButtons();
+}
+
+void WelcomePage::updateHomeButtons() {
+    auto shown = [this](const QString &key) {
+        return !m_hiddenButtons.contains(key);
+    };
+    if (m_resume)
+        m_resume->setVisible(shown(QStringLiteral("resume")) &&
+                             !m_lastPlaceLabel.isEmpty());
+    if (m_browseBtn)
+        m_browseBtn->setVisible(shown(QStringLiteral("browse")));
+    if (m_favBtn)
+        m_favBtn->setVisible(shown(QStringLiteral("favourites")));
+    if (m_dlBtn)
+        m_dlBtn->setVisible(shown(QStringLiteral("downloads")));
+    if (m_hydrusBtn)
+        m_hydrusBtn->setVisible(shown(QStringLiteral("hydrus")) &&
+                                m_hydrusEnabled);
+    if (m_archiveBtn)
+        m_archiveBtn->setVisible(shown(QStringLiteral("archive")));
+    if (m_settingsBtn)
+        m_settingsBtn->setVisible(shown(QStringLiteral("settings")));
+    if (m_statsBtn)
+        m_statsBtn->setVisible(shown(QStringLiteral("statistics")));
+    if (m_aboutBtn)
+        m_aboutBtn->setVisible(shown(QStringLiteral("about")));
 }

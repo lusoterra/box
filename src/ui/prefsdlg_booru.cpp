@@ -786,6 +786,11 @@ void PrefsDialog::harvestInto(AppSettings &out) {
     out.sidebarSingleScroll = m_sidebarSingleScroll->isChecked();
     out.showLocalFolderInPlusMenu =
         m_plusLocalFolder && m_plusLocalFolder->isChecked();
+    out.homeHiddenButtons.clear();
+    for (auto it = m_homeButtons.begin(); it != m_homeButtons.end(); ++it) {
+        if (!it.value()->isChecked())
+            out.homeHiddenButtons << it.key();
+    }
     out.mascotPath = m_mascot ? m_mascot->text().trimmed() : QString();
     out.mascotHidden = m_mascotHidden;
     out.mascotOpacity = m_mascotOpacity ? m_mascotOpacity->value() / 100.0

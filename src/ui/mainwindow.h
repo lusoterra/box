@@ -328,6 +328,7 @@ private slots:
     void openLastPlace(); // home resume button: restore the last session
     void startFreshSession(); // close every tab, forget the session, go home
     QString describeLastPlace() const; // short label for the resume button
+    void updateHomeButtons(); // home quick actions follow Preferences
     void refreshFavTabs(); // re-list the DB into every open fav tab
     // In-place unfavourite: drop these DB identities from every open
     // favourites tab and remove the visible rows without a grid refill.

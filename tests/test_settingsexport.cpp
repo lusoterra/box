@@ -41,6 +41,8 @@ AppSettings sampleSettings() {
     s.classifyCustomFormat = QStringLiteral("gelbooru");
     s.ugoiraFormat = QStringLiteral("jxl");
     s.ugoiraFrameDelayMs = 150;
+    s.homeHiddenButtons = {QStringLiteral("downloads"),
+                           QStringLiteral("statistics")};
     return s;
 }
 Post sampleFav() {
@@ -95,6 +97,7 @@ private slots:
         QCOMPARE(back.classifyCustomFormat, QStringLiteral("gelbooru"));
         QCOMPARE(back.ugoiraFormat, QStringLiteral("jxl"));
         QCOMPARE(back.ugoiraFrameDelayMs, 150);
+        QCOMPARE(back.homeHiddenButtons, sampleSettings().homeHiddenButtons);
         QCOMPARE(favs.size(), 1);
         QCOMPARE(favs.first().id, 4242LL);
         QCOMPARE(favs.first().siteName, QStringLiteral("Danbooru"));

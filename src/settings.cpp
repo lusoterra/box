@@ -456,6 +456,8 @@ AppSettings loadSettings() {
     s.mascotMargin =
         qBound(0, c.value(QStringLiteral("home/mascotMargin"), s.mascotMargin).toInt(),
                256);
+    s.homeHiddenButtons =
+        c.value(QStringLiteral("home/hiddenButtons")).toStringList();
     s.aspectNum = c.value(QStringLiteral("grid/aspectNum"), s.aspectNum).toInt();
     s.aspectDen = c.value(QStringLiteral("grid/aspectDen"), s.aspectDen).toInt();
     s.gridBoxW =
@@ -677,6 +679,7 @@ void writeSettingsTo(QSettings &c, const AppSettings &s) {
     c.setValue(QStringLiteral("home/mascotOpacity"), s.mascotOpacity);
     c.setValue(QStringLiteral("home/mascotScale"), s.mascotScale);
     c.setValue(QStringLiteral("home/mascotMargin"), s.mascotMargin);
+    c.setValue(QStringLiteral("home/hiddenButtons"), s.homeHiddenButtons);
     c.setValue(QStringLiteral("grid/aspectNum"), s.aspectNum);
     c.setValue(QStringLiteral("grid/aspectDen"), s.aspectDen);
     c.setValue(QStringLiteral("grid/boxW"), s.gridBoxW);

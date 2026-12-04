@@ -360,6 +360,7 @@ void MainWindow::applyPreferences(const AppSettings &app) {
     m_welcome->setMascotOpacity(m_settings.mascotOpacity);
     m_welcome->setMascotScale(m_settings.mascotScale);
     m_welcome->setMascotMargin(m_settings.mascotMargin);
+    updateHomeButtons();
     m_imgCache->setEnabled(m_settings.fullCache);
     if (m_stage->currentIndex() == 1 && m_curTab >= 0) {
         if (isBrowse()) {

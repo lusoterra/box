@@ -1901,6 +1901,14 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
         openDefaultTab();
     });
     connect(m_welcome, &WelcomePage::favTabRequested, this, &MainWindow::openFavTab);
+    connect(m_welcome, &WelcomePage::hydrusTabRequested, this,
+            &MainWindow::openHydrusTab);
+    connect(m_welcome, &WelcomePage::settingsRequested, this,
+            &MainWindow::openPreferences);
+    connect(m_welcome, &WelcomePage::statisticsRequested, this,
+            &MainWindow::showStatistics);
+    connect(m_welcome, &WelcomePage::aboutRequested, this,
+            &MainWindow::showAbout);
     connect(m_welcome, &WelcomePage::resumeRequested, this,
             &MainWindow::openLastPlace);
     connect(m_welcome, &WelcomePage::downloadsRequested, this, [this] {

@@ -4,6 +4,7 @@
 // open-folder picker, and the "always load last session" toggle
 // (mirrored in Preferences, either side can disable it).
 #include <QPointF>
+#include <QSet>
 #include <QWidget>
 
 #include <QPixmap>
@@ -25,6 +26,11 @@ public:
     void setRestore(bool on);
     // "Back to last tab" button: empty label hides it (nothing to resume).
     void setLastPlace(const QString &label);
+    // Hide quick-action buttons the user turned off (Preferences → General
+    // → Home page) and gate the Hydrus button on Preferences → Hydrus.
+    // Keys: resume, browse, favourites, downloads, hydrus, archive,
+    // settings, statistics, about.
+    void setHomeButtons(const QSet<QString> &hidden, bool hydrusEnabled);
     // Custom background mascot (home page only); empty path hides it.
     // Animated pictures (GIF/WebP/APNG) play via QMovie.
     void setMascot(const QString &path);
@@ -43,6 +49,10 @@ signals:
     void browseTabRequested();
     void favTabRequested();
     void downloadsRequested();
+    void hydrusTabRequested();
+    void settingsRequested();
+    void statisticsRequested();
+    void aboutRequested();
     void resumeRequested();
     // Double-clicked the mascot: size cycled, persist it.
     void mascotScaleChanged(double scale);
@@ -67,6 +77,18 @@ private:
 
     QCheckBox *m_always;
     QPushButton *m_resume = nullptr;
+    QPushButton *m_browseBtn = nullptr;
+    QPushButton *m_favBtn = nullptr;
+    QPushButton *m_dlBtn = nullptr;
+    QPushButton *m_hydrusBtn = nullptr;
+    QPushButton *m_archiveBtn = nullptr;
+    QPushButton *m_settingsBtn = nullptr;
+    QPushButton *m_statsBtn = nullptr;
+    QPushButton *m_aboutBtn = nullptr;
+    QSet<QString> m_hiddenButtons;
+    bool m_hydrusEnabled = false;
+    QString m_lastPlaceLabel;
+    void updateHomeButtons();
     QLabel *m_mascot = nullptr;
     QGraphicsOpacityEffect *m_mascotDim = nullptr;
     QPixmap m_mascotFull;

@@ -136,6 +136,8 @@ private slots:
         s.mascotOpacity = 0.5;
         s.mascotScale = 0.25;
         s.mascotMargin = 12;
+        s.homeHiddenButtons = {QStringLiteral("downloads"),
+                               QStringLiteral("hydrus")};
         s.hasLastPlace = true;
         s.lastPlace.kind = QStringLiteral("browse");
         s.lastPlace.sites = {QStringLiteral("danbooru")};
@@ -222,6 +224,7 @@ private slots:
         QCOMPARE(back.mascotOpacity, 0.5);
         QCOMPARE(back.mascotScale, 0.25);
         QCOMPARE(back.mascotMargin, 12);
+        QCOMPARE(back.homeHiddenButtons, s.homeHiddenButtons);
         QVERIFY(back.hasLastPlace);
         QCOMPARE(back.lastPlace.kind, QStringLiteral("browse"));
         QCOMPARE(back.lastPlace.sites, QStringList({QStringLiteral("danbooru")}));
