@@ -68,6 +68,46 @@ private:
     QByteArray m_u;
     QByteArray m_v;
 };
+
+// 10-bit planar YUV420P10 (FFmpeg yuv420p10le layout: low bits).
+class Yuv420P10Buffer : public QAbstractVideoBuffer {
+public:
+    Yuv420P10Buffer(int w, int h, int y, int u, int v)
+        : m_format(QSize(w, h), QVideoFrameFormat::Format_YUV420P10),
+          m_y(w * h * 2, '\0'), m_u((w / 2) * (h / 2) * 2, '\0'),
+          m_v((w / 2) * (h / 2) * 2, '\0') {
+        fill(m_y, y);
+        fill(m_u, u);
+        fill(m_v, v);
+    }
+    MapData map(QVideoFrame::MapMode) override {
+        MapData d;
+        d.planeCount = 3;
+        d.data[0] = reinterpret_cast<uchar *>(m_y.data());
+        d.data[1] = reinterpret_cast<uchar *>(m_u.data());
+        d.data[2] = reinterpret_cast<uchar *>(m_v.data());
+        d.bytesPerLine[0] = m_format.frameWidth() * 2;
+        d.bytesPerLine[1] = (m_format.frameWidth() / 2) * 2;
+        d.bytesPerLine[2] = (m_format.frameWidth() / 2) * 2;
+        d.dataSize[0] = int(m_y.size());
+        d.dataSize[1] = int(m_u.size());
+        d.dataSize[2] = int(m_v.size());
+        return d;
+    }
+    void unmap() override {}
+    QVideoFrameFormat format() const override { return m_format; }
+
+private:
+    static void fill(QByteArray &plane, int value) {
+        auto *words = reinterpret_cast<quint16 *>(plane.data());
+        for (qsizetype i = 0; i < plane.size() / 2; ++i)
+            words[i] = quint16(value);
+    }
+    QVideoFrameFormat m_format;
+    QByteArray m_y;
+    QByteArray m_u;
+    QByteArray m_v;
+};
 } // namespace
 
 class TestVideoPane : public QObject {
@@ -121,6 +161,27 @@ private slots:
         out = QImage();
 
         auto whiteBuf = std::make_unique<Yuv420Buffer>(8, 4, 235, 128, 128);
+        QVideoFrame white(std::move(whiteBuf));
+        QVERIFY(VideoConvert::toArgbImage(white, &out));
+        const QColor whitePx = out.pixelColor(0, 0);
+        QVERIFY(whitePx.red() >= 250 && whitePx.green() >= 250 &&
+                whitePx.blue() >= 250);
+    }
+
+    void fastYuv10Conversion() {
+#ifndef BOX_HAVE_LIBYUV
+        QSKIP("libyuv not available");
+#endif
+        // 10-bit limited range: black Y=64, white Y=940, chroma 512.
+        auto blackBuf = std::make_unique<Yuv420P10Buffer>(8, 4, 64, 512, 512);
+        QVideoFrame black(std::move(blackBuf));
+        QImage out;
+        QVERIFY(VideoConvert::toArgbImage(black, &out));
+        const QColor blackPx = out.pixelColor(0, 0);
+        QVERIFY(blackPx.red() <= 2 && blackPx.green() <= 2 &&
+                blackPx.blue() <= 2);
+
+        auto whiteBuf = std::make_unique<Yuv420P10Buffer>(8, 4, 940, 512, 512);
         QVideoFrame white(std::move(whiteBuf));
         QVERIFY(VideoConvert::toArgbImage(white, &out));
         const QColor whitePx = out.pixelColor(0, 0);

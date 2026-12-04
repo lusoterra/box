@@ -127,6 +127,13 @@ the dialog, scans exact copies, and exercises archive + Hydrus deletion
 
 - `Xvfb` installed: run GUI harnesses under `xvfb-run` (real graphical
   session); or `QT_QPA_PLATFORM=offscreen` for widget logic without painting.
+- Wayland-specific harnesses can use a nested headless compositor:
+  `XDG_RUNTIME_DIR=/tmp/... kwin_wayland --virtual --socket box-test
+  --width 1920 --height 1080`, then run with
+  `WAYLAND_DISPLAY=box-test QT_QPA_PLATFORM=wayland`. Windows stay inside
+  the virtual compositor. For Xvfb runs force `QT_QPA_PLATFORM=xcb` too:
+  Qt otherwise prefers the real Wayland session even when `DISPLAY=:99`
+  is set, which pops test windows onto the user's desktop.
 - Mini-harness pattern: compile a small `.cpp` with
   `g++ ... $(pkg-config --cflags --libs Qt6Widgets Qt6Test)` + run `moc`
   (`/usr/lib/qt6/moc`) on any `Q_OBJECT` header first; link only the

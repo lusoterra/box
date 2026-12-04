@@ -360,11 +360,13 @@ instead of just exiting).
     `main.cpp` (`QT_FFMPEG_DECODING_HW_DEVICE_TYPES=,`, user-overridable;
     the VAAPI/hardware path segfaulted on broken surfaces) and
     `VideoFrameItem::setFrame` never maps non-readable frames; the
-    YUV420P/NV12 sink frames go through `VideoConvert::toArgbImage`
-    (`src/ui/videoconvert.h`, optional libyuv SIMD) instead of Qt's slow
-    scalar `QVideoFrame::toImage()`, then the rotated/unsupported formats
-    fall back to the Qt path. libyuv is optional at configure time (the
-    fallback works but cannot hold 24 fps for 1080p on many CPUs);
+    sink's YUV420P/YV12/NV12/NV21/YUYV/UYVY, YUV422P and 10-bit
+    YUV420P10/P010/P016 frames go through `VideoConvert::toArgbImage`
+    (`src/ui/videoconvert.h`, optional libyuv SIMD + BT.601/709/2020
+    matrix selection) instead of Qt's slow scalar
+    `QVideoFrame::toImage()`, then rotated/unsupported formats fall back
+    to the Qt path. libyuv is optional at configure time (the fallback
+    works but cannot hold 24 fps for 1080p on many CPUs);
     fullscreen via `MainWindow::setViewerFullscreen` + `setImmersive`;
     video ghost-audio killed by a wanted-source gate (`VideoPane::
     m_wanted`) + mute-on-stop; buffering/downloads report a percentage
