@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(Box VERSION 0.23.1 LANGUAGES C CXX)
+project(Box VERSION 0.23.2 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -150,6 +150,44 @@ target_link_libraries(box PRIVATE Qt6::Widgets Qt6::Concurrent Qt6::Sql
 # the optimised package build (addresses alone need the unstripped binary).
 if(UNIX AND NOT APPLE)
     target_link_options(box PRIVATE "-rdynamic")
+endif()
+target_link_libraries(box PRIVATE ${CMAKE_DL_LIBS})
+# Optional libunwind: crash reports can start at the saved signal frame and
+# walk the interrupted stack (backtrace() alone stops at the trampoline on
+# many crashes). Missing libunwind keeps the raw-register/stack-scan report.
+find_path(BOX_LIBUNWIND_INCLUDE_DIR libunwind.h)
+find_library(BOX_LIBUNWIND_LIBRARY unwind)
+find_library(BOX_LIBUNWIND_GENERIC_LIBRARY unwind-generic)
+set(BOX_LIBUNWIND_LIBS "")
+if(BOX_LIBUNWIND_GENERIC_LIBRARY)
+    # Architecture code lives in libunwind-generic on multiarch systems.
+    list(APPEND BOX_LIBUNWIND_LIBS ${BOX_LIBUNWIND_GENERIC_LIBRARY})
+endif()
+if(BOX_LIBUNWIND_LIBRARY)
+    list(APPEND BOX_LIBUNWIND_LIBS ${BOX_LIBUNWIND_LIBRARY})
+endif()
+if(BOX_LIBUNWIND_INCLUDE_DIR AND BOX_LIBUNWIND_LIBS)
+    # Only enable when the found library actually provides the signal-frame
+    # entry point (older/split packages differ).
+    include(CheckCXXSourceCompiles)
+    set(CMAKE_REQUIRED_INCLUDES ${BOX_LIBUNWIND_INCLUDE_DIR})
+    set(CMAKE_REQUIRED_LIBRARIES ${BOX_LIBUNWIND_LIBS})
+    check_cxx_source_compiles("
+        #include <libunwind.h>
+        int main() {
+            unw_context_t uc;
+            unw_cursor_t cursor;
+            if (unw_getcontext(&uc) != 0)
+                return 1;
+            return unw_init_local2(&cursor, &uc, UNW_INIT_SIGNAL_FRAME);
+        }" BOX_LIBUNWIND_WORKS)
+    unset(CMAKE_REQUIRED_INCLUDES)
+    unset(CMAKE_REQUIRED_LIBRARIES)
+    if(BOX_LIBUNWIND_WORKS)
+        target_include_directories(box PRIVATE ${BOX_LIBUNWIND_INCLUDE_DIR})
+        target_link_libraries(box PRIVATE ${BOX_LIBUNWIND_LIBS})
+        target_compile_definitions(box PRIVATE BOX_HAVE_LIBUNWIND=1)
+    endif()
 endif()
 target_compile_definitions(box PRIVATE
     BOX_VERSION="${PROJECT_VERSION}")

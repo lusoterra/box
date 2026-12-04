@@ -34,9 +34,14 @@
 - `scripts/install-latest.sh` defaults to `build/` + CMake `Release` and
   builds only the `box` target (tests are not needed to install). Override
   with `BOX_BUILD_TYPE=Debug`, `BOX_BUILD_DIR=build-dev`, `BOX_PREFIX=…`.
-- Fatal signals write a backtrace to `box-crash.log` next to `box.log`
+- Fatal signals write a crash report to `box-crash.log` next to `box.log`
   (`~/.local/share/box/box-crash.log` by default), then re-raise so
-  `coredumpctl` still captures a core. Attach it to crash reports.
+  `coredumpctl` still captures a core. The report includes the signal,
+  fault address, PID/TID/thread name, registers, a libunwind stack walk
+  from the saved signal frame (when libunwind is available) plus a
+  frame-pointer/raw-stack fallback, and `maps` for offset resolution;
+  every frame is printed as `module+0xoffset`, so `addr2line -Cfipe
+  <module> 0x<offset>` resolves it. Attach the log to crash reports.
 - Tests live in the normal `build/` tree. To use tests in the dev tree,
   reconfigure it without `-DBUILD_TESTING=OFF` (or run
   `cmake --build build-dev --target test_favdb` after re-enabling).
