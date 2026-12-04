@@ -102,6 +102,8 @@ ViewerPage::ViewerPage(QWidget *parent) : QWidget(parent) {
     m_posLabel->setStyleSheet(QStringLiteral("color:#4a5068;"));
     m_fitBtn = new QPushButton(tr("Fit"), this);
     m_zoomBtn = new QPushButton(tr("100%"), this);
+    m_zoomBtn->setToolTip(tr("Reset zoom to 100%"));
+    m_zoomBtn->setMinimumWidth(52);
     m_postBtn = new QPushButton(tr("Open post"), this);
     m_postBtn->setIcon(UiIcons::icon(QStringLiteral("external-link")));
     m_postBtn->setIconSize(QSize(15, 15));
@@ -201,6 +203,27 @@ ViewerPage::ViewerPage(QWidget *parent) : QWidget(parent) {
         else
             m_image->zoom100();
     });
+    // The button mirrors the live zoom of whichever media is showing, and
+    // clicking it always resets to 100%.
+    auto syncZoomLabel = [this] {
+        double zoom = 1.0;
+        if (m_stack->currentWidget() == m_gif)
+            zoom = m_gif->zoomFactor();
+        else if (m_stack->currentWidget() == m_video)
+            zoom = m_video->zoomFactor();
+        else
+            zoom = m_image->zoomFactor();
+        const int pct = qBound(1, qRound(zoom * 100.0), 1600);
+        m_zoomBtn->setText(QStringLiteral("%1%").arg(pct));
+    };
+    connect(m_image, &ImageView::zoomChanged, this,
+            [syncZoomLabel](double) { syncZoomLabel(); });
+    connect(m_gif, &GifView::zoomChanged, this,
+            [syncZoomLabel](double) { syncZoomLabel(); });
+    connect(m_video, &VideoPane::zoomChanged, this,
+            [syncZoomLabel](double) { syncZoomLabel(); });
+    connect(m_stack, &QStackedWidget::currentChanged, this,
+            [syncZoomLabel](int) { syncZoomLabel(); });
     connect(m_variantsBtn, &QPushButton::clicked, this, [this] {
         if (m_row >= 0 && m_row < m_posts.size())
             emit variantsRequested(m_posts[m_row]);
@@ -258,6 +281,10 @@ ViewerPage::ViewerPage(QWidget *parent) : QWidget(parent) {
     bar->addWidget(m_posLabel);
     bar->addWidget(m_fitBtn);
     bar->addWidget(m_zoomBtn);
+    // Video buffering lives here, next to Fit/100%, exactly like the
+    // still-image load bar/progress; VideoPane keeps updating the widgets.
+    bar->addWidget(m_video->bufferBar());
+    bar->addWidget(m_video->bufferLabel());
     m_loadBar = new CenterProgressBar(this);
     m_loadBar->setRange(0, 0); // busy until the first progress lands
     m_loadBar->setFixedWidth(120);

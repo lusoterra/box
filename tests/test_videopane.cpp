@@ -9,6 +9,7 @@
 #include <QByteArray>
 #include <QFile>
 #include <QImage>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QUrl>
 #include <QVideoFrame>
@@ -200,6 +201,39 @@ private slots:
         pane.setRate(0.1); // clamps to 0.25
         pane.setRate(9.0); // clamps to 2.0
         pane.setFile(QString::fromLatin1(TESTFILES_DIR) + u"/test_video.mp4");
+    }
+
+    void zoomFactorAndSignals() {
+        ImageView image;
+        QSignalSpy imageSpy(&image, &ImageView::zoomChanged);
+        QImage canvas(100, 50, QImage::Format_RGB32);
+        canvas.fill(Qt::red);
+        image.setImage(canvas, false);
+        QVERIFY(imageSpy.count() >= 1);
+        QVERIFY(image.zoomFactor() > 0.0);
+        image.zoom100();
+        QCOMPARE(image.zoomFactor(), 1.0);
+        QVERIFY(imageSpy.count() >= 2);
+
+        VideoPane video;
+        QSignalSpy videoSpy(&video, &VideoPane::zoomChanged);
+        video.zoom100View();
+        QCOMPARE(video.zoomFactor(), 1.0);
+        QCOMPARE(videoSpy.count(), 1);
+        QVERIFY(video.bufferBar() != nullptr);
+        QVERIFY(video.bufferLabel() != nullptr);
+    }
+
+    void viewerPageMountsVideoBufferInToolbar() {
+        ViewerPage page;
+        auto *pane = page.findChild<VideoPane *>();
+        QVERIFY(pane);
+        QVERIFY(pane->bufferBar());
+        QVERIFY(pane->bufferLabel());
+        // ViewerPage takes both widgets out of the VideoPane control row
+        // and mounts them next to Fit/100%.
+        QVERIFY(pane->bufferBar()->parentWidget() != pane);
+        QVERIFY(pane->bufferLabel()->parentWidget() != pane);
     }
 
     // Partial playback: WebM/Matroska always reads forward; MP4 only when

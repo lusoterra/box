@@ -320,7 +320,10 @@ The toolbar sits with a compact 2 px top/bottom margin (no inner box
 padding) so it hugs the tab bar and the media area.
 Unsupported imported formats (PDF, text, audio, binaries) show a stub
 with the file type and an `Open externally` hint instead of a decoder.
-Toolbar: `Back`, `‹ 8 / 40 ›` stepping, `Fit`, `100%`, `Variants`
+Toolbar: `Back`, `‹ 8 / 40 ›` stepping, `Fit`, live zoom button
+(shows the current percentage, e.g. `42%`; clicking always resets to
+`100%`), still-image load bar/bytes and the same-position video
+buffering bar/label, `Variants`
 (parent/child family search; opens the family in a NEW tab so the
 original post and its tab stay browsable; shown only when the API exposes
 variants),
@@ -399,7 +402,8 @@ follows the system default output device, including sink switches made
 while box is running; a set global proxy, or a failed direct
 stream, buffers through the download stack instead - same referer +
 cookies + proxy as stills; buffering/downloading shows a percentage and
-byte bar, and browser-backed downloads can start playing from the
+byte bar in the toolbar next to `Fit`/zoom (the same slot as the
+still-image load bar), and browser-backed downloads can start playing from the
 partial temp file when the container is read-forward (WebM/Matroska, or
 MP4 with `moov` before the media payload), continuing at the same
 position when the file completes; the red error label only appears for terminal

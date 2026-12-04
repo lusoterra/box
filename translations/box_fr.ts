@@ -160,27 +160,27 @@
         <translation>%1 cookies dans le profil de capture</translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="347"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="350"/>
         <source>Proof-of-work solved - collecting cookies…</source>
         <translation>Proof-of-work résolu - collecte des cookies…</translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="366"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="369"/>
         <source>Challenge solved - collecting cookies…</source>
         <translation>Défi résolu - collecte des cookies…</translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="391"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="394"/>
         <source>Collecting cookies…</source>
         <translation>Collecte des cookies…</translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="403"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="406"/>
         <source>No cookies for this site yet - log in (or solve the challenge) first, then try again.</source>
         <translation>Pas encore de cookies pour ce site - connectez-vous (ou résolvez le défi) d&apos;abord, puis réessayez.</translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="419"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="422"/>
         <source>Challenge solved - %1 cookies ready. Verify the page, then press &lt;b&gt;Use these cookies&lt;/b&gt; to save.</source>
         <translation>Défi résolu - %1 cookies prêts. Vérifiez la page, puis appuyez sur &lt;b&gt;Utiliser ces cookies&lt;/b&gt; pour enregistrer.</translation>
     </message>
@@ -755,17 +755,17 @@ Leurs sidecars JSON sont supprimés aussi%3%4.</translation>
 <context>
     <name>GifView</name>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="355"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="358"/>
         <source>Cannot play gif</source>
         <translation>Impossible de lire le gif</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="439"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="442"/>
         <source>Cannot play ugoira</source>
         <translation>Impossible de lire l&apos;ugoira</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="466"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="469"/>
         <source>Cannot play ugoira: %1</source>
         <translation>Impossible de lire l&apos;ugoira : %1</translation>
     </message>
@@ -7141,119 +7141,119 @@ Analysé en lecture seule ; rien n&apos;est écrit.</translation>
 <context>
     <name>VideoPane</name>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="869"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="880"/>
         <source>Mute / unmute</source>
         <translation>Activer / couper le son</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="874"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="885"/>
         <source>Volume (system audio device)</source>
         <translation>Volume (périphérique audio système)</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="877"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="888"/>
         <source>Playback speed and pitch correction</source>
         <translation>Vitesse de lecture et correction du ton</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="895"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="906"/>
         <source>Playback speed (0.05× steps)</source>
         <translation>Vitesse de lecture (pas de 0,05×)</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="896"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="907"/>
         <source>Pitch correction</source>
         <translation>Correction du ton</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="899"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="910"/>
         <source>Keep the audio pitch when playing faster or slower</source>
         <translation>Conserver le ton audio en lecture plus rapide ou plus lente</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="911"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="922"/>
         <source>This backend always preserves pitch</source>
         <translation>Ce backend conserve toujours le ton</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="916"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="927"/>
         <source>This backend cannot preserve pitch</source>
         <translation>Ce backend ne peut pas conserver le ton</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="925"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="936"/>
         <source>Pitch correction needs Qt 6.10 or newer</source>
         <translation>La correction du ton nécessite Qt 6.10 ou plus récent</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="950"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="961"/>
         <source>Click for request details</source>
         <translation>Cliquez pour les détails de la requête</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="982"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="991"/>
         <source>buffering…</source>
         <translation>mise en mémoire tampon…</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1022"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1031"/>
         <source>Streaming continues as the download grows…</source>
         <translation>La lecture continue au fil du téléchargement…</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1026"/>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1502"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1035"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1515"/>
         <source>Cannot play this video</source>
         <translation>Impossible de lire cette vidéo</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1045"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1054"/>
         <source>buffering… %1%</source>
         <translation>mise en mémoire tampon… %1%</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1195"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1208"/>
         <source>Media failed</source>
         <translation>Échec du média</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1346"/>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1438"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1359"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1451"/>
         <source>downloading video…</source>
         <translation>téléchargement de la vidéo…</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1418"/>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1612"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1431"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1625"/>
         <source>downloading video… %1 / %2 (%3%)</source>
         <translation>téléchargement de la vidéo… %1 / %2 (%3%)</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1421"/>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1615"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1434"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1628"/>
         <source>downloading video… %1</source>
         <translation>téléchargement de la vidéo… %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1475"/>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1479"/>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1682"/>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1685"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1488"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1492"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1695"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1698"/>
         <source>video unavailable</source>
         <translation>vidéo indisponible</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1502"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1515"/>
         <source>Video error: %1</source>
         <translation>Erreur vidéo : %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1627"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1640"/>
         <source>streaming while downloading… %1 / %2 (%3%)</source>
         <translation>streaming pendant le téléchargement… %1 / %2 (%3%)</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1630"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1643"/>
         <source>streaming while downloading… %1</source>
         <translation>streaming pendant le téléchargement… %1</translation>
     </message>
@@ -7276,12 +7276,12 @@ Analysé en lecture seule ; rien n&apos;est écrit.</translation>
         <translation>100 %</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="105"/>
+        <location filename="../src/ui/viewerpage.cpp" line="107"/>
         <source>Open post</source>
         <translation>Ouvrir le post</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="157"/>
+        <location filename="../src/ui/viewerpage.cpp" line="159"/>
         <location filename="../src/ui/viewerpage_setters.cpp" line="131"/>
         <source>Save full quality to the download folder</source>
         <translation>Enregistrer en pleine qualité dans le dossier de téléchargement</translation>
@@ -7297,88 +7297,93 @@ Analysé en lecture seule ; rien n&apos;est écrit.</translation>
         <translation>Récupérer les tags depuis le booru source</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="173"/>
+        <location filename="../src/ui/viewerpage.cpp" line="175"/>
         <source>Favourite (F)</source>
         <translation>Favori (F)</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="216"/>
+        <location filename="../src/ui/viewerpage.cpp" line="239"/>
         <source>Open file</source>
         <translation>Ouvrir le fichier</translation>
     </message>
     <message>
         <location filename="../src/ui/viewerpage.cpp" line="79"/>
-        <location filename="../src/ui/viewerpage.cpp" line="302"/>
+        <location filename="../src/ui/viewerpage.cpp" line="329"/>
         <source>Media load failed</source>
         <translation>Échec du chargement du média</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="108"/>
+        <location filename="../src/ui/viewerpage.cpp" line="105"/>
+        <source>Reset zoom to 100%</source>
+        <translation>Réinitialiser le zoom à 100 %</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/viewerpage.cpp" line="110"/>
         <source>Metadata</source>
         <translation>Métadonnées</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="109"/>
+        <location filename="../src/ui/viewerpage.cpp" line="111"/>
         <source>Sidecar/API record for the current post</source>
         <translation>Fiche sidecar/API du post courant</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="114"/>
+        <location filename="../src/ui/viewerpage.cpp" line="116"/>
         <source>Open externally</source>
         <translation>Ouvrir en externe</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="117"/>
+        <location filename="../src/ui/viewerpage.cpp" line="119"/>
         <source>Open the current media in the system default viewer</source>
         <translation>Ouvrir le média courant dans la visionneuse par défaut du système</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="123"/>
+        <location filename="../src/ui/viewerpage.cpp" line="125"/>
         <source>Variants</source>
         <translation>Variantes</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="125"/>
+        <location filename="../src/ui/viewerpage.cpp" line="127"/>
         <source>Show this post&apos;s parent/child variants in a filtered search</source>
         <translation>Afficher les variantes parent/enfant de ce post dans une recherche filtrée</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="127"/>
+        <location filename="../src/ui/viewerpage.cpp" line="129"/>
         <source>Image search</source>
         <translation>Recherche d&apos;images</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="131"/>
+        <location filename="../src/ui/viewerpage.cpp" line="133"/>
         <source>Reverse image search (SauceNAO, Yandex, Lens, IQDB, trace.moe)</source>
         <translation>Recherche inversée d&apos;images (SauceNAO, Yandex, Lens, IQDB, trace.moe)</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="148"/>
+        <location filename="../src/ui/viewerpage.cpp" line="150"/>
         <source>No remote file URL</source>
         <translation>Pas d&apos;URL de fichier distant</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="162"/>
+        <location filename="../src/ui/viewerpage.cpp" line="164"/>
         <source>Reload everything (tags, comments, media)</source>
         <translation>Tout recharger (tags, commentaires, médias)</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="163"/>
+        <location filename="../src/ui/viewerpage.cpp" line="165"/>
         <source>Notes</source>
         <translation>Notes</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="166"/>
+        <location filename="../src/ui/viewerpage.cpp" line="168"/>
         <source>Show translation overlays on the image</source>
         <translation>Afficher les traductions superposées sur l&apos;image</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="178"/>
+        <location filename="../src/ui/viewerpage.cpp" line="180"/>
         <source>Open file / copy URL</source>
         <translation>Ouvrir le fichier / copier l&apos;URL</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="181"/>
+        <location filename="../src/ui/viewerpage.cpp" line="183"/>
         <location filename="../src/ui/viewerpage_meta.cpp" line="389"/>
         <location filename="../src/ui/viewerpage_meta.cpp" line="432"/>
         <location filename="../src/ui/viewerpage_meta.cpp" line="524"/>
@@ -7388,78 +7393,78 @@ Analysé en lecture seule ; rien n&apos;est écrit.</translation>
         <translation>Commentaires</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="182"/>
+        <location filename="../src/ui/viewerpage.cpp" line="184"/>
         <source>Show the comment thread in a popup</source>
         <translation>Afficher le fil de commentaires dans une fenêtre contextuelle</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="228"/>
+        <location filename="../src/ui/viewerpage.cpp" line="251"/>
         <source>Copy file URL</source>
         <translation>Copier l&apos;URL du fichier</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="335"/>
+        <location filename="../src/ui/viewerpage.cpp" line="362"/>
         <source>AI-generated</source>
         <translation>Généré par IA</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="339"/>
+        <location filename="../src/ui/viewerpage.cpp" line="366"/>
         <source>Favourited</source>
         <translation>Ajouté aux favoris</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="343"/>
+        <location filename="../src/ui/viewerpage.cpp" line="370"/>
         <source>Downloaded</source>
         <translation>Téléchargé</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="357"/>
+        <location filename="../src/ui/viewerpage.cpp" line="384"/>
         <source>Score</source>
         <translation>Score</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="357"/>
+        <location filename="../src/ui/viewerpage.cpp" line="384"/>
         <source>Rating</source>
         <translation>Classification</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="358"/>
+        <location filename="../src/ui/viewerpage.cpp" line="385"/>
         <source>Size</source>
         <translation>Taille</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="358"/>
+        <location filename="../src/ui/viewerpage.cpp" line="385"/>
         <source>Type</source>
         <translation>Type</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="367"/>
+        <location filename="../src/ui/viewerpage.cpp" line="394"/>
         <source>TAGS</source>
         <translation>TAGS</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="377"/>
+        <location filename="../src/ui/viewerpage.cpp" line="404"/>
         <source>Loading notes and comments…</source>
         <translation>Chargement des notes et commentaires…</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="388"/>
+        <location filename="../src/ui/viewerpage.cpp" line="415"/>
         <source>Fetching annotations and the comment thread for this post</source>
         <translation>Récupération des annotations et du fil de commentaires de ce post</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="533"/>
+        <location filename="../src/ui/viewerpage.cpp" line="560"/>
         <source>Fetching in browser…</source>
         <translation>Récupération via le navigateur…</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="538"/>
+        <location filename="../src/ui/viewerpage.cpp" line="565"/>
         <source>Download failed</source>
         <translation>Échec du téléchargement</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage.cpp" line="539"/>
-        <location filename="../src/ui/viewerpage.cpp" line="556"/>
+        <location filename="../src/ui/viewerpage.cpp" line="566"/>
+        <location filename="../src/ui/viewerpage.cpp" line="583"/>
         <location filename="../src/ui/viewerpage_load.cpp" line="110"/>
         <location filename="../src/ui/viewerpage_load.cpp" line="176"/>
         <location filename="../src/ui/viewerpage_load.cpp" line="181"/>
@@ -7709,17 +7714,17 @@ Analysé en lecture seule ; rien n&apos;est écrit.</translation>
 <context>
     <name>WebApiFetcher</name>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="723"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="726"/>
         <source>Browser fetch timed out (challenge unsolved in %1s)</source>
         <translation>Délai dépassé lors de la récupération par le navigateur (défi non résolu en %1 s)</translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="796"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="799"/>
         <source>Cloudflare wants a click - solve it once in the capture browser</source>
         <translation>Cloudflare réclame un clic - à résoudre une fois dans le navigateur de capture</translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="809"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="812"/>
         <source>Browser landed on a login page</source>
         <translation>Le navigateur a abouti à une page de connexion</translation>
     </message>
@@ -7727,18 +7732,18 @@ Analysé en lecture seule ; rien n&apos;est écrit.</translation>
 <context>
     <name>WebEngineDownloadBackend</name>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="565"/>
-        <location filename="../src/remote/cookiegrab.cpp" line="621"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="568"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="624"/>
         <source>Browser download timed out</source>
         <translation>Délai dépassé pour le téléchargement par le navigateur</translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="605"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="608"/>
         <source>Download did not start</source>
         <translation>Le téléchargement n&apos;a pas démarré</translation>
     </message>
     <message>
-        <location filename="../src/remote/cookiegrab.cpp" line="666"/>
+        <location filename="../src/remote/cookiegrab.cpp" line="669"/>
         <source>Server returned a page, not media (challenge still active - solve once in Capture in browser…)</source>
         <translation>Le serveur a renvoyé une page, pas de média (défi toujours actif - à résoudre une fois via Capturer dans le navigateur…)</translation>
     </message>

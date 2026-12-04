@@ -55,11 +55,13 @@ public:
     void setNotesVisible(bool visible);
     void setDragUrl(const QString &url) { m_dragUrl = url; }
     QPixmap currentPixmap() const; // displayed frame (placeholder across reloads)
+    double zoomFactor() const { return m_zoom; }
 
 signals:
     void fullscreenToggleRequested();
     void contextMenuRequested(const QPoint &globalPos);
     void noteActivated(const QString &body, const QPoint &globalPos);
+    void zoomChanged(double factor);
 
 protected:
     void wheelEvent(QWheelEvent *e) override;
@@ -104,10 +106,12 @@ public:
     void setDragUrl(const QString &url) { m_dragUrl = url; }
     void fit();
     void zoom100();
+    double zoomFactor() const { return m_zoom; }
 
 signals:
     void fullscreenToggleRequested();
     void contextMenuRequested(const QPoint &globalPos);
+    void zoomChanged(double factor);
 
 protected:
     void wheelEvent(QWheelEvent *e) override;
@@ -176,10 +180,12 @@ public:
     void setDragUrl(const QString &url) { m_dragUrl = url; }
     void fit();
     void zoom100();
+    double zoomFactor() const { return m_zoom; }
 
 signals:
     void fullscreenToggleRequested();
     void contextMenuRequested(const QPoint &globalPos);
+    void zoomChanged(double factor);
 
 protected:
     void wheelEvent(QWheelEvent *e) override;
@@ -228,6 +234,11 @@ public:
     // Zoom controls for the toolbar (route to the live video view).
     void fitView();
     void zoom100View();
+    double zoomFactor() const;
+    // Buffering label/bar are mounted in ViewerPage's toolbar next to
+    // Fit/100% (the VideoPane control row no longer carries them).
+    QLabel *bufferLabel() const { return m_buf; }
+    QProgressBar *bufferBar() const { return m_bufBar; }
     // Browser backend for fingerprint-walled video (null = stream direct).
     void setWebBackend(class WebDownloadBackend *backend);
     // QNAM-backed fetch for remote videos: used up front when a
@@ -246,6 +257,8 @@ signals:
     void contextMenuRequested(const QPoint &globalPos);
     // The speed popup's pitch-correction toggle changed: persist it.
     void pitchCompensationChanged(bool on);
+    // Live zoom factor for the viewer's percentage button.
+    void zoomChanged(double factor);
 
 protected:
     bool eventFilter(QObject *watched, QEvent *e) override; // click video = pause/resume

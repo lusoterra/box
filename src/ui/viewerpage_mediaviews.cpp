@@ -221,6 +221,7 @@ void ImageView::fit() {
     fitInView(m_item, Qt::KeepAspectRatio);
     m_zoom = transform().m11();
     m_fitted = true;
+    emit zoomChanged(m_zoom);
 }
 
 void ImageView::zoom100() {
@@ -230,6 +231,7 @@ void ImageView::zoom100() {
     m_zoom = 1.0;
     m_fitted = false;
     centerOn(m_item);
+    emit zoomChanged(m_zoom);
 }
 
 void ImageView::applyZoom(double f, const QPoint &at) {
@@ -240,6 +242,7 @@ void ImageView::applyZoom(double f, const QPoint &at) {
     scale(next / m_zoom, next / m_zoom);
     m_zoom = next;
     m_fitted = false;
+    emit zoomChanged(m_zoom);
 }
 
 void ImageView::wheelEvent(QWheelEvent *e) {
@@ -505,6 +508,7 @@ void GifView::fit() {
     fitInView(m_item, Qt::KeepAspectRatio);
     m_zoom = transform().m11();
     m_fitted = true;
+    emit zoomChanged(m_zoom);
 }
 
 void GifView::zoom100() {
@@ -514,6 +518,7 @@ void GifView::zoom100() {
     m_zoom = 1.0;
     m_fitted = false;
     centerOn(m_item);
+    emit zoomChanged(m_zoom);
 }
 
 void GifView::applyZoom(double f) {
@@ -523,6 +528,7 @@ void GifView::applyZoom(double f) {
     scale(next / m_zoom, next / m_zoom);
     m_zoom = next;
     m_fitted = false;
+    emit zoomChanged(m_zoom);
 }
 
 void GifView::wheelEvent(QWheelEvent *e) {
@@ -687,6 +693,7 @@ void VideoView::resetSize() {
     resetTransform();
     m_zoom = 1.0;
     m_fitted = true;
+    emit zoomChanged(m_zoom);
 }
 
 void VideoView::fit() {
@@ -704,6 +711,7 @@ void VideoView::fit() {
     if (m_zoom <= 0)
         m_zoom = 1.0;
     m_fitted = true;
+    emit zoomChanged(m_zoom);
 }
 
 void VideoView::zoom100() {
@@ -711,6 +719,7 @@ void VideoView::zoom100() {
     m_zoom = 1.0;
     m_fitted = false;
     centerOn(m_scene->sceneRect().center());
+    emit zoomChanged(m_zoom);
 }
 
 void VideoView::applyZoom(double f) {
@@ -718,6 +727,7 @@ void VideoView::applyZoom(double f) {
     scale(next / m_zoom, next / m_zoom);
     m_zoom = next;
     m_fitted = false;
+    emit zoomChanged(m_zoom);
 }
 
 void VideoView::wheelEvent(QWheelEvent *e) {
@@ -837,6 +847,7 @@ VideoPane::VideoPane(QWidget *parent) : QWidget(parent) {
             &VideoPane::fullscreenToggleRequested);
     connect(m_view, &VideoView::contextMenuRequested, this,
             &VideoPane::contextMenuRequested);
+    connect(m_view, &VideoView::zoomChanged, this, &VideoPane::zoomChanged);
     lay->addWidget(m_view, 1);
     m_player = new QMediaPlayer(this);
     m_audio = new QAudioOutput(this);
@@ -944,25 +955,23 @@ VideoPane::VideoPane(QWidget *parent) : QWidget(parent) {
     });
     setRate(m_rate); // sync the button label and slider to the default 1.00×
     m_buf = new QLabel(this);
-    m_buf->setStyleSheet(QStringLiteral("color:#7c9ef8;"));
+    m_buf->setStyleSheet(QStringLiteral("color:#7c9ef8;font-size:11px;"));
     m_buf->setVisible(false);
     m_buf->setCursor(Qt::PointingHandCursor);
     m_buf->setToolTip(tr("Click for request details"));
     m_buf->installEventFilter(this);
-    // Visible byte/buffer progress next to the label: "buffering…" alone
-    // told you nothing about whether it was moving.
+    // Visible byte/buffer progress next to the viewer's Fit/100% controls:
+    // the toolbar mounts these widgets (ViewerPage takes them from here).
     m_bufBar = new QProgressBar(this);
     m_bufBar->setObjectName(QStringLiteral("videoBufferBar"));
     m_bufBar->setRange(0, 100);
     m_bufBar->setValue(0);
     m_bufBar->setTextVisible(true);
-    m_bufBar->setFixedWidth(110);
+    m_bufBar->setFixedWidth(120);
     m_bufBar->setVisible(false);
     ctl->addWidget(m_playBtn);
     ctl->addWidget(m_slider, 1);
     ctl->addWidget(m_time);
-    ctl->addWidget(m_buf);
-    ctl->addWidget(m_bufBar);
     ctl->addWidget(m_muteBtn);
     ctl->addWidget(m_vol);
     ctl->addWidget(m_rateBtn);
@@ -1184,6 +1193,10 @@ void VideoPane::fitView() {
 void VideoPane::zoom100View() {
     if (m_view)
         m_view->zoom100();
+}
+
+double VideoPane::zoomFactor() const {
+    return m_view ? m_view->zoomFactor() : 1.0;
 }
 
 bool VideoPane::eventFilter(QObject *watched, QEvent *e) {

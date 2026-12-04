@@ -366,7 +366,11 @@ instead of just exiting).
     `GifView` `:65`, `VideoView` `:93`); software video decoding forced in
     `main.cpp` (`QT_FFMPEG_DECODING_HW_DEVICE_TYPES=,`, user-overridable;
     the VAAPI/hardware path segfaulted on broken surfaces) and
-    `VideoFrameItem::setFrame` never maps non-readable frames; the
+    `VideoFrameItem::setFrame` never maps non-readable frames; zoom changes
+    from all three views emit `zoomChanged` to the viewer toolbar's live
+    percentage button (click = reset to 100%), and `VideoPane`'s buffering
+    label/bar are mounted in that toolbar next to `Fit`, not in the video
+    control row. The
     sink's YUV420P/YV12/NV12/NV21/YUYV/UYVY, YUV422P and 10-bit
     YUV420P10/P010/P016 frames go through `VideoConvert::toArgbImage`
     (`src/ui/videoconvert.h`, optional libyuv SIMD + BT.601/709/2020
