@@ -93,7 +93,10 @@ sudo dnf install qt6-qtbase-devel qt6-qtmultimedia-devel qt6-qtsvg-devel qt6-qtw
 ```
 
 Ugoira downloads need `ffmpeg` in `PATH` at runtime (`+cjxl` for animated
-JXL); everything else degrades gracefully without them.
+JXL); everything else degrades gracefully without them. Optional build-time
+libraries: `libyuv` makes 1080p video playback practical (without it, frames
+fall back to Qt's scalar YUV conversion), and `libunwind` gives crash reports
+a real stack from the faulting context.
 
 ## Build
 

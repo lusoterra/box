@@ -2,15 +2,21 @@
 // Headless-safe with QT_QPA_PLATFORM=offscreen (playback may be a no-op
 // without a multimedia backend, but construction and setSource must not crash).
 #include "viewerpage.h"
+#include "videoconvert.h"
 
 #include <QApplication>
+#include <QAbstractVideoBuffer>
 #include <QByteArray>
 #include <QFile>
+#include <QImage>
 #include <QTemporaryDir>
 #include <QUrl>
+#include <QVideoFrame>
+#include <QVideoFrameFormat>
 #include <QTest>
 
 #include <cstring>
+#include <memory>
 
 namespace {
 void putSize(QByteArray &a, int at, quint32 size) {
@@ -31,6 +37,37 @@ bool writeFile(const QString &path, const QByteArray &bytes) {
         return false;
     return f.write(bytes) == bytes.size();
 }
+
+// Minimal YUV420P buffer for conversion tests.
+class Yuv420Buffer : public QAbstractVideoBuffer {
+public:
+    Yuv420Buffer(int w, int h, int y, int u, int v)
+        : m_format(QSize(w, h), QVideoFrameFormat::Format_YUV420P),
+          m_y(w * h, char(y)), m_u((w / 2) * (h / 2), char(u)),
+          m_v((w / 2) * (h / 2), char(v)) {}
+    MapData map(QVideoFrame::MapMode) override {
+        MapData d;
+        d.planeCount = 3;
+        d.data[0] = reinterpret_cast<uchar *>(m_y.data());
+        d.data[1] = reinterpret_cast<uchar *>(m_u.data());
+        d.data[2] = reinterpret_cast<uchar *>(m_v.data());
+        d.bytesPerLine[0] = m_format.frameWidth();
+        d.bytesPerLine[1] = m_format.frameWidth() / 2;
+        d.bytesPerLine[2] = m_format.frameWidth() / 2;
+        d.dataSize[0] = int(m_y.size());
+        d.dataSize[1] = int(m_u.size());
+        d.dataSize[2] = int(m_v.size());
+        return d;
+    }
+    void unmap() override {}
+    QVideoFrameFormat format() const override { return m_format; }
+
+private:
+    QVideoFrameFormat m_format;
+    QByteArray m_y;
+    QByteArray m_u;
+    QByteArray m_v;
+};
 } // namespace
 
 class TestVideoPane : public QObject {
@@ -65,6 +102,30 @@ private slots:
         VideoFrameItem item;
         item.setFrame(QVideoFrame());
         QVERIFY(item.boundingRect().isEmpty());
+    }
+
+    void fastYuvConversion() {
+#ifndef BOX_HAVE_LIBYUV
+        QSKIP("libyuv not available");
+#endif
+        // Limited-range black (Y=16) and white (Y=235) chroma-neutral
+        // frames: the converter must produce an opaque ARGB image.
+        auto blackBuf = std::make_unique<Yuv420Buffer>(8, 4, 16, 128, 128);
+        QVideoFrame black(std::move(blackBuf));
+        QImage out;
+        QVERIFY(VideoConvert::toArgbImage(black, &out));
+        QCOMPARE(out.size(), QSize(8, 4));
+        const QColor blackPx = out.pixelColor(0, 0);
+        QVERIFY(blackPx.red() <= 2 && blackPx.green() <= 2 &&
+                blackPx.blue() <= 2 && blackPx.alpha() == 255);
+        out = QImage();
+
+        auto whiteBuf = std::make_unique<Yuv420Buffer>(8, 4, 235, 128, 128);
+        QVideoFrame white(std::move(whiteBuf));
+        QVERIFY(VideoConvert::toArgbImage(white, &out));
+        const QColor whitePx = out.pixelColor(0, 0);
+        QVERIFY(whitePx.red() >= 250 && whitePx.green() >= 250 &&
+                whitePx.blue() >= 250);
     }
 
     void emptyUrlDoesNotCrash() {

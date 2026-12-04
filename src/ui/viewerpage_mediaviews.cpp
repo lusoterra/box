@@ -1,4 +1,5 @@
 #include "viewerpage.h"
+#include "videoconvert.h"
 
 #include "imagecache.h"
 #include "uicons.h"
@@ -594,20 +595,31 @@ void VideoFrameItem::setFrame(const QVideoFrame &frame) {
     bool portrait = false;
     if (frame.isValid()) {
         QVideoFrame f(frame); // shared copy; safe past the signal
-        img = f.toImage();
-        // Mappable-handle fallback only: map() on a non-readable frame
-        // (broken hardware surfaces) warns `Cannot map ... ReadOnly`
-        // and has preceded a SIGSEGV in the backend - never attempt it.
-        if (img.isNull() && f.isReadable() && f.map(QVideoFrame::ReadOnly)) {
-            img = f.toImage(); // mapped-state path for exotic handles
-            f.unmap();
-        }
-        img = img.copy(); // detach: the frame dies with the signal
         // Phone clips arrive sideways with a rotation flag (the old
         // video item applied this itself); swap to display size.
         const QtVideo::Rotation rot = f.surfaceFormat().rotation();
         portrait = rot == QtVideo::Rotation::Clockwise90 ||
                    rot == QtVideo::Rotation::Clockwise270;
+        // Software frames are YUV420P/NV12: libyuv converts them to ARGB
+        // in a few ms where QVideoFrame::toImage() takes tens of ms per
+        // 1080p frame (the old path could not hold 24 fps on its own).
+        // Rotated frames keep the Qt path until rotation is applied below.
+        bool fast = false;
+        if (!portrait)
+            fast = VideoConvert::toArgbImage(f, &img);
+        if (!fast) {
+            img = f.toImage();
+            // Mappable-handle fallback only: map() on a non-readable frame
+            // (broken hardware surfaces) warns `Cannot map ... ReadOnly`
+            // and has preceded a SIGSEGV in the backend - never attempt it.
+            if (img.isNull() && f.isReadable() &&
+                f.map(QVideoFrame::ReadOnly)) {
+                img = f.toImage(); // mapped-state path for exotic handles
+                f.unmap();
+            }
+            if (!img.isNull())
+                img = img.copy(); // detach: the frame dies with the signal
+        }
     }
     const QSizeF display =
         img.isNull()

@@ -171,6 +171,11 @@ add_unit_test(test_videopane test_videopane.cpp ../src/ui/viewerpage.cpp ../src/
               ../src/ui/metatext.cpp
               ../src/library/metaparser.cpp
               ${REMOTE_SOURCES} ../src/settings.cpp ../src/remote/tempmedia.cpp ${MIGRATION_SOURCES})
+if(BOX_LIBYUV_WORKS)
+    target_include_directories(test_videopane PRIVATE ${BOX_LIBYUV_INCLUDE_DIR})
+    target_link_libraries(test_videopane PRIVATE ${BOX_LIBYUV_LIBRARY})
+    target_compile_definitions(test_videopane PRIVATE BOX_HAVE_LIBYUV=1)
+endif()
 target_compile_definitions(test_videopane PRIVATE
     TESTFILES_DIR="${CMAKE_SOURCE_DIR}/tests/files")
 set_tests_properties(test_videopane PROPERTIES

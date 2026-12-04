@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(Box VERSION 0.23.2 LANGUAGES C CXX)
+project(Box VERSION 0.23.3 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -187,6 +187,30 @@ if(BOX_LIBUNWIND_INCLUDE_DIR AND BOX_LIBUNWIND_LIBS)
         target_include_directories(box PRIVATE ${BOX_LIBUNWIND_INCLUDE_DIR})
         target_link_libraries(box PRIVATE ${BOX_LIBUNWIND_LIBS})
         target_compile_definitions(box PRIVATE BOX_HAVE_LIBUNWIND=1)
+    endif()
+endif()
+# Optional libyuv: software video frames arrive as YUV420P; Qt's
+# toImage() conversion is scalar and caps 1080p playback well below 24 fps.
+# libyuv's SIMD converters make the same frame in a few milliseconds.
+find_path(BOX_LIBYUV_INCLUDE_DIR libyuv.h)
+find_library(BOX_LIBYUV_LIBRARY yuv)
+if(BOX_LIBYUV_INCLUDE_DIR AND BOX_LIBYUV_LIBRARY)
+    include(CheckCXXSourceCompiles)
+    set(CMAKE_REQUIRED_INCLUDES ${BOX_LIBYUV_INCLUDE_DIR})
+    set(CMAKE_REQUIRED_LIBRARIES ${BOX_LIBYUV_LIBRARY})
+    check_cxx_source_compiles("
+        #include <libyuv.h>
+        int main() {
+            unsigned char src[16] = {0};
+            unsigned char dst[64] = {0};
+            return libyuv::I420ToARGB(src, 4, src, 2, src, 2, dst, 16, 2, 2);
+        }" BOX_LIBYUV_WORKS)
+    unset(CMAKE_REQUIRED_INCLUDES)
+    unset(CMAKE_REQUIRED_LIBRARIES)
+    if(BOX_LIBYUV_WORKS)
+        target_include_directories(box PRIVATE ${BOX_LIBYUV_INCLUDE_DIR})
+        target_link_libraries(box PRIVATE ${BOX_LIBYUV_LIBRARY})
+        target_compile_definitions(box PRIVATE BOX_HAVE_LIBYUV=1)
     endif()
 endif()
 target_compile_definitions(box PRIVATE
