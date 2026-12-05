@@ -38,10 +38,12 @@ public slots: // driven by DownloadManager on the backend's (GUI) thread
 
 public:
     // Blocking single fetch, callable from ANY thread (thumbnail pool
-    // workers). Returns true with the bytes at destPath.
+    // workers). Returns true with the bytes at destPath. `progress` (when
+    // given) receives Chromium's byte counts for this fetch.
     virtual bool fetchBlocking(const QString &url, const QString &destPath,
                                QString *error = nullptr,
-                               int timeoutMs = 60000) = 0;
+                               int timeoutMs = 60000,
+                               std::function<void(qint64, qint64)> progress = {}) = 0;
 
 signals:
     void progress(qint64 id, qint64 received, qint64 total);

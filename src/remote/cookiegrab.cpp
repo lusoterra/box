@@ -25,6 +25,8 @@
 #include <QWebEngineCookieStore>
 #include <QWebEngineDownloadRequest>
 
+#include <utility>
+
 // ── Manual editor ────────────────────────────────────────────────
 
 CookieEditorDialog::CookieEditorDialog(const QStringList &cookies,
@@ -587,16 +589,17 @@ void WebEngineDownloadBackend::cancel(qint64 id) {
     m_jobs.erase(it);
 }
 
-bool WebEngineDownloadBackend::fetchBlocking(const QString &url,
-                                            const QString &destPath,
-                                            QString *error, int timeoutMs) {
+bool WebEngineDownloadBackend::fetchBlocking(
+    const QString &url, const QString &destPath, QString *error, int timeoutMs,
+    std::function<void(qint64, qint64)> progress) {
     if (QThread::currentThread() != thread()) {
         bool ok = false;
         QString err;
         QMetaObject::invokeMethod(
             this,
-            [&ok, &err, &url, &destPath, timeoutMs, this] {
-                ok = fetchBlocking(url, destPath, &err, timeoutMs);
+            [&ok, &err, &url, &destPath, timeoutMs, this,
+             progress = std::move(progress)] {
+                ok = fetchBlocking(url, destPath, &err, timeoutMs, progress);
             },
             Qt::BlockingQueuedConnection);
         if (error)
@@ -616,6 +619,15 @@ bool WebEngineDownloadBackend::fetchBlocking(const QString &url,
             err = ferr;
             loop.quit();
         });
+    QMetaObject::Connection progressConn;
+    if (progress) {
+        progressConn = connect(
+            this, &WebDownloadBackend::progress, &loop,
+            [&](qint64 pid, qint64 received, qint64 total) {
+                if (pid == id && progress)
+                    progress(received, total);
+            });
+    }
     QTimer timer;
     timer.setSingleShot(true);
     connect(&timer, &QTimer::timeout, &loop, [&] {
@@ -628,6 +640,8 @@ bool WebEngineDownloadBackend::fetchBlocking(const QString &url,
     timer.start(timeoutMs);
     loop.exec();
     disconnect(doneConn);
+    if (progressConn)
+        disconnect(progressConn);
     if (error)
         *error = err;
     return ok;

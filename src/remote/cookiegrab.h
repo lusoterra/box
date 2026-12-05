@@ -93,8 +93,8 @@ public slots:
 
 public:
     bool fetchBlocking(const QString &url, const QString &destPath,
-                       QString *error = nullptr,
-                       int timeoutMs = 60000) override;
+                       QString *error = nullptr, int timeoutMs = 60000,
+                       std::function<void(qint64, qint64)> progress = {}) override;
 
 private:
     struct Job {

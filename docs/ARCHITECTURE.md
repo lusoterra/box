@@ -18,7 +18,11 @@ instead of just exiting).
   - `ThumbLoader` owns a `QThreadPool` (`src/remote/thumbloader.cpp:26`);
     each worker thread keeps one persistent QNAM (connection reuse for
     the whole grid), and per-card `thumbnailQueued/Started/Progress/
-    Failed` signals drive the grid's muted spinner/progress veil.
+    Failed` signals drive the grid's muted spinner/progress veil. Plain
+    GETs report `downloadProgress` (needs Content-Length); browser-backed
+    thumbnails forward Chromium's byte counts through
+    `WebDownloadBackend::fetchBlocking`. Very small previews can still
+    land before a bar frame paints, so they show only a spinner flash.
     viewer decode via `QtConcurrent::run` (`src/ui/viewerpage.cpp:996`);
     tag-suggest web fetch via `QtConcurrent::run`
     (`src/remote/tagsuggest.cpp:311`); prefs probe/test via

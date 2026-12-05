@@ -271,7 +271,11 @@ void ThumbTask::run() {
             // this flight is already navigating, short enough that a
             // cancelled wall does not pin the whole thumbnail pool.
             if (m_loader->m_webBackend->fetchBlocking(
-                    m_path, tmpPath, &error, 45000)) {
+                    m_path, tmpPath, &error, 45000,
+                    [this](qint64 received, qint64 total) {
+                        emit m_loader->thumbnailProgress(m_key, received,
+                                                         total);
+                    })) {
                 QFile f(tmpPath);
                 if (f.open(QIODevice::ReadOnly))
                     return f.readAll();

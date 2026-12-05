@@ -179,7 +179,11 @@ blue speech bubble = has comments, amber note = has annotations
 mark the grid too);
 while the preview is still loading, a muted spinner sits in the middle
 of the empty card (queued behind other thumbnails) and turns into a thin
-muted progress bar along the card's bottom edge once bytes are moving;
+muted progress bar along the card's bottom edge once bytes are moving.
+The bar needs a byte total: plain GETs use `Content-Length`, browser-backed
+thumbnails forward Chromium's counts; a tiny preview that lands in one
+chunk can still finish before a bar frame paints, so very fast boorus show
+only a spinner flash.
 bottom-left origin badge = site favicon + short name (`DAN`/`SFW`/…)
 - downloaded rows resolve their folder back to the entry, so they
 keep the badge; single-booru tabs omit it (the tab already names the

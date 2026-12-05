@@ -78,12 +78,17 @@ public:
     void start(qint64, const QString &, const QString &) override {}
     void cancel(qint64) override {}
     bool fetchBlocking(const QString &, const QString &destPath,
-                       QString *error, int) override {
+                       QString *error, int,
+                       std::function<void(qint64, qint64)> progress) override {
         ++calls;
         if (!m_ok) {
             if (error)
                 *error = QStringLiteral("Server returned a page, not media");
             return false;
+        }
+        if (progress) {
+            progress(0, m_bytes.size());
+            progress(m_bytes.size(), m_bytes.size());
         }
         QFile f(destPath);
         if (!f.open(QIODevice::WriteOnly))
@@ -171,6 +176,7 @@ private slots:
         QSignalSpy started(&loader, &ThumbLoader::thumbnailStarted);
         QSignalSpy failed(&loader, &ThumbLoader::thumbnailFailed);
         QSignalSpy ready(&loader, &ThumbLoader::thumbnailReady);
+        QSignalSpy progress(&loader, &ThumbLoader::thumbnailProgress);
         QVERIFY(queued.isValid());
         QVERIFY(started.isValid());
         QVERIFY(failed.isValid());
@@ -180,6 +186,10 @@ private slots:
         QCOMPARE(started.size(), 1);
         QCOMPARE(failed.size(), 0);
         QCOMPARE(ready.size(), 1);
+        bool sawTotal = false;
+        for (const QList<QVariant> &args : progress)
+            sawTotal = sawTotal || args.at(2).toLongLong() > 0;
+        QVERIFY(sawTotal);
     }
 
     void plainWallRetriesThroughBrowser() {
@@ -195,6 +205,7 @@ private slots:
         loader.setWebBackend(&web);
         QSignalSpy ready(&loader, &ThumbLoader::thumbnailReady);
         QSignalSpy wall(&loader, &ThumbLoader::thumbnailWall);
+        QSignalSpy progress(&loader, &ThumbLoader::thumbnailProgress);
         loader.request(QStringLiteral("url|wall"), server.url(), 0, 0, 128,
                        {}, false, false, QStringLiteral("danbooru"));
         QVERIFY(ready.wait(15000));
@@ -204,6 +215,12 @@ private slots:
         // The shell hears about the wall immediately (starts the capture
         // pass while the browser attempt runs), then the image lands.
         QCOMPARE(wall.size(), 1);
+        // Browser-backed fetches forward Chromium's byte counts too, so
+        // the card can show a bar instead of only an indeterminate spinner.
+        bool sawTotal = false;
+        for (const QList<QVariant> &args : progress)
+            sawTotal = sawTotal || args.at(2).toLongLong() > 0;
+        QVERIFY(sawTotal);
     }
 
     void wallSignalWhenBrowserCannotPass() {
