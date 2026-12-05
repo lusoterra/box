@@ -150,7 +150,8 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
     // close); the flat document look sidesteps it in every theme.
     tabs->setDocumentMode(true);
     outer->addWidget(tabs, 1);
-    auto makePage = [this, tabs](const QString &title) {
+    auto makePage = [this, tabs](const QString &title,
+                                 const QString &iconName = QString()) {
         auto *scroll = new QScrollArea(this);
         scroll->setWidgetResizable(true);
         scroll->setFrameShape(QFrame::NoFrame);
@@ -172,7 +173,9 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
         l->setSpacing(8);
         l->setSizeConstraint(QLayout::SetNoConstraint);
         scroll->setWidget(page);
-        tabs->addTab(scroll, title);
+        tabs->addTab(scroll, iconName.isEmpty() ? QIcon()
+                                                : UiIcons::icon(iconName),
+                     title);
         return l;
     };
     // General tab keeps the `lay` name so the sections below read on.
@@ -180,6 +183,8 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
     QVBoxLayout *libraryPage = makePage(tr("Library"));
     QVBoxLayout *browsePage = makePage(tr("Browse"));
     QVBoxLayout *hydrusPage = makePage(tr("Hydrus"));
+    QVBoxLayout *genaiPage =
+        makePage(tr("GenAI"), QStringLiteral("fan"));
     QVBoxLayout *tagsPage = makePage(tr("Taxonomies"));
     QVBoxLayout *lookPage = makePage(tr("Appearance"));
 
@@ -405,6 +410,7 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
         {QStringLiteral("favourites"), tr("Favourites")},
         {QStringLiteral("downloads"), tr("Downloads")},
         {QStringLiteral("hydrus"), tr("Hydrus")},
+        {QStringLiteral("genai"), tr("GenAI")},
         {QStringLiteral("archive"), tr("Open archive")},
         {QStringLiteral("settings"), tr("Settings")},
         {QStringLiteral("statistics"), tr("Statistics")},
@@ -417,6 +423,10 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
             cb->setToolTip(
                 tr("Only appears when the Hydrus tab is enabled under "
                    "Preferences → Hydrus."));
+        if (row.first == QStringLiteral("genai"))
+            cb->setToolTip(
+                tr("Only appears when the GenAI tab is enabled under "
+                   "Preferences → GenAI."));
         connect(cb, &QCheckBox::toggled, this,
                 [this] { updateApplyState(); });
         homeLay->addWidget(cb);
@@ -1288,12 +1298,15 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
     m_defaultSource->addItem(tr("Local archive"), QStringLiteral("local"));
     if (current.hydrusTab)
         m_defaultSource->addItem(tr("Hydrus tab"), QStringLiteral("hydrus"));
+    if (current.genaiTab)
+        m_defaultSource->addItem(tr("GenAI tab"), QStringLiteral("genai"));
     m_defaultSource->setCurrentIndex(qMax(
         0, m_defaultSource->findData(current.defaultSource)));
     m_defaultSource->setToolTip(
         tr("What Ctrl+T and the welcome Browse button open. Online boorus "
            "uses the checklist below; Local archive opens the folder chosen "
-           "here; Hydrus tab opens the isolated Hydrus library."));
+           "here; Hydrus tab opens the isolated Hydrus library; GenAI tab "
+           "opens the local AI-generated image library."));
     browseLay->addRow(tr("Default source:"), m_defaultSource);
 
     m_defaultSourceStack = new QStackedWidget(this);
@@ -1345,6 +1358,15 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
             "New tabs open the Hydrus library (its own hydrus.db and media "
             "folder). Configure it in Preferences → Hydrus.")));
         m_defaultSourceStack->addWidget(hydrusPageDefault);
+    }
+    if (current.genaiTab) {
+        auto *genaiPageDefault = new QWidget(this);
+        auto *genaiPageLay = new QVBoxLayout(genaiPageDefault);
+        genaiPageLay->setContentsMargins(0, 0, 0, 0);
+        genaiPageLay->addWidget(note(tr(
+            "New tabs open the GenAI library (its own genai.db and media "
+            "folder). Configure it in Preferences → GenAI.")));
+        m_defaultSourceStack->addWidget(genaiPageDefault);
     }
     m_defaultSourceStack->setCurrentIndex(m_defaultSource->currentIndex());
     connect(m_defaultSource, QOverload<int>::of(&QComboBox::currentIndexChanged),
@@ -1593,6 +1615,102 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
         "the tab explains why.")));
     hydrusPage->addWidget(hydrus);
     hydrusPage->addStretch(1);
+
+    // ── GenAI tab (local AI-generated image library, offline) ──
+    auto *genai = new QGroupBox(tr("AI-generated image library"), this);
+    auto *genaiLay = new QVBoxLayout(genai);
+    m_genaiTab = new QCheckBox(tr("Enable GenAI tab"), this);
+    m_genaiTab->setChecked(current.genaiTab);
+    m_genaiTab->setToolTip(
+        tr("Adds the GenAI tab to the plus menu, the welcome page and the "
+           "default-source picker. It reads embedded generation metadata from "
+           "PNG/JPEG/WebP files, extracts prompt tags and keeps its own "
+           "genai.db, media folder and sidecars. Off by default."));
+    connect(m_genaiTab, &QCheckBox::toggled, this,
+            &PrefsDialog::updateApplyState);
+    genaiLay->addWidget(m_genaiTab);
+    m_genaiExtractTags = new QCheckBox(
+        tr("Extract tags from the prompt"), this);
+    m_genaiExtractTags->setChecked(current.genaiExtractTags);
+    m_genaiExtractTags->setToolTip(
+        tr("Split positive prompts into booru-style tags and index every "
+           "prompt word for search. Negative prompts are kept in the "
+           "inspector but never become tags."));
+    connect(m_genaiExtractTags, &QCheckBox::toggled, this,
+            &PrefsDialog::updateApplyState);
+    genaiLay->addWidget(m_genaiExtractTags);
+    m_genaiUseVocabulary = new QCheckBox(
+        tr("Use the local tag vocabulary to categorise prompt tags"), this);
+    m_genaiUseVocabulary->setChecked(current.genaiUseVocabulary);
+    m_genaiUseVocabulary->setToolTip(
+        tr("Matches prompt phrases against tags.db, the Hydrus namespace "
+           "dictionary and manual tag overrides, so izumi konata can land "
+           "under Character when that tag is known. No network requests."));
+    connect(m_genaiUseVocabulary, &QCheckBox::toggled, this,
+            &PrefsDialog::updateApplyState);
+    genaiLay->addWidget(m_genaiUseVocabulary);
+    m_genaiReviewImport = new QCheckBox(
+        tr("Review extracted tags before saving imports"), this);
+    m_genaiReviewImport->setChecked(current.genaiReviewImport);
+    m_genaiReviewImport->setToolTip(
+        tr("On: every imported file opens a tag editor before anything is "
+           "copied into the GenAI library. Save all remaining automatically "
+           "skips the rest of the batch."));
+    connect(m_genaiReviewImport, &QCheckBox::toggled, this,
+            &PrefsDialog::updateApplyState);
+    genaiLay->addWidget(m_genaiReviewImport);
+
+    auto *genaiForm = new QFormLayout();
+    auto *genaiDirRow = new QHBoxLayout();
+    m_genaiDir = new QLineEdit(current.genaiDir, this);
+    m_genaiDir->setPlaceholderText(effectiveGenAiDir(current));
+    m_genaiDir->setToolTip(
+        tr("Folder for imported GenAI media (<sha256>.<ext> plus "
+           "<sha256>.json sidecars). Empty = <data>/genai."));
+    connect(m_genaiDir, &QLineEdit::textChanged, this,
+            &PrefsDialog::updateApplyState);
+    auto *genaiDirBrowse = new QPushButton(tr("Browse…"), this);
+    connect(genaiDirBrowse, &QPushButton::clicked, this, [this] {
+        const QString d = QFileDialog::getExistingDirectory(
+            this, tr("GenAI media folder"),
+            m_genaiDir->text().isEmpty() ? QDir::homePath()
+                                         : m_genaiDir->text());
+        if (!d.isEmpty())
+            m_genaiDir->setText(d);
+    });
+    genaiDirRow->addWidget(m_genaiDir, 1);
+    genaiDirRow->addWidget(genaiDirBrowse);
+    genaiForm->addRow(tr("Media folder:"), genaiDirRow);
+    auto *genaiDbRow = new QHBoxLayout();
+    m_genaiDb = new QLineEdit(current.genaiDb, this);
+    m_genaiDb->setPlaceholderText(effectiveGenAiDbPath(current));
+    m_genaiDb->setToolTip(
+        tr("GenAI tab database. Empty = <data>/genai.db. This is not "
+           "store.db or hydrus.db."));
+    connect(m_genaiDb, &QLineEdit::textChanged, this,
+            &PrefsDialog::updateApplyState);
+    auto *genaiDbBrowse = new QPushButton(tr("Browse…"), this);
+    connect(genaiDbBrowse, &QPushButton::clicked, this, [this] {
+        const QString f = QFileDialog::getSaveFileName(
+            this, tr("GenAI database"),
+            m_genaiDb->text().isEmpty() ? effectiveGenAiDbPath(m_result)
+                                        : m_genaiDb->text(),
+            tr("SQLite database (*.db)"));
+        if (!f.isEmpty())
+            m_genaiDb->setText(f);
+    });
+    genaiDbRow->addWidget(m_genaiDb, 1);
+    genaiDbRow->addWidget(genaiDbBrowse);
+    genaiForm->addRow(tr("Database:"), genaiDbRow);
+    genaiLay->addLayout(genaiForm);
+    genaiLay->addWidget(note(tr(
+        "Metadata readers cover PNG tEXt/zTXt/iTXt/eXIf, JPEG COM/EXIF and "
+        "WebP EXIF. Parsers: A1111/Forge/SD.Next/Fooocus/Civitai text, "
+        "NovelAI and ComfyUI. Other tools are kept as raw metadata. Nothing "
+        "is sent over the network, and GenAI media never enters favourites, "
+        "downloads or the Hydrus library.")));
+    genaiPage->addWidget(genai);
+    genaiPage->addStretch(1);
 
     // ── Booru manager: presets + user-added instances ──
     auto *acc = new QGroupBox(tr("Booru manager"), this);

@@ -380,6 +380,7 @@ public:
     // Hydrus posts are local library rows: no favourite/download/comment
     // toolbar concepts, so hide those buttons entirely.
     void setHydrusMode(bool on);
+    void setGenAiMode(bool on);
     void setDownloaded(bool downloaded); // green toggle when on disk
     // Status marks next to the title: AI-generated / favourited /
     // downloaded. Refreshed live while the viewer stays open.
@@ -538,6 +539,7 @@ private:
     // Hydrus tab posts render their native namespaces verbatim (no booru
     // taxonomy/merges, no favourite/download buttons).
     bool m_hydrusMode = false;
+    bool m_genaiMode = false;
     bool m_downloaded = false; // current post is on disk
     QPushButton *m_variantsBtn = nullptr; // parent/child family search
     QPushButton *m_commentsBtn = nullptr; // popup with the post's thread

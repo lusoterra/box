@@ -296,6 +296,11 @@ void MainWindow::handleDroppedLocalPaths(const QStringList &paths) {
         hydrus = box.addButton(tr("Add to Hydrus tab"),
                                QMessageBox::ActionRole);
     }
+    QPushButton *genai = nullptr;
+    if (m_settings.genaiTab) {
+        genai = box.addButton(tr("Add to GenAI tab"),
+                              QMessageBox::ActionRole);
+    }
     QPushButton *abort = box.addButton(tr("Abort"), QMessageBox::RejectRole);
     box.setDefaultButton(stray);
     box.exec();
@@ -303,6 +308,8 @@ void MainWindow::handleDroppedLocalPaths(const QStringList &paths) {
         importStrayFiles(files);
     else if (hydrus && box.clickedButton() == hydrus)
         importHydrusPaths(files, QString(), true);
+    else if (genai && box.clickedButton() == genai)
+        importGenAiPaths(files, QString());
     else if (box.clickedButton() == abort)
         statusBar()->showMessage(tr("Import cancelled"), 4000);
 }
@@ -713,6 +720,8 @@ void MainWindow::applyStrayTagUpdates(
     if (BrowserTab *t = currentTab()) {
         if (t->isHydrus) {
             loadHydrusTab(t);
+        } else if (t->isGenAi) {
+            loadGenAiTab(t);
         } else if (t->isFavourites || !t->isRemote) {
             if (!t->isFavourites)
                 t->localPosts = m_index.posts();

@@ -1258,6 +1258,38 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
     m_hydrusImportBtn->hide();
     m_hydrusRefreshBtn->hide();
     m_hydrusMissingBtn->hide();
+    // GenAI tab toolbar: import menu, metadata refresh, no-metadata filter.
+    m_genaiImportBtn = new QPushButton(tr("Import…"), this);
+    m_genaiImportBtn->setToolTip(
+        tr("Add PNG/JPEG/WebP files or a folder to the GenAI library"));
+    connect(m_genaiImportBtn, &QPushButton::clicked, this,
+            &MainWindow::showGenAiImportMenu);
+    m_genaiRefreshBtn = new QPushButton(tr("Refresh metadata"), this);
+    m_genaiRefreshBtn->setToolTip(
+        tr("Re-read embedded metadata for the selection (or the whole tab). "
+           "Manual tag edits are kept."));
+    connect(m_genaiRefreshBtn, &QPushButton::clicked, this, [this] {
+        QVector<Post> targets;
+        if (m_grid && m_grid->selectionModel()) {
+            for (const QModelIndex &i :
+                 m_grid->selectionModel()->selectedRows()) {
+                if (i.row() >= 0 && i.row() < m_current.size())
+                    targets.append(m_current.at(i.row()));
+            }
+        }
+        if (targets.isEmpty())
+            targets = m_current;
+        refreshGenAiMetadata(targets);
+    });
+    m_genaiNoMetaBtn = new QPushButton(tr("No metadata"), this);
+    m_genaiNoMetaBtn->setCheckable(true);
+    m_genaiNoMetaBtn->setToolTip(
+        tr("Show only imported files without recognised generation metadata"));
+    connect(m_genaiNoMetaBtn, &QPushButton::toggled, this,
+            &MainWindow::setGenAiNoMetaOnly);
+    m_genaiImportBtn->hide();
+    m_genaiRefreshBtn->hide();
+    m_genaiNoMetaBtn->hide();
     m_pageLabel = new QLabel(this);
     m_pageLabel->setStyleSheet(QStringLiteral("color:#4a5068;"));
     m_pageLabel->setToolTip(tr("Infinite scroll loads more as you reach the bottom"));
@@ -1279,7 +1311,10 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
         m_activeTags.clear();
         if (isBrowse())
             commitSearch();
-        else {
+        else if (BrowserTab *t = currentTab(); t && t->isGenAi) {
+            rebuildGenAiSidebar();
+            applyGenAiFilter();
+        } else {
             rebuildSidebar();
             applyFilter();
         }
@@ -1329,6 +1364,9 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
     omniLay->addWidget(m_hydrusImportBtn);
     omniLay->addWidget(m_hydrusRefreshBtn);
     omniLay->addWidget(m_hydrusMissingBtn);
+    omniLay->addWidget(m_genaiImportBtn);
+    omniLay->addWidget(m_genaiRefreshBtn);
+    omniLay->addWidget(m_genaiNoMetaBtn);
     omniLay->addWidget(aiBtn);
     omniLay->addWidget(m_downloadSelBtn);
     omniLay->addWidget(clearBtn);
@@ -1986,6 +2024,8 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
     connect(m_welcome, &WelcomePage::favTabRequested, this, &MainWindow::openFavTab);
     connect(m_welcome, &WelcomePage::hydrusTabRequested, this,
             &MainWindow::openHydrusTab);
+    connect(m_welcome, &WelcomePage::genaiTabRequested, this,
+            &MainWindow::openGenAiTab);
     connect(m_welcome, &WelcomePage::settingsRequested, this,
             &MainWindow::openPreferences);
     connect(m_welcome, &WelcomePage::statisticsRequested, this,

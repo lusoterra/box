@@ -114,6 +114,10 @@ void MainWindow::applyFilter() {
         applyHydrusFilter();
         return;
     }
+    if (BrowserTab *gt = currentTab(); gt && gt->isGenAi) {
+        applyGenAiFilter();
+        return;
+    }
     BrowserTab *t = currentTab();
     if (t && t->isFavourites) {
         // Client-side filter over the DB list (no index involved).

@@ -94,6 +94,8 @@ bool MainWindow::localPagingEnabled() const {
         return true;
     if (t->isHydrus)
         return false;
+    if (t->isGenAi)
+        return true;
     if (t->isRemote) {
         bool realSite = false;
         for (const QString &key : t->sites) {
@@ -256,6 +258,7 @@ void MainWindow::fillModel() {
     const BrowserTab *fillTab = currentTab();
     const bool favRows = fillTab && fillTab->isFavourites;
     const bool hydrusRows = fillTab && fillTab->isHydrus;
+    const bool genaiRows = fillTab && fillTab->isGenAi;
     {
         QSet<QString> seen;
         QVector<Post> unique;
@@ -284,7 +287,7 @@ void MainWindow::fillModel() {
     // downloaded/favourited marks below. The Hydrus tab has neither
     // concept and stays out of the favourites DB entirely.
     const QHash<QPair<QString, qint64>, QString> favLocal =
-        (m_favDb.isOpen() && !hydrusRows)
+        (m_favDb.isOpen() && !hydrusRows && !genaiRows)
             ? m_favDb.localPaths()
             : QHash<QPair<QString, qint64>, QString>();
     const auto favByPath = favKeysByPath(favLocal);
@@ -293,12 +296,13 @@ void MainWindow::fillModel() {
     // favourite does not), and the thumbnail queue + viewer copies below
     // must carry the same flag.
     for (Post &p : m_current)
-        p.downloaded = hydrusRows ? false : isPostDownloaded(p);
+        p.downloaded =
+            (hydrusRows || genaiRows) ? false : isPostDownloaded(p);
     // Origin badges only earn their space when the tab does not already
     // answer "where from?": a single-booru tab omits them, while
     // favourites, downloads/library tabs and multibooru tabs keep them.
-    // Hydrus is its own source: no booru badge at all.
-    bool showOrigin = !hydrusRows;
+    // Hydrus and GenAI are their own sources: no booru badge at all.
+    bool showOrigin = !hydrusRows && !genaiRows;
     if (const BrowserTab *tab = currentTab();
         tab && tab->isRemote && !tab->isFavourites) {
         // Exactly one site and no merged virtual source = plain
@@ -423,7 +427,7 @@ void MainWindow::fillModel() {
         if (!badgeFav.isNull())
             item->setData(badgeFav, Qt::UserRole + 10);
         item->setData(badgeKey, Qt::UserRole + 11);
-        item->setData(isAiPost(p), Qt::UserRole + 9); // grid "AI" chip
+        item->setData(isAiPost(p) && !genaiRows, Qt::UserRole + 9); // grid "AI" chip
         // Comments/annotations pills (parsed where the engine exposes
         // counts/stamps/flags; viewer meta ORs in on arrival).
         item->setData(p.hasComments || p.commentCount > 0, Qt::UserRole + 14);
@@ -431,9 +435,11 @@ void MainWindow::fillModel() {
         // Downloaded (under the download folder / linked favourite
         // file) and favourited marks, next to the AI chip. The Hydrus tab
         // has neither concept: imported media is simply there.
-        item->setData(!hydrusRows && isFavMarked(p, favLocal, favByPath),
+        item->setData(!hydrusRows && !genaiRows &&
+                          isFavMarked(p, favLocal, favByPath),
                       Qt::UserRole + 12);
-        item->setData(!hydrusRows && p.downloaded, Qt::UserRole + 13);
+        item->setData(!hydrusRows && !genaiRows && p.downloaded,
+                      Qt::UserRole + 13);
         item->setEditable(false);
         // The tooltip stays on the post page even after a download
         // links the row to disk; strays (no post URL) keep the file.

@@ -46,7 +46,8 @@ void MainWindow::openDedupDialog() {
             roots << canon;
     };
     BrowserTab *t = currentTab();
-    if (t && !t->isRemote && !t->isFavourites && !t->isHydrus) {
+    if (t && !t->isRemote && !t->isFavourites && !t->isHydrus &&
+        !t->isGenAi) {
         addRoot(t->root);
         src.currentRoot = t->root;
     }
@@ -91,6 +92,8 @@ void MainWindow::onDedupFilesDeleted(const QStringList &paths,
     BrowserTab *t = currentTab();
     if (t && t->isHydrus) {
         loadHydrusTab(t);
+    } else if (t && t->isGenAi) {
+        loadGenAiTab(t);
     } else if (t && !t->isRemote && !t->isFavourites) {
         const QString current = QDir(t->root).canonicalPath();
         for (const QString &root : affected) {

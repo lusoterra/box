@@ -242,10 +242,10 @@ void MainWindow::updateViewerBadges() {
     if (!m_viewer || !m_viewer->hasCurrent())
         return;
     const Post p = m_viewer->currentPost();
-    if (isHydrusTab()) {
-        // Hydrus rows are local library media: no favourite/download
+    if (isHydrusTab() || isGenAiTab()) {
+        // Hydrus/GenAI rows are local library media: no favourite/download
         // concepts to badge.
-        m_viewer->setStatusBadges(isAiPost(p), false, false);
+        m_viewer->setStatusBadges(isHydrusTab() && isAiPost(p), false, false);
         m_viewer->setFaved(false);
         m_viewer->setDownloaded(false);
         return;

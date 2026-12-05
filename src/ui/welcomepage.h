@@ -30,7 +30,8 @@ public:
     // → Home page) and gate the Hydrus button on Preferences → Hydrus.
     // Keys: resume, browse, favourites, downloads, hydrus, archive,
     // settings, statistics, about.
-    void setHomeButtons(const QSet<QString> &hidden, bool hydrusEnabled);
+    void setHomeButtons(const QSet<QString> &hidden, bool hydrusEnabled,
+                        bool genaiEnabled = false);
     // Custom background mascot (home page only); empty path hides it.
     // Animated pictures (GIF/WebP/APNG) play via QMovie.
     void setMascot(const QString &path);
@@ -50,6 +51,7 @@ signals:
     void favTabRequested();
     void downloadsRequested();
     void hydrusTabRequested();
+    void genaiTabRequested();
     void settingsRequested();
     void statisticsRequested();
     void aboutRequested();
@@ -81,12 +83,14 @@ private:
     QPushButton *m_favBtn = nullptr;
     QPushButton *m_dlBtn = nullptr;
     QPushButton *m_hydrusBtn = nullptr;
+    QPushButton *m_genaiBtn = nullptr;
     QPushButton *m_archiveBtn = nullptr;
     QPushButton *m_settingsBtn = nullptr;
     QPushButton *m_statsBtn = nullptr;
     QPushButton *m_aboutBtn = nullptr;
     QSet<QString> m_hiddenButtons;
     bool m_hydrusEnabled = false;
+    bool m_genaiEnabled = false;
     QString m_lastPlaceLabel;
     void updateHomeButtons();
     QLabel *m_mascot = nullptr;

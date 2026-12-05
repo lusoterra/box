@@ -79,6 +79,12 @@ private slots:
         s.deleteUnfavs = true;
         s.hideAi = true;
         s.wallAutoPopup = false;
+        s.genaiTab = true;
+        s.genaiDir = QStringLiteral("/pics/genai");
+        s.genaiDb = QStringLiteral("/pics/genai.db");
+        s.genaiExtractTags = false;
+        s.genaiUseVocabulary = false;
+        s.genaiReviewImport = false;
         s.customBucketMap.insert(QStringLiteral("series"), QStringLiteral("copyright"));
         s.tagCategoryMerges.append(
             {QStringLiteral("soy"), {QStringLiteral("*")},
@@ -167,6 +173,12 @@ private slots:
         QVERIFY(back.deleteUnfavs);
         QVERIFY(back.hideAi);
         QVERIFY(!back.wallAutoPopup);
+        QVERIFY(back.genaiTab);
+        QCOMPARE(back.genaiDir, QStringLiteral("/pics/genai"));
+        QCOMPARE(back.genaiDb, QStringLiteral("/pics/genai.db"));
+        QVERIFY(!back.genaiExtractTags);
+        QVERIFY(!back.genaiUseVocabulary);
+        QVERIFY(!back.genaiReviewImport);
         QCOMPARE(back.customBucketMap.value(QStringLiteral("series")), QStringLiteral("copyright"));
         QCOMPARE(back.tagCategoryMerges, s.tagCategoryMerges);
         QCOMPARE(back.customTagCategories, s.customTagCategories);

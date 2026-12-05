@@ -177,7 +177,8 @@ void MainWindow::maybeClassifyBrowse(BrowserTab *t) {
     // category-less tags (LOSN rows, flat API blobs) that live in
     // `untyped` until a verdict exists. Manual overrides apply even when
     // automatic classification is off (they need no network).
-    if (!t || (!t->isRemote && !t->isFavourites) || t->isHydrus)
+    if (!t || (!t->isRemote && !t->isFavourites) || t->isHydrus ||
+        t->isGenAi)
         return;
     const bool autoOn = classifyAutoEnabled(m_settings);
     const QString backend = classifyBackendKey(m_settings.classifyBackend);

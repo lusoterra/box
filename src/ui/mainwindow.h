@@ -2,6 +2,7 @@
 
 #include "flowlayout.h"
 #include "favdb.h"
+#include "genaistore.h"
 #include "hydrusstore.h"
 #include "index.h"
 #include "remotesource.h"
@@ -98,6 +99,10 @@ struct BrowserTab {
     // folder), never a booru session and never the main favourites DB.
     bool isHydrus = false;
     bool hydrusOnlyMissing = false; // "Not on Hydrus" grid filter
+    // GenAI tab: isolated local AI-generated image library (genai.db +
+    // its own media folder), never a booru session and never Hydrus.
+    bool isGenAi = false;
+    bool genaiOnlyNoMeta = false; // "No metadata" grid filter
     QString root;              // local
     QStringList sites;         // remote site keys
     QStringList activeTags;
@@ -526,6 +531,34 @@ private slots:
     void setHydrusMissingOnly(bool on);
     void startNextHydrusGallery();
     void finishHydrusGallery();
+    // ── GenAI tab ──────────────────────────────────────────────
+    void openGenAiTab();
+    bool isGenAiTab();
+    bool ensureGenAiDb();
+    void loadGenAiTab(BrowserTab *t);
+    void rebuildGenAiSidebar();
+    void applyGenAiFilter();
+    void showGenAiImportMenu();
+    void importGenAiFiles();
+    void importGenAiFolder();
+    void importGenAiPaths(const QStringList &paths, const QString &source);
+    void startGenAiReview();
+    void commitGenAiApproved();
+    void finishGenAiImport();
+    void maybeScanGenAiOrphans(bool force = false);
+    void showGenAiGridMenu(const QPoint &pos);
+    void showGenAiViewerMenu(const Post &post, const QPoint &globalPos);
+    void deleteGenAiPosts(const QVector<Post> &posts);
+    void editGenAiTags(const QVector<Post> &posts);
+    void refreshGenAiMetadata(const QVector<Post> &posts);
+    GenAiStore::Record genAiRecordFor(const Post &p) const;
+    void showGenAiSuggestions(const QString &prefix);
+    void setGenAiNoMetaOnly(bool on);
+    void showGenAiMetadata(const Post &post);
+    void recategorizeGenAiTag(const QString &tag, const QString &bucket);
+    GenAiTags::Vocabulary genAiVocabulary();
+    GenAiTags::Options genAiTagOptions() const;
+    QString genAiSummary(const GenAi::Metadata &m) const;
     // ── LAN sharing ────────────────────────────────────────────
     void openShareDialog(); // LIVE badge: keep the remembered mode
     void openShareDialogApiOnly(); // Tools: Danbooru API only
@@ -865,6 +898,30 @@ private:
     QPushButton *m_hydrusRefreshBtn = nullptr;
     QPushButton *m_hydrusMissingBtn = nullptr;
     QPushButton *m_aiBtn = nullptr;
+    // GenAI tab: isolated DB, import/review state.
+    GenAiStore::Db m_genaiDb;
+    bool m_genaiOrphanScanDone = false;
+    QFutureWatcher<QVector<GenAiStore::Record>> *m_genaiOrphanWatcher =
+        nullptr;
+    QFutureWatcher<QVector<GenAiStore::StagedFile>> *m_genaiStageWatcher =
+        nullptr;
+    QFutureWatcher<QVector<GenAiStore::CommittedFile>> *m_genaiCommitWatcher =
+        nullptr;
+    QProgressDialog *m_genaiProgress = nullptr;
+    QVector<GenAiStore::StagedFile> m_genaiStaged;
+    QVector<GenAiStore::StagedFile> m_genaiApproved;
+    int m_genaiReviewIndex = 0;
+    bool m_genaiAutoApprove = false;
+    int m_genaiImportNew = 0;
+    int m_genaiImportDup = 0;
+    int m_genaiImportSkip = 0;
+    int m_genaiImportFail = 0;
+    int m_genaiImportNoMeta = 0;
+    QString m_genaiImportSource;
+    QString m_genaiImportDir;
+    QPushButton *m_genaiImportBtn = nullptr;
+    QPushButton *m_genaiRefreshBtn = nullptr;
+    QPushButton *m_genaiNoMetaBtn = nullptr;
     // Read-only LAN sharing state.
     ShareServer *m_shareServer = nullptr;
     std::shared_ptr<const ShareCatalog> m_shareCatalog;

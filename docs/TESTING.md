@@ -86,8 +86,26 @@ the dialog, scans exact copies, and exercises archive + Hydrus deletion
   Gelbooru, Nuuru), the known-hostname fast path (zero fetches, scheme-
   less input, Szuru `/booru` subpath) plus the unknown-host case.
 
-## Ugoira originals
+## GenAI metadata + tags
 
+- `test_genaimetadata` builds synthetic PNG tEXt/zTXt/iTXt, JPEG
+  COM/EXIF and WebP EXIF files in memory and checks A1111, NovelAI and
+  ComfyUI parsing, dimensions, LoRAs, character prompts, empty/unrecognised
+  and corrupt inputs.
+- `test_genaitags` covers attention/weight stripping, explicit
+  `artist:`/`character:` namespaces, multiword vocabulary matching,
+  model/lora tokens, negative-prompt exclusion, dedupe and search-only
+  prompt words.
+- `test_genaistore` covers `genai.db` insert/update/remove, manual tag
+  preservation, `Record::toPost` buckets/search tokens and the
+  `<sha256>.json` sidecar round-trip.
+- `test_gridwindow::genaiTabStaysIsolated` seeds `genai.db` + media,
+  opens the tab, checks the MODEL/CHARACTER/GENERAL sidebar, icon, No
+  metadata filter and that no favourite row is created.
+  `genaiImportCopiesApprovedFile` imports a synthetic A1111 PNG with
+  review off, then checks the copied media, sidecar, DB metadata and tags.
+
+## Ugoira originals
 - `test_ugoira` covers detection, `animation.json` delays, eager unzip
   and encode, plus the online viewer's lazy `listFrames`/`decodeFrame`
   path (one frame decoded at a time) and the no-JSON 83 ms fallback

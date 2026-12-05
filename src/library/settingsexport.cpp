@@ -251,6 +251,14 @@ QJsonObject exportJson(const AppSettings &s, const QVector<Post> &favs) {
     hydrus[QStringLiteral("minTagPosts")] = s.hydrusMinTagPosts;
     hydrus[QStringLiteral("dropUnknownTags")] = s.hydrusDropUnknownTags;
     o[QStringLiteral("hydrus")] = hydrus;
+    QJsonObject genai;
+    genai[QStringLiteral("tab")] = s.genaiTab;
+    genai[QStringLiteral("mediaDir")] = s.genaiDir;
+    genai[QStringLiteral("dbPath")] = s.genaiDb;
+    genai[QStringLiteral("extractTags")] = s.genaiExtractTags;
+    genai[QStringLiteral("useVocabulary")] = s.genaiUseVocabulary;
+    genai[QStringLiteral("reviewImport")] = s.genaiReviewImport;
+    o[QStringLiteral("genai")] = genai;
     QJsonObject dedup;
     dedup[QStringLiteral("allowArchiveDelete")] = s.dedupAllowArchiveDelete;
     o[QStringLiteral("dedup")] = dedup;
@@ -452,6 +460,23 @@ bool importJson(const QJsonObject &o, AppSettings *s, QVector<Post> *favs,
     if (hydrus.contains(QStringLiteral("dropUnknownTags")))
         s->hydrusDropUnknownTags =
             hydrus.value(QStringLiteral("dropUnknownTags")).toBool();
+
+    const QJsonObject genai = o.value(QStringLiteral("genai")).toObject();
+    if (genai.contains(QStringLiteral("tab")))
+        s->genaiTab = genai.value(QStringLiteral("tab")).toBool();
+    if (genai.contains(QStringLiteral("mediaDir")))
+        s->genaiDir = genai.value(QStringLiteral("mediaDir")).toString();
+    if (genai.contains(QStringLiteral("dbPath")))
+        s->genaiDb = genai.value(QStringLiteral("dbPath")).toString();
+    if (genai.contains(QStringLiteral("extractTags")))
+        s->genaiExtractTags =
+            genai.value(QStringLiteral("extractTags")).toBool();
+    if (genai.contains(QStringLiteral("useVocabulary")))
+        s->genaiUseVocabulary =
+            genai.value(QStringLiteral("useVocabulary")).toBool();
+    if (genai.contains(QStringLiteral("reviewImport")))
+        s->genaiReviewImport =
+            genai.value(QStringLiteral("reviewImport")).toBool();
     const QJsonObject dedup = o.value(QStringLiteral("dedup")).toObject();
     if (dedup.contains(QStringLiteral("allowArchiveDelete")))
         s->dedupAllowArchiveDelete =

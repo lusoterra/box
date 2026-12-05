@@ -41,7 +41,8 @@ opens the default source: online default boorus, the chosen local
 archive, or the Hydrus tab), `Favourites`
 (filled heart icon), `Downloads` (download icon; the online-booru Downloads view),
 `Hydrus` (only when the Hydrus tab is enabled under Preferences →
-Hydrus), `Open archive` (folder picker for a read-only gallery-dl/LOSN
+Hydrus), `GenAI` (only when the GenAI tab is enabled under Preferences →
+GenAI), `Open archive` (folder picker for a read-only gallery-dl/LOSN
 archive), and a compact row: `Settings` (Preferences), `Statistics` (Info
 → Statistics report) and `Info` (About Box) - plus the `Always load
 last session on
@@ -318,7 +319,8 @@ Copyright, General, Meta, then native categories from unusual boorus.
 
 ## 09-plus-menu - ＋ new-tab picker (`showPlusMenu`)
 `Home`, `Favourites`, `Downloads` (the online-booru Downloads view), `Hydrus` (only when the
-Hydrus tab is enabled in Preferences → Hydrus), then one entry per saved local archive (archive icon;
+Hydrus tab is enabled in Preferences → Hydrus), `GenAI` (only when the
+GenAI tab is enabled in Preferences → GenAI), then one entry per saved local archive (archive icon;
 added in Preferences → Library, each opens in its own tab), then `Open
 view-only folder…` (always: the read-only gallery-dl/LOSN archive browser;
 the optional `Open local folder…` entry follows when enabled in
@@ -565,6 +567,18 @@ answer that). `Also mask tags with no Hydrus count` controls tags hydd
 reports as undefined. If the extension is disabled/missing/building, tags
 are kept unmasked and the tab says so. Manual edits are never masked.
 
+## 15c-prefs-genai - Preferences → GenAI (fan icon)
+`Enable GenAI tab` (off by default) adds the `GenAI` entry to the `＋`
+menu, the welcome quick actions and the Default source picker. `Extract
+tags from the prompt`, `Use the local tag vocabulary to categorise prompt
+tags` (tags.db + Hydrus namespaces + manual overrides, no network) and
+`Review extracted tags before saving imports` (on by default: one tag
+editor per file, with `Save all remaining automatically`). `Media folder`
+and `Database` override `<data>/genai` and `<data>/genai.db`. The note
+lists the readers (PNG/JPEG/WebP EXIF/text) and parsers (A1111 family,
+NovelAI, ComfyUI); GenAI media never enters favourites, downloads or the
+Hydrus library.
+
 ## 15-prefs-tags - Preferences → Taxonomies
 `Automatic tag categorization`: backend combo (`Off (no requests)`,
 `Hydrus tags (local, offline)`, `Danbooru`, `Gelbooru`, `Safebooru`,
@@ -754,6 +768,26 @@ missing from the DB are indexed untagged on open. If counts are
 unavailable (official client/PTR, extension disabled, or still building),
 every fetched tag is kept and the status bar/summary explains that
 masking was skipped.
+
+## 21b-genai-tab - GenAI library tab (`mainwindow_genai.cpp`)
+Grid of imported AI-generated images (`genai.db` + `<data>/genai/`).
+Toolbar: `Import…` (`Add files…`, `Add folder…`, `Scan media folder for
+new files`), `Refresh metadata` (selection, else the whole tab; manual tag
+edits survive), `No metadata` filter, sort box and post count. The
+rating/category/media pickers, `Boorus…`, download and AI buttons are
+hidden. Imports stage hash+parse first; every new file opens `Review AI
+tags` with the prompt preview, MODEL/LORA/ARTIST/CHARACTER/COPYRIGHT/
+GENERAL/META boxes, `Re-extract automatic tags`, `Save`, `Skip file`,
+`Cancel import` and `Save all remaining automatically`. Nothing is copied
+until approved. Approved files land as `<sha256>.<ext>` with a
+`<sha256>.json` sidecar. Sidebar sections are MODEL, LORA, ARTIST,
+CHARACTER, COPYRIGHT, GENERAL, META and any other prompt namespace.
+Right-click a card or the open post: `View AI metadata…` (summary,
+prompts with Copy, tags, raw JSON), `Edit AI tags…`, `Refresh AI
+metadata`, `Delete from disk…` (Box's copy + sidecar + row only), `Show in
+folder`, `Copy file path`, `Copy file (clipboard)`, `Open file`. The
+viewer hides favourite/download/comment/refresh actions and shows MODEL/
+LORA groups; no notes/comments are fetched.
 
 ## 22-lan-sharing - Share library on LAN (`sharedialog`, `shareserver.cpp`)
 `Tools → Share library on LAN (API only)…` or `… (browser gallery +

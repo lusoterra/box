@@ -92,7 +92,8 @@ void MainWindow::openShareDialogWithMode(bool webUi) {
     // picker when nothing was remembered yet.
     QStringList openLocalRoots;
     for (const BrowserTab *t : m_tabs) {
-        if (!t || t->isRemote || t->isFavourites || t->isHydrus)
+        if (!t || t->isRemote || t->isFavourites || t->isHydrus ||
+            t->isGenAi)
             continue;
         const QString root = t->root.trimmed();
         if (root.isEmpty())

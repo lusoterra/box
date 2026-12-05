@@ -15,6 +15,7 @@
 // rows are pruned on open (aliases/empties reported with count 0 never
 // complete a search; anything real is re-reported with its count).
 #include <QSet>
+#include <QHash>
 #include <QString>
 #include <QVector>
 
@@ -49,6 +50,9 @@ public:
     // never belongs in a completion list).
     QVector<CachedTag> suggest(const QString &prefix, int limit,
                                const QSet<QString> &favTags = {}) const;
+    // Whole vocabulary (tag -> bucket), for local prompt tag matching.
+    // `minCount` drops rare rows from noisy tag APIs; 0 keeps everything.
+    QHash<QString, QString> bucketMap(int minCount = 0) const;
     int size() const; // stored rows (tests / status)
 
     static QString dbPath(const QString &dataDir);

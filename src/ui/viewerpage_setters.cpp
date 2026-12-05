@@ -114,6 +114,16 @@ void ViewerPage::setHydrusMode(bool on) {
     m_refreshBtn->setVisible(!on);
 }
 
+void ViewerPage::setGenAiMode(bool on) {
+    m_genaiMode = on;
+    if (on) {
+        m_favBtn->setVisible(false);
+        m_downloadBtn->setVisible(false);
+        m_commentsBtn->setVisible(false);
+        m_refreshBtn->setVisible(false);
+    }
+}
+
 void ViewerPage::setDownloaded(bool downloaded) {
     m_downloaded = downloaded;
     // Keep the snapshot's cache-policy hint in sync: a post downloaded

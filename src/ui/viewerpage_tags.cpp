@@ -31,6 +31,10 @@ QString hydrusNamespaceBucket(const QString &ns) {
         return QStringLiteral("species");
     if (n == QStringLiteral("rating"))
         return QStringLiteral("rating");
+    if (n == QStringLiteral("model"))
+        return QStringLiteral("model");
+    if (n == QStringLiteral("lora"))
+        return QStringLiteral("lora");
     if (n == QStringLiteral("meta") || n == QStringLiteral("title") ||
         n == QStringLiteral("filename") || n == QStringLiteral("source"))
         return QStringLiteral("meta");
@@ -80,6 +84,36 @@ void ViewerPage::renderTags() {    if (m_row < 0 || m_row >= m_posts.size())
         auto *l = new QLabel(tr("No metadata"), this);
         l->setStyleSheet(QStringLiteral("color:#4a5068;"));
         m_tagLayout->addWidget(l);
+    } else if (m_genaiMode) {
+        // AI library: MODEL and LORA lead, then the classic buckets. The
+        // booru classifier/merge rules never rewrite these.
+        const auto add = [this, &p](const QString &label, const QString &ns,
+                                    const QString &blob) {
+            if (blob.trimmed().isEmpty())
+                return;
+            QString bucket = hydrusNamespaceBucket(ns);
+            addTagGroup(m_tagLayout, label, blob,
+                        UiIcons::tagBucketColor(bucket).name());
+        };
+        add(tr("Model"), QStringLiteral("model"),
+            p.customTags.value(QStringLiteral("model")).join(u' '));
+        add(tr("LoRA"), QStringLiteral("lora"),
+            p.customTags.value(QStringLiteral("lora")).join(u' '));
+        add(tr("Artist"), QStringLiteral("artist"), p.tagsArtist);
+        add(tr("Character"), QStringLiteral("character"), p.tagsCharacter);
+        add(tr("Copyright"), QStringLiteral("copyright"), p.tagsCopyright);
+        add(tr("General"), QString(), p.tagsGeneral);
+        add(tr("Meta"), QStringLiteral("meta"), p.tagsMeta);
+        for (auto it = p.customTags.begin(); it != p.customTags.end(); ++it) {
+            if (it.key() == QStringLiteral("model") ||
+                it.key() == QStringLiteral("lora") || it.value().isEmpty())
+                continue;
+            addTagGroup(m_tagLayout, hydrusNamespaceLabel(it.key()),
+                        it.value().join(u' '),
+                        UiIcons::tagBucketColor(
+                            hydrusNamespaceBucket(it.key()))
+                            .name());
+        }
     } else if (m_hydrusMode) {
         // Native Hydrus namespaces, exactly as stored. The booru
         // classifier, custom categories and merge rules never apply here.

@@ -142,7 +142,9 @@ void MainWindow::categorizeTagManually(const QString &tag,
     m_settings.manualTagTypes.insert(clean, bucket);
     saveSettings(m_settings);
     BrowserTab *t = currentTab();
-    if (t && !t->isHydrus) {
+    if (t && t->isGenAi) {
+        recategorizeGenAiTag(tag, bucket);
+    } else if (t && !t->isHydrus) {
         QHash<QString, QString> one;
         one.insert(clean, bucket);
         applyManualBuckets(t, one, false);

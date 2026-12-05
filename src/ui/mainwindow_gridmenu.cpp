@@ -153,6 +153,10 @@ void MainWindow::showGridMenu(const QPoint &pos) {
         showHydrusGridMenu(pos);
         return;
     }
+    if (BrowserTab *gt = currentTab(); gt && gt->isGenAi) {
+        showGenAiGridMenu(pos);
+        return;
+    }
     const QModelIndex clicked = m_grid->indexAt(pos);
     if (!clicked.isValid() || clicked.row() < 0 ||
         clicked.row() >= m_current.size())

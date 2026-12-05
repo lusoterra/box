@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(Box VERSION 0.27.0 LANGUAGES C CXX)
+project(Box VERSION 0.28.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -12,6 +12,9 @@ add_executable(box
     src/main.cpp
     src/applog.cpp
     src/library/metaparser.cpp
+    src/library/genaimetadata.cpp
+    src/library/genaitags.cpp
+    src/library/genaistore.cpp
     src/library/scanner.cpp
     src/library/cache.cpp
     src/library/cachejanitor.cpp
@@ -98,6 +101,8 @@ add_executable(box
     src/ui/straydialog.cpp
     src/ui/hydrusdialog.cpp
     src/ui/hydrustagdialog.cpp
+    src/ui/genaitagdialog.cpp
+    src/ui/genaimetadatadialog.cpp
     src/ui/sharedialog.cpp
     src/ui/mainwindow.cpp
     src/ui/mainwindow_gridmenu.cpp
@@ -128,6 +133,7 @@ add_executable(box
     src/ui/mainwindow_close.cpp
     src/ui/mainwindow_misc2.cpp
     src/ui/mainwindow_hydrus.cpp
+    src/ui/mainwindow_genai.cpp
     src/ui/mainwindow_share.cpp
     src/ui/mainwindow_dedup.cpp
     src/ui/dedupdialog.cpp

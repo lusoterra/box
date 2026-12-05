@@ -92,11 +92,12 @@ void MainWindow::showViewer(int row) {
         if (BrowserTab *t = currentTab())
             t->viewerKey = viewerKeyFor(m_current.at(row));
     const bool hydrusTab = currentTab() && currentTab()->isHydrus;
+    const bool genaiTab = currentTab() && currentTab()->isGenAi;
     // Favourites rows keep isRemote; their downloaded sidecars are only
     // reachable through the DB link. Hand the viewer "site#id" -> path so
     // cached notes work regardless of which tab opened the post. The
     // Hydrus tab is independent: do not even read the favourites DB.
-    if (m_viewer && m_favDb.isOpen() && !hydrusTab) {
+    if (m_viewer && m_favDb.isOpen() && !hydrusTab && !genaiTab) {
         QHash<QString, QString> idx;
         const auto paths = m_favDb.localPaths();
         for (auto it = paths.begin(); it != paths.end(); ++it) {
@@ -111,7 +112,11 @@ void MainWindow::showViewer(int row) {
     m_viewer->showThumbPreview(
         qvariant_cast<QPixmap>(m_model->data(idx, Qt::DecorationRole)));
     m_viewer->setPosts(m_current);
-    m_viewer->setHydrusMode(currentTab() && currentTab()->isHydrus);
+    m_viewer->setHydrusMode(hydrusTab);
+    if (genaiTab)
+        m_viewer->setGenAiMode(true);
+    else
+        m_viewer->setGenAiMode(false);
     m_viewer->showRow(row);
     if (row >= 0 && row < m_current.size()) {
         const Post &p = m_current[row];
@@ -120,11 +125,11 @@ void MainWindow::showViewer(int row) {
         // a fav+downloaded post as downloaded-only in the viewer.
         const auto favLocal = m_favDb.localPaths();
         const auto byPath = favKeysByPath(favLocal);
-        m_viewer->setFaved(!hydrusTab && m_favDb.isOpen() &&
+        m_viewer->setFaved(!hydrusTab && !genaiTab && m_favDb.isOpen() &&
                            isFavMarked(p, favLocal, byPath));
         updateViewerBadges();
         const QString reason = refreshReason(p);
-        m_viewer->setRefreshable(reason.isEmpty(), reason);
+        m_viewer->setRefreshable(!genaiTab && reason.isEmpty(), reason);
     }
     if (m_omniBar)
         m_omniBar->setVisible(false);
@@ -230,6 +235,10 @@ void MainWindow::showViewerContextMenu(const Post &post,
                                        const QPoint &globalPos) {
     if (BrowserTab *ht = currentTab(); ht && ht->isHydrus) {
         showHydrusViewerMenu(post, globalPos);
+        return;
+    }
+    if (BrowserTab *gt = currentTab(); gt && gt->isGenAi) {
+        showGenAiViewerMenu(post, globalPos);
         return;
     }
     QMenu menu(this);

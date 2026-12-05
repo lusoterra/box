@@ -340,6 +340,20 @@ instead of just exiting).
     `splitTag`, `groupByNamespace`, `fileNameForHash`, `maskTagsByCounts`;
     `Record::toPost` builds the grid/viewer row (namespaced + stripped
     search tokens, `customTags` per namespace). No foreign store is read.
+  - `genaimetadata.h/.cpp`: embedded generation metadata readers/parsers
+    for the GenAI tab. PNG tEXt/zTXt/iTXt/eXIf, JPEG COM/EXIF, WebP EXIF;
+    A1111 text family, NovelAI JSON and ComfyUI graph. Independent C++
+    implementation of the formats documented by sd-metadata (MIT, reference
+    only). `Result` keeps the raw entries/JSON even when unrecognised.
+  - `genaitags.h/.cpp`: prompt -> tags heuristics. Attention/weight
+    stripping, explicit `artist:`/`character:`/`series:`/`meta:` namespaces,
+    longest n-gram matching against `tags.db` + `hydrus.db` namespace
+    dictionary + manual tag overrides. `TagSet` splits model/lora/classic/
+    custom groups and emits search-only prompt words + `software:`,
+    `model:`, `sampler:`, `steps:`, `cfg:`, `seed:` tokens.
+  - `genaistore.h/.cpp`: GenAI tab's isolated `genai.db` + `<sha256>.json`
+    sidecars. SHA-256-keyed rows with parsed metadata, tags, search tokens,
+    `manual_override`; orphan scan/filename helpers and `Record::toPost`.
 - `tagcategories.h`: per-booru category merge/rename rules
   (`TagCategoryMerge`, source aliases + classic/custom target); consumed
   by the browse sidebar, filter pills and viewer tag groups.
@@ -363,6 +377,14 @@ instead of just exiting).
     Box's `<hydrus>/<sha256>.<ext>` copy plus the `hydrus.db` row (path-
     checked to the Hydrus media folder); the Hydrus client library is
     untouched.
+  - GenAI tab: `BrowserTab::isGenAi`, activation/import pipeline in
+    `mainwindow_genai.cpp` (files/folder/drag-drop, SHA-256 staging,
+    per-file tag review before copying, `genai.db` + `<data>/genai/`,
+    sidecars, Refresh metadata, No metadata filter, Delete). Local paging,
+    own sidebar (MODEL/LORA/classic buckets), suggestions, no network, no
+    favourites/downloads/comments. `GenAiTagDialog` reviews/edits tags;
+    `GenAiMetadataDialog` shows parameters, prompts, tags and raw JSON.
+    Viewer `setGenAiMode` hides booru actions and shows MODEL/LORA groups.
   - LAN sharing: `Tools → Share library on LAN (API only)…` / `… (browser
     gallery + API)…` opens `sharedialog` (source checkboxes, web toggle,
     bind/port, copy URL, open in browser, Start/Restart/Refresh/Stop);
@@ -659,6 +681,27 @@ instead of just exiting).
     or not) so they can be retried later. Files already in the media
     folder without a row are indexed in a worker (hash-trusting
     `<sha256>.<ext>` names) and appear untagged.
+- GenAI tab (`mainwindow_genai.cpp`):
+  - The plus menu/welcome/default-source open it only when `genai/tab` is
+    on. It uses `genai.db` (default `<data>/genai.db`) and a media folder
+    (default `<data>/genai`); neither is `store.db`, `hydrus.db`,
+    `downloads/` nor the scan cache. No network action is taken.
+  - Import stages SHA-256 + parsed metadata + extracted tags first; every
+    new file is reviewed in `GenAiTagDialog` before any bytes are copied
+    (`Save all remaining automatically` skips the rest). Approved files
+    copy as `<sha256>.<ext>` (`.part` -> rename) and write
+    `<sha256>.json`; orphans in the media folder are indexed in a worker.
+  - Parsing: `GenAi::parseFile` (PNG tEXt/zTXt/iTXt/eXIf, JPEG COM/EXIF,
+    WebP EXIF; A1111 family, NovelAI, ComfyUI). Unknown tools stay as raw
+    metadata. Tags: `GenAiTags::extract` with local vocabulary (tags.db,
+    hydrus namespace dictionary, manual overrides), explicit prompt
+    namespaces, model/lora groups and search-only prompt words.
+  - `genai.db` rows drive the local-paged grid, MODEL/LORA/classic sidebar,
+    suggestions and viewer groups. `Refresh AI metadata` re-reads the file
+    and regenerates automatic tags but keeps `manual_override` tags.
+    `Edit AI tags…` writes manual tags + sidecar; `No metadata` filters
+    rows without a successful parse. Delete removes only Box's copy,
+    sidecar and DB row.
 - LAN sharing (`mainwindow_share.cpp`, `shareserver.cpp`):
   - Sources: Hydrus tab rows, the downloads folder, favourites, and/or
     any number of read-only local archive folders. They merge into one
@@ -756,7 +799,7 @@ leaves only the pointer stub.
 | Kind    | Path | Notes |
 |---|---|---|
 | Config  | `~/.config/box/settings.ini` (+ `.bak` last-good backup, `.tmp` stage) | all keys below; `boorus/*` registry; atomic tmp+rename writes |
-| Data    | `~/.local/share/box/` (or `storage/dataDir`) | `store.db` favs, `hydrus.db` + `hydrus/` (isolated Hydrus tab), `tag_types.db` verdicts, `downloads/`, `download_queue.db` unfinished download journal, `session.lock`, `box.log[.1-.3]` rotating logs + `box-crash.log` signal report and `box-crash-maps.log` (module offsets), (`src/applog.cpp`) (`settings.h:122-167`, `main.cpp:112`) |
+| Data    | `~/.local/share/box/` (or `storage/dataDir`) | `store.db` favs, `hydrus.db` + `hydrus/` (isolated Hydrus tab), `genai.db` + `genai/` (isolated AI-generated library + sidecars), `tag_types.db` verdicts, `downloads/`, `download_queue.db` unfinished download journal, `session.lock`, `box.log[.1-.3]` rotating logs + `box-crash.log` signal report and `box-crash-maps.log` (module offsets), (`src/applog.cpp`) (`settings.h:122-167`, `main.cpp:112`) |
 | Cache   | `~/.cache/box/` (`appCacheDir`, `settings.cpp:15`) | `roots/` scan index, `thumbs/`, full-image cache, `share-thumbs/`, `cache.db`; `clearIndexCache()` drops `roots/` only. Media deletes go through `CacheJanitor::purgeMedia()` (SFW-only keeps provably SFW entries; everything removes `thumbs/`+`full/`) and never touch favourites, downloads, or the scan index. SFW-only still caches explicitly downloaded media (`Post::downloaded`); a favourite with no downloaded file stays filtered. |
 
 Key `settings.ini` groups: `cache/` (index, mode=all|sfw|none, full, limitMB,
@@ -777,6 +820,8 @@ Startup safeguard (`main.cpp`): if a configured `storage/dataDir`, `cache/dir`, 
 page), `grid/`, `viewer/`,
 `hydrus/` (`enabled`, `url`, `accessKey`, `proxy`, `mediaDir`, `dbPath`,
 `minTagPosts`, `dropUnknownTags`; read-only lookups + the isolated tab),
+`genai/` (`tab`, `mediaDir`, `dbPath`, `extractTags`, `useVocabulary`,
+`reviewImport`; isolated AI-generated image library + sidecars),
 `share/` (`bind`, `port`, `hydrus`, `downloads`, `favourites`,
 `localFolder`, `folder`; read-only LAN API), `dedup/allowArchiveDelete`
 (default off; archive duplicate cleanup).

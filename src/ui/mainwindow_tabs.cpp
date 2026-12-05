@@ -101,7 +101,7 @@ void MainWindow::saveCurrentTab() {
     if (hi >= 0)
         t->scrollRow = lo; // keep the old position if the model was empty
     if (!t->isRemote) {
-        if (!t->isFavourites && !t->isHydrus)
+        if (!t->isFavourites && !t->isHydrus && !t->isGenAi)
             t->localPosts = m_index.posts();
         // else: favourites list is DB-owned (re-listed on activation);
         // overwriting it here is what made new favourites vanish on tab
@@ -152,15 +152,18 @@ void MainWindow::stageTabs() {
         AppSettings::SavedTab &lp = m_settings.lastPlace;
         const bool dlTab = c->isRemote && c->sites.contains(kSrcDownloads);
         lp.kind = c->isHydrus ? QStringLiteral("hydrus")
-                              : (c->isFavourites ? QStringLiteral("favs")
-                                                 : (dlTab
-                                                        ? QStringLiteral(
-                                                              "downloads")
-                                                        : (c->isRemote
-                                                               ? QStringLiteral(
-                                                                     "browse")
-                                                               : QStringLiteral(
-                                                                     "local"))));
+                              : (c->isGenAi
+                                     ? QStringLiteral("genai")
+                                     : (c->isFavourites
+                                            ? QStringLiteral("favs")
+                                            : (dlTab
+                                                   ? QStringLiteral(
+                                                         "downloads")
+                                                   : (c->isRemote
+                                                          ? QStringLiteral(
+                                                                "browse")
+                                                          : QStringLiteral(
+                                                                "local")))));
         lp.root = c->isRemote ? QString() : c->root;
         lp.sites = (c->isRemote && !dlTab) ? realBooruSites(c->sites)
                                            : QStringList();
@@ -170,6 +173,7 @@ void MainWindow::stageTabs() {
         lp.category = c->category;
         lp.sort = c->sort;
         lp.hydrusOnlyMissing = c->hydrusOnlyMissing;
+        lp.genaiOnlyNoMeta = c->genaiOnlyNoMeta;
         lp.viewerKey = c->viewerKey;
         lp.scrollRow = c->scrollRow;
     }
@@ -181,6 +185,8 @@ void MainWindow::stageTabs() {
         AppSettings::SavedTab st;
         if (t->isHydrus)
             st.kind = QStringLiteral("hydrus");
+        else if (t->isGenAi)
+            st.kind = QStringLiteral("genai");
         else if (t->isFavourites)
             st.kind = QStringLiteral("favs");
         else if (t->isRemote && t->sites.contains(kSrcDownloads))
@@ -200,6 +206,7 @@ void MainWindow::stageTabs() {
         st.category = t->category;
         st.sort = t->sort;
         st.hydrusOnlyMissing = t->hydrusOnlyMissing;
+        st.genaiOnlyNoMeta = t->genaiOnlyNoMeta;
         st.viewerKey = t->viewerKey;
         st.scrollRow = t->scrollRow;
         m_settings.savedTabs.append(st);
@@ -245,6 +252,10 @@ bool MainWindow::restoreTabs() {
             if (!m_settings.hydrusTab)
                 continue;
             openHydrusTab();
+        } else if (st.kind == QStringLiteral("genai")) {
+            if (!m_settings.genaiTab)
+                continue;
+            openGenAiTab();
         } else {
             continue;
         }
@@ -254,6 +265,7 @@ bool MainWindow::restoreTabs() {
         t->category = st.category;
         t->sort = st.sort.isEmpty() ? QStringLiteral("added") : st.sort;
         t->hydrusOnlyMissing = st.hydrusOnlyMissing;
+        t->genaiOnlyNoMeta = st.genaiOnlyNoMeta;
         t->viewerKey = st.viewerKey;
         t->scrollRow = st.scrollRow;
         updateTabTitle(static_cast<int>(m_tabs.size()) - 1);
@@ -376,6 +388,12 @@ void MainWindow::updateTabTitle(int tabIdx) {
             t->title += QStringLiteral(" · ") + tags.join(u' ');
         m_tabBar->setTabIcon(tabIdx + 1,
                               UiIcons::icon(QStringLiteral("hydrus")));
+    } else if (t->isGenAi) {
+        t->title = tr("GenAI");
+        if (!tags.isEmpty())
+            t->title += QStringLiteral(" · ") + tags.join(u' ');
+        m_tabBar->setTabIcon(tabIdx + 1,
+                              UiIcons::icon(QStringLiteral("fan")));
     } else if (t->isRemote) {
         const QStringList shown = siteDisplayNames(t->sites);
         t->title = tags.isEmpty() ? shown.join(QStringLiteral(" + ")) : tags.join(u' ');
@@ -394,6 +412,8 @@ void MainWindow::updateTabTitle(int tabIdx) {
             setWindowTitle(QStringLiteral("Box - Favourites"));
         else if (t->isHydrus)
             setWindowTitle(QStringLiteral("Box - Hydrus"));
+        else if (t->isGenAi)
+            setWindowTitle(QStringLiteral("Box - GenAI"));
         else
             setWindowTitle(QStringLiteral("Box - ") + t->title);
     }
@@ -539,6 +559,11 @@ void MainWindow::openDefaultTab() {
         openHydrusTab();
         return;
     }
+    if (m_settings.defaultSource == QStringLiteral("genai") &&
+        m_settings.genaiTab) {
+        openGenAiTab();
+        return;
+    }
     if (m_settings.defaultSource == QStringLiteral("local")) {
         const QString root = m_settings.defaultLocalRoot.trimmed();
         if (!root.isEmpty() && QDir(root).exists()) {
@@ -649,6 +674,8 @@ void MainWindow::activateTab(int tabIdx) {
         setWindowTitle(QStringLiteral("Box - Favourites"));
     else if (t->isHydrus)
         setWindowTitle(QStringLiteral("Box - Hydrus"));
+    else if (t->isGenAi)
+        setWindowTitle(QStringLiteral("Box - GenAI"));
     else if (t->isRemote)
         setWindowTitle(QStringLiteral("Box - ") +
                        (t->title.isEmpty() ? tr("Browse") : t->title));
@@ -701,6 +728,8 @@ void MainWindow::activateTab(int tabIdx) {
         busy = tr("Loading favourites…");
     else if (t->isHydrus)
         busy = tr("Loading Hydrus…");
+    else if (t->isGenAi)
+        busy = tr("Loading GenAI…");
     else if (t->isRemote)
         busy = tr("Loading %1…")
                    .arg(t->title.isEmpty() ? tr("browse") : t->title);
@@ -744,6 +773,8 @@ void MainWindow::finishActivateTab(int tabIdx) {
     }
     if (t->isHydrus) {
         loadHydrusTab(t);
+    } else if (t->isGenAi) {
+        loadGenAiTab(t);
     } else if (t->isFavourites) {
         relinkFavourites(); // point rows at files already on disk (once)
         // Re-use the rows this tab already holds: refreshFavTabs() re-lists
@@ -871,24 +902,27 @@ void MainWindow::setBrowseUi(bool browse) {
     const BrowserTab *t = currentTab();
     const bool favs = t && t->isFavourites;
     const bool hydrus = t && t->isHydrus;
+    const bool genai = t && t->isGenAi;
     const bool downloads = isDownloadsTab();
     // Rating/sort work client-side on favourites and both downloads views.
     // Real browse tabs keep them for the server-side query/append path.
     const bool showFilters = browse || favs || downloads;
-    m_ratingBox->setVisible(showFilters && !hydrus);
+    m_ratingBox->setVisible(showFilters && !hydrus && !genai);
     // Source filter: favourites and downloads mix several boorus/folders,
     // so the dropdown earns its place there (plain browse tabs are one
     // source and use the Boorus picker instead).
-    m_categoryBox->setVisible((favs || downloads) && !hydrus);
+    m_categoryBox->setVisible((favs || downloads) && !hydrus && !genai);
     // Downloads media type: extension-based, so it only makes sense on
     // the online Downloads view (local archives get no media picker).
     if (m_mediaBox)
-        m_mediaBox->setVisible(downloads && !hydrus);
-    m_sortBox->setVisible(showFilters || hydrus);
+        m_mediaBox->setVisible(downloads && !hydrus && !genai);
+    m_sortBox->setVisible(showFilters || hydrus || genai);
     // Booru picker only on real browse tabs (multibooru). Downloads,
-    // Favourites, Hydrus and local archives stay single-source.
-    m_sitesBtn->setVisible(browse && !hydrus && !favs && !downloads);
-    m_pageLabel->setVisible((browse && !hydrus) || localPagingEnabled());
+    // Favourites, Hydrus, GenAI and local archives stay single-source.
+    m_sitesBtn->setVisible(browse && !hydrus && !favs && !downloads &&
+                           !genai);
+    m_pageLabel->setVisible((browse && !hydrus && !genai) ||
+                            localPagingEnabled());
     if (m_hydrusImportBtn)
         m_hydrusImportBtn->setVisible(hydrus);
     if (m_hydrusRefreshBtn)
@@ -901,10 +935,22 @@ void MainWindow::setBrowseUi(bool browse) {
             m_hydrusMissingBtn->blockSignals(false);
         }
     }
+    if (m_genaiImportBtn)
+        m_genaiImportBtn->setVisible(genai);
+    if (m_genaiRefreshBtn)
+        m_genaiRefreshBtn->setVisible(genai);
+    if (m_genaiNoMetaBtn) {
+        m_genaiNoMetaBtn->setVisible(genai);
+        if (genai) {
+            m_genaiNoMetaBtn->blockSignals(true);
+            m_genaiNoMetaBtn->setChecked(t->genaiOnlyNoMeta);
+            m_genaiNoMetaBtn->blockSignals(false);
+        }
+    }
     if (m_aiBtn)
-        m_aiBtn->setVisible(!hydrus);
-    m_countLabel->setVisible(hydrus || (!browse && !favs));
+        m_aiBtn->setVisible(!hydrus && !genai);
+    m_countLabel->setVisible(hydrus || genai || (!browse && !favs));
     updateDots();
     updateDownloadButton();
-    m_countLabel->setVisible(hydrus || (!browse && !favs));
+    m_countLabel->setVisible(hydrus || genai || (!browse && !favs));
 }

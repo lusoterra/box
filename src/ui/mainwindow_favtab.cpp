@@ -185,6 +185,8 @@ QString MainWindow::describeLastPlace() const {
         return tr("Downloads");
     if (lp.kind == QStringLiteral("hydrus"))
         return tr("Hydrus");
+    if (lp.kind == QStringLiteral("genai"))
+        return tr("GenAI");
     if (lp.kind == QStringLiteral("browse")) {
         const QStringList shown = siteDisplayNames(realBooruSites(lp.sites));
         const QString where = lp.tags.isEmpty()
@@ -343,6 +345,35 @@ void MainWindow::openLastPlace() {
             t->rating = lp.rating;
             t->sort = lp.sort;
             t->hydrusOnlyMissing = lp.hydrusOnlyMissing;
+            t->viewerKey = lp.viewerKey;
+            t->scrollRow = lp.scrollRow;
+            if (m_tabBar->currentIndex() == idx + 1)
+                activateTab(idx);
+            else
+                m_tabBar->setCurrentIndex(idx + 1);
+            saveTabsNow();
+        }
+        return;
+    }
+    if (lp.kind == QStringLiteral("genai")) {
+        int idx = -1;
+        for (int i = 0; i < m_tabs.size(); ++i) {
+            if (m_tabs[i]->isGenAi) {
+                idx = i;
+                break;
+            }
+        }
+        if (idx < 0) {
+            openGenAiTab();
+            idx = static_cast<int>(m_tabs.size()) - 1;
+        }
+        if (idx >= 0 && idx < m_tabs.size()) {
+            BrowserTab *t = m_tabs[idx];
+            t->activeTags = lp.tags;
+            t->searchQuery = lp.query;
+            t->rating = lp.rating;
+            t->sort = lp.sort;
+            t->genaiOnlyNoMeta = lp.genaiOnlyNoMeta;
             t->viewerKey = lp.viewerKey;
             t->scrollRow = lp.scrollRow;
             if (m_tabBar->currentIndex() == idx + 1)

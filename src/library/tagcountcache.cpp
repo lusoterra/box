@@ -142,6 +142,29 @@ void TagCountCache::upsert(const QVector<CachedTag> &rows) {
         db.commit();
 }
 
+QHash<QString, QString> TagCountCache::bucketMap(int minCount) const {
+    QHash<QString, QString> out;
+    if (!m_open)
+        return out;
+    QSqlDatabase db = QSqlDatabase::database(m_conn, false);
+    if (!db.isOpen())
+        return out;
+    QSqlQuery q(db);
+    q.prepare(QStringLiteral(
+        "SELECT tag, bucket FROM tags WHERE count >= ?"));
+    q.addBindValue(qMax(0, minCount));
+    if (!q.exec())
+        return out;
+    while (q.next()) {
+        const QString tag = q.value(0).toString();
+        if (tag.isEmpty())
+            continue;
+        const QString bucket = q.value(1).toString();
+        out.insert(tag, bucket.isEmpty() ? QStringLiteral("general") : bucket);
+    }
+    return out;
+}
+
 QVector<CachedTag> TagCountCache::suggest(const QString &prefix, int limit,
                                           const QSet<QString> &favTags) const {
     QVector<CachedTag> out;

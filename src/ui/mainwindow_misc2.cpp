@@ -137,7 +137,8 @@ void MainWindow::updateHomeButtons() {
         return;
     const QSet<QString> hidden(m_settings.homeHiddenButtons.begin(),
                                m_settings.homeHiddenButtons.end());
-    m_welcome->setHomeButtons(hidden, m_settings.hydrusTab);
+    m_welcome->setHomeButtons(hidden, m_settings.hydrusTab,
+                              m_settings.genaiTab);
 }
 
 void MainWindow::showPlusMenu() {
@@ -162,6 +163,14 @@ void MainWindow::showPlusMenu() {
             tr("Import and browse media from the local Hydrus library"));
         connect(hydrusAct, &QAction::triggered, this,
                 &MainWindow::openHydrusTab);
+    }
+    if (m_settings.genaiTab) {
+        QAction *genaiAct = menu.addAction(
+            UiIcons::icon(QStringLiteral("fan")), tr("GenAI"));
+        genaiAct->setToolTip(
+            tr("Browse AI-generated images and their embedded metadata"));
+        connect(genaiAct, &QAction::triggered, this,
+                &MainWindow::openGenAiTab);
     }
     // Saved local archives: one click each, exactly like a booru tab.
     for (const AppSettings::SavedArchive &a : m_settings.archives) {
@@ -217,7 +226,7 @@ void MainWindow::onSitesChanged() {
     BrowserTab *t = currentTab();
     // Downloads/Favourites/Hydrus/local tabs have fixed sources.
     if (!t || !t->isRemote || isDownloadsTab() || t->isFavourites ||
-        t->isHydrus) {
+        t->isHydrus || t->isGenAi) {
         syncSitesMenu();
         return;
     }

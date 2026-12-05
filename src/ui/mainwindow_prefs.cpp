@@ -99,7 +99,8 @@ void MainWindow::showAbout() {
                        "PGP: <code>13EA3CFB9ABC093823509BD6"
                        "68C62637ED987692</code></p>"
                        "<p>Built with Qt %4, miniz, Lucide icons and FFmpeg "
-                       "(via Qt Multimedia)</p>")
+                       "(via Qt Multimedia). GenAI metadata formats follow "
+                       "sd-metadata (MIT).</p>")
             .arg(appVersion(), appTagline(), appRepoUrl(),
                  QString::fromLatin1(qVersion())));
 }
@@ -261,6 +262,16 @@ void MainWindow::applyPreferences(const AppSettings &app) {
         // Let a fixed/re-enabled hydd extension be retried.
         m_hydrusCountsUnavailable = false;
         m_hydrusCountsWhy.clear();
+    }
+    // GenAI storage moved: close the old connection and let the next
+    // activation reopen it. An open GenAI tab reloads now.
+    if (effectiveDataDir(m_settings) != oldDataDir ||
+        old.genaiDir != m_settings.genaiDir ||
+        old.genaiDb != m_settings.genaiDb) {
+        m_genaiDb.close();
+        m_genaiOrphanScanDone = false;
+        if (BrowserTab *t = currentTab(); t && t->isGenAi)
+            loadGenAiTab(t);
     }
     setActiveExplicitTags(
         QSet<QString>(m_settings.explicitTags.begin(), m_settings.explicitTags.end()));

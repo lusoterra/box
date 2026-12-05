@@ -143,6 +143,11 @@ void MainWindow::reload() {
         loadHydrusTab(t);
         return;
     }
+    if (BrowserTab *t = currentTab(); t && t->isGenAi) {
+        m_genaiOrphanScanDone = false;
+        loadGenAiTab(t);
+        return;
+    }
     if (BrowserTab *t = currentTab(); t && t->isFavourites) {
         refreshFavTabs(); // re-list the DB, not the archive on disk
         return;

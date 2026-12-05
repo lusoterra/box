@@ -106,6 +106,12 @@ private:
     QLineEdit *m_globalProxy = nullptr;
     QCheckBox *m_hydrusTagLookups = nullptr;
     QCheckBox *m_hydrusTab = nullptr;
+    QCheckBox *m_genaiTab = nullptr;
+    QCheckBox *m_genaiExtractTags = nullptr;
+    QCheckBox *m_genaiUseVocabulary = nullptr;
+    QCheckBox *m_genaiReviewImport = nullptr;
+    QLineEdit *m_genaiDir = nullptr;
+    QLineEdit *m_genaiDb = nullptr;
     QComboBox *m_defaultSource = nullptr;
     QLineEdit *m_defaultLocalRoot = nullptr;
     QStackedWidget *m_defaultSourceStack = nullptr;

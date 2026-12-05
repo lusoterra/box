@@ -663,10 +663,14 @@ void PrefsDialog::harvestInto(AppSettings &out) {
         out.defaultSource = m_defaultSource->currentData().toString();
     if (out.defaultSource != QStringLiteral("browse") &&
         out.defaultSource != QStringLiteral("local") &&
-        out.defaultSource != QStringLiteral("hydrus"))
+        out.defaultSource != QStringLiteral("hydrus") &&
+        out.defaultSource != QStringLiteral("genai"))
         out.defaultSource = QStringLiteral("browse");
     if (out.defaultSource == QStringLiteral("hydrus") && m_hydrusTab &&
         !m_hydrusTab->isChecked())
+        out.defaultSource = QStringLiteral("browse");
+    if (out.defaultSource == QStringLiteral("genai") && m_genaiTab &&
+        !m_genaiTab->isChecked())
         out.defaultSource = QStringLiteral("browse");
     if (m_defaultLocalRoot) {
         out.defaultLocalRoot = m_defaultLocalRoot->text().trimmed();
@@ -731,6 +735,18 @@ void PrefsDialog::harvestInto(AppSettings &out) {
         out.hydrusMinTagPosts = m_hydrusMinPosts->value();
     if (m_hydrusDropUnknown)
         out.hydrusDropUnknownTags = m_hydrusDropUnknown->isChecked();
+    if (m_genaiTab)
+        out.genaiTab = m_genaiTab->isChecked();
+    if (m_genaiExtractTags)
+        out.genaiExtractTags = m_genaiExtractTags->isChecked();
+    if (m_genaiUseVocabulary)
+        out.genaiUseVocabulary = m_genaiUseVocabulary->isChecked();
+    if (m_genaiReviewImport)
+        out.genaiReviewImport = m_genaiReviewImport->isChecked();
+    if (m_genaiDir)
+        out.genaiDir = m_genaiDir->text().trimmed();
+    if (m_genaiDb)
+        out.genaiDb = m_genaiDb->text().trimmed();
     if (m_shareBind)
         out.shareBind = m_shareBind->text().trimmed().isEmpty()
                             ? QStringLiteral("0.0.0.0")

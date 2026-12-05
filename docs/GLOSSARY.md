@@ -98,6 +98,16 @@
   Hydrus` = rows whose last lookup found nothing, reselectable for a
   later refresh. Without hydd's counts extension, tags are kept and the
   tab explains why.
+- genai tab = isolated local AI-generated image library (`BrowserTab.isGenAi`,
+  `src/library/genaistore.h`, `src/ui/mainwindow_genai.cpp`): its own
+  `genai.db` + `<data>/genai/` media folder, SHA-256 names, imported copies,
+  `<sha256>.json` sidecars, parsed embedded generation metadata (A1111,
+  NovelAI, ComfyUI), prompt tags and manual overrides. No network,
+  favourites, downloads, comments or Hydrus concepts. `MODEL`/`LORA`
+  groups are its special categories; `manual_override` protects tags from
+  `Refresh AI metadata`. `No metadata` = rows whose parse did not recognise
+  a generation format. `review import` = the per-file tag dialog shown
+  before approved files are copied.
 - view-only folder = the read-only archive reader (`openFolder` +
   `addLocalTab`), always available as `Open view-only folder…` in the ＋
   menu; it never writes sidecars or touches the library. `saved archive` =

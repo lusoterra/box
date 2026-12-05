@@ -41,6 +41,12 @@ AppSettings sampleSettings() {
     s.classifyCustomFormat = QStringLiteral("gelbooru");
     s.ugoiraFormat = QStringLiteral("jxl");
     s.ugoiraFrameDelayMs = 150;
+    s.genaiTab = true;
+    s.genaiDir = QStringLiteral("/pics/genai");
+    s.genaiDb = QStringLiteral("/pics/genai.db");
+    s.genaiExtractTags = false;
+    s.genaiUseVocabulary = false;
+    s.genaiReviewImport = false;
     s.homeHiddenButtons = {QStringLiteral("downloads"),
                            QStringLiteral("statistics")};
     return s;
@@ -97,6 +103,12 @@ private slots:
         QCOMPARE(back.classifyCustomFormat, QStringLiteral("gelbooru"));
         QCOMPARE(back.ugoiraFormat, QStringLiteral("jxl"));
         QCOMPARE(back.ugoiraFrameDelayMs, 150);
+        QVERIFY(back.genaiTab);
+        QCOMPARE(back.genaiDir, QStringLiteral("/pics/genai"));
+        QCOMPARE(back.genaiDb, QStringLiteral("/pics/genai.db"));
+        QVERIFY(!back.genaiExtractTags);
+        QVERIFY(!back.genaiUseVocabulary);
+        QVERIFY(!back.genaiReviewImport);
         QCOMPARE(back.homeHiddenButtons, sampleSettings().homeHiddenButtons);
         QCOMPARE(favs.size(), 1);
         QCOMPARE(favs.first().id, 4242LL);

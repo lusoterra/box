@@ -93,6 +93,11 @@ void MainWindow::onSearchEdited(const QString &text) {
         showHydrusSuggestions(bare);
         return;
     }
+    if (BrowserTab *gt = currentTab(); gt && gt->isGenAi) {
+        m_suggester->cancel();
+        showGenAiSuggestions(bare);
+        return;
+    }
     if (bare.length() < 2) {
         // Nothing in progress (fresh box or a trailing space): offer the
         // favourite tags instead of leaving an empty popup.
@@ -515,6 +520,9 @@ void MainWindow::commitSearch() {
     } else if (BrowserTab *t = currentTab(); t && t->isHydrus) {
         rebuildHydrusSidebar();
         applyHydrusFilter();
+    } else if (BrowserTab *t = currentTab(); t && t->isGenAi) {
+        rebuildGenAiSidebar();
+        applyGenAiFilter();
     } else {
         rebuildSidebar();
         applyFilter();

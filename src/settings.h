@@ -95,6 +95,16 @@ struct AppSettings {
     // tab explains why. Manual edits are never masked.
     int hydrusMinTagPosts = 10;
     bool hydrusDropUnknownTags = false;
+    // GenAI tab: local AI-generated image library (Preferences → GenAI).
+    // Disabled by default; copies imported media into its own folder and
+    // keeps parsed metadata + manual tag overrides in genai.db and
+    // <sha256>.json sidecars. Never touches favourites/downloads/Hydrus.
+    bool genaiTab = false;
+    QString genaiDir; // empty = <data>/genai
+    QString genaiDb;  // empty = <data>/genai.db
+    bool genaiExtractTags = true;
+    bool genaiUseVocabulary = true;
+    bool genaiReviewImport = true;
     // Read-only LAN sharing (File -> Share library on LAN…): bind/port and
     // the last selected sources. Sources are picked again on each start.
     QString shareBind = QStringLiteral("0.0.0.0");
@@ -193,6 +203,7 @@ struct AppSettings {
         QString category;
         QString sort = QStringLiteral("id-desc");
         bool hydrusOnlyMissing = false;
+        bool genaiOnlyNoMeta = false;
         QString viewerKey; // open post identity; empty = grid
         int scrollRow = -1; // first visible grid row
         bool operator==(const SavedTab &) const = default;
@@ -366,6 +377,28 @@ inline QString effectiveHydrusDbPath(const AppSettings &s) {
     return effectiveDataDir(s) + QStringLiteral("/hydrus.db");
 }
 
+// GenAI tab media folder + database. Isolated from the downloads folder,
+// hydrus.db and store.db unless the user explicitly points it elsewhere.
+inline QString effectiveGenAiDir(const AppSettings &s) {
+    if (!s.genaiDir.trimmed().isEmpty()) {
+        QString d = s.genaiDir;
+        while (d.endsWith(u'/') && d.size() > 1)
+            d.chop(1);
+        return d;
+    }
+    return effectiveDataDir(s) + QStringLiteral("/genai");
+}
+
+inline QString effectiveGenAiDbPath(const AppSettings &s) {
+    if (!s.genaiDb.trimmed().isEmpty()) {
+        QString p = s.genaiDb;
+        while (p.endsWith(u'/') && p.size() > 1)
+            p.chop(1);
+        return p;
+    }
+    return effectiveDataDir(s) + QStringLiteral("/genai.db");
+}
+
 // Classifier backend keys are stored as plain strings so old configs and
 // exports stay readable. Unknown values fall back to "off".
 inline QString classifyBackendKey(const QString &raw) {
@@ -437,6 +470,11 @@ inline bool operator==(const AppSettings &a, const AppSettings &b) {
            a.hydrusDir == b.hydrusDir && a.hydrusDb == b.hydrusDb &&
            a.hydrusMinTagPosts == b.hydrusMinTagPosts &&
            a.hydrusDropUnknownTags == b.hydrusDropUnknownTags &&
+           a.genaiTab == b.genaiTab && a.genaiDir == b.genaiDir &&
+           a.genaiDb == b.genaiDb &&
+           a.genaiExtractTags == b.genaiExtractTags &&
+           a.genaiUseVocabulary == b.genaiUseVocabulary &&
+           a.genaiReviewImport == b.genaiReviewImport &&
            a.shareBind == b.shareBind && a.sharePort == b.sharePort &&
            a.shareHydrus == b.shareHydrus &&
            a.shareDownloads == b.shareDownloads &&

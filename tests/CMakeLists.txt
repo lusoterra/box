@@ -79,6 +79,13 @@ set_tests_properties(test_shareserver PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 add_unit_test(test_csvbackup test_csvbackup.cpp ../src/library/csvbackup.cpp)
 add_unit_test(test_metaparser test_metaparser.cpp ../src/library/metaparser.cpp)
+add_unit_test(test_genaimetadata test_genaimetadata.cpp
+              ../src/library/genaimetadata.cpp ../src/library/miniz/miniz.c)
+add_unit_test(test_genaitags test_genaitags.cpp ../src/library/genaitags.cpp
+              ../src/library/genaimetadata.cpp ../src/library/miniz/miniz.c)
+add_unit_test(test_genaistore test_genaistore.cpp
+              ../src/library/genaistore.cpp ../src/library/genaitags.cpp
+              ../src/library/genaimetadata.cpp ../src/library/miniz/miniz.c)
 add_unit_test(test_gallerydl test_gallerydl.cpp ../src/remote/gallerydl.cpp
               ../src/library/metaparser.cpp ${UGOIRA_SOURCES})
 target_compile_definitions(test_gallerydl PRIVATE
@@ -192,7 +199,7 @@ set_tests_properties(test_multipick PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 add_unit_test(test_gridwindow test_gridwindow.cpp
               ../src/remote/webdlbackend.h
-              ../src/ui/mainwindow.cpp ../src/ui/mainwindow_gridmenu.cpp ../src/ui/mainwindow_tabs.cpp ../src/ui/mainwindow_downloads.cpp ../src/ui/mainwindow_sidebar.cpp ../src/ui/mainwindow_wall.cpp ../src/ui/mainwindow_search.cpp ../src/ui/mainwindow_filter.cpp ../src/ui/mainwindow_stray.cpp ../src/ui/mainwindow_backup.cpp ../src/ui/mainwindow_favtab.cpp ../src/ui/mainwindow_sites.cpp ../src/ui/mainwindow_refresh.cpp ../src/ui/mainwindow_classify.cpp ../src/ui/mainwindow_scan.cpp ../src/ui/mainwindow_fill.cpp ../src/ui/mainwindow_sidebar2.cpp ../src/ui/mainwindow_thumb.cpp ../src/ui/mainwindow_suggest.cpp ../src/ui/mainwindow_heal.cpp ../src/ui/mainwindow_state.cpp ../src/ui/mainwindow_filter2.cpp ../src/ui/mainwindow_result.cpp ../src/ui/mainwindow_tagmenu.cpp ../src/ui/mainwindow_misc.cpp ../src/ui/mainwindow_relink.cpp ../src/ui/mainwindow_viewer.cpp ../src/ui/mainwindow_prefs.cpp ../src/ui/mainwindow_close.cpp ../src/ui/mainwindow_misc2.cpp ../src/ui/mainwindow_metadata.cpp ../src/ui/mainwindow_hydrus.cpp ../src/ui/mainwindow_share.cpp ../src/ui/mainwindow_dedup.cpp ../src/ui/dedupdialog.cpp ../src/ui/metadatadialog.cpp ../src/ui/statsdialog.cpp ../src/ui/mainwindow_stats.cpp ../src/ui/mainwindow_back.cpp ../src/ui/viewerpage.cpp ../src/ui/viewerpage_mediaviews.cpp ../src/ui/viewerpage_meta.cpp ../src/ui/viewerpage_tags.cpp ../src/ui/viewerpage_load.cpp ../src/ui/viewerpage_setters.cpp ../src/ui/viewerpage_detail.cpp ../src/ui/viewerpage_nav.cpp
+              ../src/ui/mainwindow.cpp ../src/ui/mainwindow_gridmenu.cpp ../src/ui/mainwindow_tabs.cpp ../src/ui/mainwindow_downloads.cpp ../src/ui/mainwindow_sidebar.cpp ../src/ui/mainwindow_wall.cpp ../src/ui/mainwindow_search.cpp ../src/ui/mainwindow_filter.cpp ../src/ui/mainwindow_stray.cpp ../src/ui/mainwindow_backup.cpp ../src/ui/mainwindow_favtab.cpp ../src/ui/mainwindow_sites.cpp ../src/ui/mainwindow_refresh.cpp ../src/ui/mainwindow_classify.cpp ../src/ui/mainwindow_scan.cpp ../src/ui/mainwindow_fill.cpp ../src/ui/mainwindow_sidebar2.cpp ../src/ui/mainwindow_thumb.cpp ../src/ui/mainwindow_suggest.cpp ../src/ui/mainwindow_heal.cpp ../src/ui/mainwindow_state.cpp ../src/ui/mainwindow_filter2.cpp ../src/ui/mainwindow_result.cpp ../src/ui/mainwindow_tagmenu.cpp ../src/ui/mainwindow_misc.cpp ../src/ui/mainwindow_relink.cpp ../src/ui/mainwindow_viewer.cpp ../src/ui/mainwindow_prefs.cpp ../src/ui/mainwindow_close.cpp ../src/ui/mainwindow_misc2.cpp ../src/ui/mainwindow_metadata.cpp ../src/ui/mainwindow_hydrus.cpp ../src/ui/mainwindow_genai.cpp ../src/ui/mainwindow_share.cpp ../src/ui/mainwindow_dedup.cpp ../src/ui/dedupdialog.cpp ../src/ui/metadatadialog.cpp ../src/ui/statsdialog.cpp ../src/ui/mainwindow_stats.cpp ../src/ui/mainwindow_back.cpp ../src/ui/viewerpage.cpp ../src/ui/viewerpage_mediaviews.cpp ../src/ui/viewerpage_meta.cpp ../src/ui/viewerpage_tags.cpp ../src/ui/viewerpage_load.cpp ../src/ui/viewerpage_setters.cpp ../src/ui/viewerpage_detail.cpp ../src/ui/viewerpage_nav.cpp
               ../src/ui/welcomepage.cpp ../src/ui/tabbar.cpp
               ../src/ui/theme.cpp ../src/ui/flowlayout.cpp
               ../src/ui/metatext.cpp
@@ -201,8 +208,11 @@ add_unit_test(test_gridwindow test_gridwindow.cpp
               ../src/remote/cookiegrab.cpp
               ../src/ui/straydialog.cpp ../src/ui/hydrusdialog.cpp
               ../src/ui/hydrustagdialog.cpp
+              ../src/ui/genaitagdialog.cpp ../src/ui/genaimetadatadialog.cpp
               ../src/ui/sharedialog.cpp
               ../src/library/hydrusstore.cpp ../src/library/sharecatalog.cpp
+              ../src/library/genaistore.cpp ../src/library/genaitags.cpp
+              ../src/library/genaimetadata.cpp ../src/library/miniz/miniz.c
               ../src/library/phash.cpp ../src/library/dedupdb.cpp ../src/library/dedupgroups.cpp ../src/library/dedupscanner.cpp
               ../src/remote/shareserver.cpp
               ../src/remote/hydrus.cpp ../src/ui/progressbar.cpp

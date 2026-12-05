@@ -129,6 +129,16 @@ WelcomePage::WelcomePage(QWidget *parent) : QWidget(parent) {
     connect(m_hydrusBtn, &QPushButton::clicked, this,
             &WelcomePage::hydrusTabRequested);
     col->addWidget(m_hydrusBtn);
+    m_genaiBtn = new QPushButton(tr("GenAI"), this);
+    m_genaiBtn->setObjectName(QStringLiteral("home-genai"));
+    m_genaiBtn->setIcon(UiIcons::icon(QStringLiteral("fan")));
+    m_genaiBtn->setIconSize(QSize(16, 16));
+    m_genaiBtn->setMinimumHeight(44);
+    m_genaiBtn->setToolTip(
+        tr("Browse AI-generated images and their embedded metadata"));
+    connect(m_genaiBtn, &QPushButton::clicked, this,
+            &WelcomePage::genaiTabRequested);
+    col->addWidget(m_genaiBtn);
     m_archiveBtn = new QPushButton(tr("Open archive"), this);
     m_archiveBtn->setObjectName(QStringLiteral("home-archive"));
     m_archiveBtn->setIcon(UiIcons::icon(QStringLiteral("folder-open")));
@@ -477,9 +487,10 @@ void WelcomePage::setLastPlace(const QString &label) {
 }
 
 void WelcomePage::setHomeButtons(const QSet<QString> &hidden,
-                                 bool hydrusEnabled) {
+                                 bool hydrusEnabled, bool genaiEnabled) {
     m_hiddenButtons = hidden;
     m_hydrusEnabled = hydrusEnabled;
+    m_genaiEnabled = genaiEnabled;
     updateHomeButtons();
 }
 
@@ -499,6 +510,9 @@ void WelcomePage::updateHomeButtons() {
     if (m_hydrusBtn)
         m_hydrusBtn->setVisible(shown(QStringLiteral("hydrus")) &&
                                 m_hydrusEnabled);
+    if (m_genaiBtn)
+        m_genaiBtn->setVisible(shown(QStringLiteral("genai")) &&
+                               m_genaiEnabled);
     if (m_archiveBtn)
         m_archiveBtn->setVisible(shown(QStringLiteral("archive")));
     if (m_settingsBtn)

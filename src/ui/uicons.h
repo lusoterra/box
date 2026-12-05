@@ -48,6 +48,10 @@ inline QColor tagBucketColor(const QString &bucket) {
         return QColor(0x4d, 0xd0, 0xe1); // cyan
     if (bucket == QStringLiteral("rating"))
         return QColor(0xff, 0x6b, 0x81); // rose
+    if (bucket == QStringLiteral("model"))
+        return QColor(0x5a, 0xb0, 0xf0); // GPU blue
+    if (bucket == QStringLiteral("lora"))
+        return QColor(0xc0, 0x8a, 0xe8); // lavender
     if (bucket == QStringLiteral("custom"))
         return QColor(0x7c, 0x9e, 0xf8); // native instance categories
     return QColor(0xe8, 0xe8, 0xec); // general: white

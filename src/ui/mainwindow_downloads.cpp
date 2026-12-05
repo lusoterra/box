@@ -217,7 +217,7 @@ void MainWindow::startGalleryFlight(QSharedPointer<GalleryChain> chain) {
                             8000);
                         BrowserTab *t = currentTab();
                         if (t && !t->isRemote && !t->isFavourites &&
-                            !t->isHydrus &&
+                            !t->isHydrus && !t->isGenAi &&
                             (t->root == chain->dest ||
                              t->root.startsWith(chain->dest + u'/')))
                             startScan(m_root);
@@ -320,8 +320,8 @@ void MainWindow::repaintFavMarks() {
     // toggle for whatever post is on screen.
     if (!m_favDb.isOpen() || !m_model)
         return;
-    if (isHydrusTab())
-        return; // no favourite/download marks in the Hydrus tab
+    if (isHydrusTab() || isGenAiTab())
+        return; // no favourite/download marks in these local libraries
     const QHash<QPair<QString, qint64>, QString> favLocal =
         m_favDb.localPaths();
     const auto byPath = favKeysByPath(favLocal);
@@ -385,9 +385,11 @@ void MainWindow::onMetaMarksChanged(const QString &siteKey, qint64 postId,
 }
 
 void MainWindow::toggleFavourite(const Post &post) {
-    if (isHydrusTab()) {
+    if (isHydrusTab() || isGenAiTab()) {
         statusBar()->showMessage(
-            tr("Hydrus media is always local; favourites do not apply"),
+            isGenAiTab()
+                ? tr("GenAI media is local; favourites do not apply")
+                : tr("Hydrus media is always local; favourites do not apply"),
             4000);
         return;
     }

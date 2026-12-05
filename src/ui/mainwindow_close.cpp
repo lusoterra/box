@@ -164,6 +164,7 @@ void MainWindow::closeEvent(QCloseEvent *e) {
         m_shareServer = nullptr;
     }
     m_hydrusDb.close();
+    m_genaiDb.close();
     flushSavedTabs(); // includes saveSettings
     QMainWindow::closeEvent(e);
 }
@@ -460,9 +461,12 @@ QVector<Post> MainWindow::keyboardTargets() const {
 }
 
 void MainWindow::downloadCurrentOrSelection() {
-    if (isHydrusTab()) {
+    if (isHydrusTab() || isGenAiTab()) {
         statusBar()->showMessage(
-            tr("Hydrus media is already stored in the Hydrus library"), 4000);
+            isGenAiTab()
+                ? tr("GenAI media is already stored in the GenAI library")
+                : tr("Hydrus media is already stored in the Hydrus library"),
+            4000);
         return;
     }
     const QVector<Post> posts = keyboardTargets();

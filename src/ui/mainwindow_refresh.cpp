@@ -295,7 +295,8 @@ void MainWindow::onRefreshDone(qint64 reqId,
         }
         m_index.setPosts(posts);
         if (BrowserTab *t = currentTab();
-            t && !t->isRemote && !t->isFavourites && !t->isHydrus)
+            t && !t->isRemote && !t->isFavourites && !t->isHydrus &&
+            !t->isGenAi)
             t->localPosts = posts;
         rebuildCombos();
         rebuildSidebar();

@@ -123,7 +123,7 @@ void MainWindow::requestVisibleThumbs() {
         // Hydrus has its own storage: never write its thumbnails into the
         // booru media cache. Session-memory previews only.
         const bool persistThumb =
-            !isHydrusTab() && MediaCache::persistForPost(p);
+            !isHydrusTab() && !isGenAiTab() && MediaCache::persistForPost(p);
         const bool nsfwThumb =
             MediaCache::isNsfwRating(p.rating) ||
             MediaCache::postHasBlacklistedTag(p);

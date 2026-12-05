@@ -93,6 +93,29 @@ private slots:
         QCOMPARE(out.at(0).bucket, QStringLiteral("artist"));
     }
 
+    void bucketMapKeepsBuckets() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        TagCountCache cache;
+        QVERIFY(cache.open(TagCountCache::dbPath(dir.path())));
+        cache.upsert({row(QStringLiteral("izumi_konata"), 500,
+                          QStringLiteral("character")),
+                      row(QStringLiteral("lucky_star"), 300,
+                          QStringLiteral("copyright")),
+                      row(QStringLiteral("rare_tag"), 1,
+                          QStringLiteral("artist"))});
+        const auto map = cache.bucketMap(0);
+        QCOMPARE(map.value(QStringLiteral("izumi_konata")),
+                 QStringLiteral("character"));
+        QCOMPARE(map.value(QStringLiteral("lucky_star")),
+                 QStringLiteral("copyright"));
+        QCOMPARE(map.value(QStringLiteral("rare_tag")),
+                 QStringLiteral("artist"));
+        const auto popular = cache.bucketMap(100);
+        QVERIFY(popular.contains(QStringLiteral("izumi_konata")));
+        QVERIFY(!popular.contains(QStringLiteral("rare_tag")));
+    }
+
     void suggestReportsFreshness() {
         // The popup treats rows older than a week as stale; the cache must
         // report when each row was last confirmed.

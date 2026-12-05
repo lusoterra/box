@@ -72,6 +72,7 @@ void MainWindow::showStatistics() {
     const QString downloadRoot =
         QDir(effectiveDownloadDir(m_settings)).absolutePath();
     if (tab && !tab->isRemote && !tab->isFavourites && !tab->isHydrus &&
+        !tab->isGenAi &&
         QDir(tab->root).absolutePath() != downloadRoot) {
         const Stats archive = m_index.stats();
         report.archive.posts = archive.total;

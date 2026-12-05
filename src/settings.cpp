@@ -242,6 +242,21 @@ AppSettings loadSettings() {
     s.hydrusDropUnknownTags =
         c.value(QStringLiteral("hydrus/dropUnknownTags"),
                 s.hydrusDropUnknownTags).toBool();
+    s.genaiTab =
+        c.value(QStringLiteral("genai/tab"), s.genaiTab).toBool();
+    s.genaiDir =
+        c.value(QStringLiteral("genai/mediaDir"), s.genaiDir).toString();
+    s.genaiDb =
+        c.value(QStringLiteral("genai/dbPath"), s.genaiDb).toString();
+    s.genaiExtractTags =
+        c.value(QStringLiteral("genai/extractTags"),
+                s.genaiExtractTags).toBool();
+    s.genaiUseVocabulary =
+        c.value(QStringLiteral("genai/useVocabulary"),
+                s.genaiUseVocabulary).toBool();
+    s.genaiReviewImport =
+        c.value(QStringLiteral("genai/reviewImport"),
+                s.genaiReviewImport).toBool();
     s.shareBind =
         c.value(QStringLiteral("share/bind"), s.shareBind).toString();
     s.sharePort =
@@ -353,7 +368,8 @@ AppSettings loadSettings() {
             .toString();
     if (s.defaultSource != QStringLiteral("browse") &&
         s.defaultSource != QStringLiteral("local") &&
-        s.defaultSource != QStringLiteral("hydrus"))
+        s.defaultSource != QStringLiteral("hydrus") &&
+        s.defaultSource != QStringLiteral("genai"))
         s.defaultSource = QStringLiteral("browse");
     s.defaultLocalRoot =
         c.value(QStringLiteral("browse/defaultLocalRoot"), s.defaultLocalRoot)
@@ -384,6 +400,8 @@ AppSettings loadSettings() {
         t.category = c.value(QStringLiteral("category")).toString();
         t.sort = c.value(QStringLiteral("sort"), QStringLiteral("id-desc")).toString();
         t.hydrusOnlyMissing = c.value(QStringLiteral("hydrusOnlyMissing"), false).toBool();
+        t.genaiOnlyNoMeta =
+            c.value(QStringLiteral("genaiOnlyNoMeta"), false).toBool();
         t.viewerKey = c.value(QStringLiteral("viewerKey")).toString();
         t.scrollRow = c.value(QStringLiteral("scrollRow"), -1).toInt();
         c.endGroup();
@@ -411,6 +429,8 @@ AppSettings loadSettings() {
             c.value(QStringLiteral("last/sort"), QStringLiteral("id-desc")).toString();
         s.lastPlace.hydrusOnlyMissing =
             c.value(QStringLiteral("last/hydrusOnlyMissing"), false).toBool();
+        s.lastPlace.genaiOnlyNoMeta =
+            c.value(QStringLiteral("last/genaiOnlyNoMeta"), false).toBool();
         s.lastPlace.viewerKey = c.value(QStringLiteral("last/viewerKey")).toString();
         s.lastPlace.scrollRow = c.value(QStringLiteral("last/scrollRow"), -1).toInt();
     }
@@ -613,6 +633,7 @@ void writeSettingsTo(QSettings &c, const AppSettings &s) {
         c.setValue(QStringLiteral("category"), t.category);
         c.setValue(QStringLiteral("sort"), t.sort);
         c.setValue(QStringLiteral("hydrusOnlyMissing"), t.hydrusOnlyMissing);
+        c.setValue(QStringLiteral("genaiOnlyNoMeta"), t.genaiOnlyNoMeta);
         c.setValue(QStringLiteral("viewerKey"), t.viewerKey);
         c.setValue(QStringLiteral("scrollRow"), t.scrollRow);
         c.endGroup();
@@ -631,6 +652,8 @@ void writeSettingsTo(QSettings &c, const AppSettings &s) {
         c.setValue(QStringLiteral("last/sort"), s.lastPlace.sort);
         c.setValue(QStringLiteral("last/hydrusOnlyMissing"),
                    s.lastPlace.hydrusOnlyMissing);
+        c.setValue(QStringLiteral("last/genaiOnlyNoMeta"),
+                   s.lastPlace.genaiOnlyNoMeta);
         c.setValue(QStringLiteral("last/viewerKey"), s.lastPlace.viewerKey);
         c.setValue(QStringLiteral("last/scrollRow"), s.lastPlace.scrollRow);
     }
@@ -645,6 +668,12 @@ void writeSettingsTo(QSettings &c, const AppSettings &s) {
     c.setValue(QStringLiteral("hydrus/dbPath"), s.hydrusDb);
     c.setValue(QStringLiteral("hydrus/minTagPosts"), s.hydrusMinTagPosts);
     c.setValue(QStringLiteral("hydrus/dropUnknownTags"), s.hydrusDropUnknownTags);
+    c.setValue(QStringLiteral("genai/tab"), s.genaiTab);
+    c.setValue(QStringLiteral("genai/mediaDir"), s.genaiDir);
+    c.setValue(QStringLiteral("genai/dbPath"), s.genaiDb);
+    c.setValue(QStringLiteral("genai/extractTags"), s.genaiExtractTags);
+    c.setValue(QStringLiteral("genai/useVocabulary"), s.genaiUseVocabulary);
+    c.setValue(QStringLiteral("genai/reviewImport"), s.genaiReviewImport);
     c.setValue(QStringLiteral("share/bind"), s.shareBind);
     c.setValue(QStringLiteral("share/port"), s.sharePort);
     c.setValue(QStringLiteral("share/hydrus"), s.shareHydrus);

@@ -10,6 +10,7 @@
 #include "downloadmanager.h"
 #include "filehash.h"
 #include "hydrusdialog.h"
+#include "genaistore.h"
 #include "hydrusstore.h"
 #include "hydrustagdialog.h"
 #include "metadatadialog.h"
@@ -22,6 +23,7 @@
 #include "tabbar.h"
 
 #include <QApplication>
+#include <QBuffer>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QCompleter>
@@ -37,6 +39,7 @@
 #include <QInputDialog>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include "miniz.h"
 #include <QJsonObject>
 #include <QLabel>
 #include <QLineEdit>
@@ -67,6 +70,57 @@
 #include <utility>
 
 namespace {
+void appendBe32(QByteArray &out, quint32 v) {
+    out.append(static_cast<char>((v >> 24) & 0xff));
+    out.append(static_cast<char>((v >> 16) & 0xff));
+    out.append(static_cast<char>((v >> 8) & 0xff));
+    out.append(static_cast<char>(v & 0xff));
+}
+QByteArray pngChunkBytes(const QByteArray &type, const QByteArray &data) {
+    QByteArray out;
+    appendBe32(out, static_cast<quint32>(data.size()));
+    out.append(type);
+    out.append(data);
+    quint32 crc = static_cast<quint32>(
+        mz_crc32(0, reinterpret_cast<const unsigned char *>(type.constData()),
+                 static_cast<size_t>(type.size())));
+    crc = static_cast<quint32>(mz_crc32(
+        crc, reinterpret_cast<const unsigned char *>(data.constData()),
+        static_cast<size_t>(data.size())));
+    appendBe32(out, crc);
+    return out;
+}
+QByteArray aiPng(const QByteArray &parameters, int w = 24, int h = 32) {
+    QImage img(w, h, QImage::Format_RGB32);
+    img.fill(QColor(40, 90, 160));
+    QByteArray png;
+    {
+        QBuffer buf(&png);
+        buf.open(QIODevice::WriteOnly);
+        img.save(&buf, "PNG");
+    }
+    // Insert the metadata tEXt chunk immediately before IEND.
+    int pos = 8;
+    int iend = -1;
+    while (pos + 12 <= png.size()) {
+        const quint32 len =
+            (static_cast<quint32>(static_cast<quint8>(png[pos])) << 24) |
+            (static_cast<quint32>(static_cast<quint8>(png[pos + 1])) << 16) |
+            (static_cast<quint32>(static_cast<quint8>(png[pos + 2])) << 8) |
+            static_cast<quint32>(static_cast<quint8>(png[pos + 3]));
+        const QByteArray type = png.mid(pos + 4, 4);
+        if (type == "IEND") {
+            iend = pos;
+            break;
+        }
+        pos += 12 + static_cast<int>(len);
+    }
+    if (iend >= 0) {
+        const QByteArray text = QByteArray("parameters") + '\0' + parameters;
+        png.insert(iend, pngChunkBytes("tEXt", text));
+    }
+    return png;
+}
 QString makeArchiveFiles(QTemporaryDir &dir, int n, bool &ok) {
     ok = dir.isValid();
     if (!ok)
@@ -1210,6 +1264,194 @@ private slots:
         QTRY_COMPARE(rowCount(grid), 1);
 
         // The Hydrus tab never added a favourite.
+        FavDb favs;
+        QVERIFY(favs.open(dataDir));
+        QCOMPARE(favs.count(), 0);
+    }
+
+    // GenAI tab: a seeded genai.db (+ media) opens from the private slot,
+    // shows MODEL/CHARACTER/GENERAL groups, counts one post, keeps the
+    // favourites DB untouched and honours the No metadata filter.
+    void genaiTabStaysIsolated() {
+        QTemporaryDir xdg;
+        QVERIFY(xdg.isValid());
+        qputenv("XDG_CONFIG_HOME", xdg.filePath(QStringLiteral("config")).toUtf8());
+        qputenv("XDG_DATA_HOME", xdg.filePath(QStringLiteral("data")).toUtf8());
+        qputenv("XDG_CACHE_HOME", xdg.filePath(QStringLiteral("cache")).toUtf8());
+
+        const QString dataDir = xdg.filePath(QStringLiteral("data/box"));
+        const QString mediaDir = dataDir + QStringLiteral("/genai");
+        const QString dbPath = dataDir + QStringLiteral("/genai.db");
+        QVERIFY(QDir().mkpath(mediaDir));
+
+        QImage img(16, 16, QImage::Format_RGB32);
+        img.fill(QColor(80, 120, 200));
+        const QString src = xdg.filePath(QStringLiteral("source.png"));
+        QVERIFY(img.save(src));
+        const QString sha = fileContentSha256(src);
+        QVERIFY(!sha.isEmpty());
+        const QString fileName = sha + QStringLiteral(".png");
+        QVERIFY(QFile::copy(src, mediaDir + QStringLiteral("/") + fileName));
+
+        GenAiStore::Db seed;
+        QVERIFY(seed.open(dbPath));
+        GenAiStore::Record row;
+        row.sha256 = sha;
+        row.fileName = fileName;
+        row.ext = QStringLiteral("png");
+        row.bytes = QFileInfo(src).size();
+        row.width = 16;
+        row.height = 16;
+        row.addedMs = QDateTime::currentMSecsSinceEpoch();
+        row.software = QStringLiteral("sd-webui");
+        row.model = QStringLiteral("ponyDiffusionV6XL");
+        row.sampler = QStringLiteral("Euler a");
+        row.steps = 28;
+        row.cfg = 7;
+        row.seed = QStringLiteral("123");
+        row.parseStatus = QStringLiteral("success");
+        row.tags = {QStringLiteral("model:ponydiffusionv6xl"),
+                    QStringLiteral("artist:wlop"),
+                    QStringLiteral("character:izumi_konata"),
+                    QStringLiteral("1girl")};
+        row.searchTokens = {QStringLiteral("konata")};
+        QVERIFY(seed.insert(row));
+        seed.close();
+
+        QVERIFY(QDir().mkpath(xdg.filePath(QStringLiteral("config/box"))));
+        {
+            QSettings c(xdg.filePath(QStringLiteral("config/box/settings.ini")),
+                        QSettings::IniFormat);
+            c.setValue(QStringLiteral("genai/tab"), true);
+            c.setValue(QStringLiteral("genai/mediaDir"), mediaDir);
+            c.setValue(QStringLiteral("genai/dbPath"), dbPath);
+            c.setValue(QStringLiteral("genai/reviewImport"), false);
+            c.setValue(QStringLiteral("storage/dataDir"), dataDir);
+            c.setValue(QStringLiteral("startup/defaultTab"),
+                       QStringLiteral("welcome"));
+            c.sync();
+        }
+
+        MainWindow w(xdg.filePath(QStringLiteral("empty")), true);
+        w.resize(900, 620);
+        QVERIFY(QMetaObject::invokeMethod(&w, "openGenAiTab",
+                                          Qt::DirectConnection));
+        auto *grid = w.findChild<GridView *>();
+        QVERIFY(grid);
+        QTRY_COMPARE(rowCount(grid), 1);
+
+        bool sawModel = false;
+        bool sawCharacter = false;
+        bool sawGeneral = false;
+        for (QListWidget *list : w.findChildren<QListWidget *>()) {
+            for (int i = 0; i < list->count(); ++i) {
+                const QString token =
+                    list->item(i)->data(Qt::UserRole).toString();
+                if (token == QStringLiteral("model:ponydiffusionv6xl"))
+                    sawModel = true;
+                else if (token == QStringLiteral("character:izumi_konata"))
+                    sawCharacter = true;
+                else if (token == QStringLiteral("1girl"))
+                    sawGeneral = true;
+            }
+        }
+        QVERIFY(sawModel);
+        QVERIFY(sawCharacter);
+        QVERIFY(sawGeneral);
+
+        auto *tabs = w.findChild<MarqueeTabBar *>();
+        QVERIFY(tabs);
+        QVERIFY(!tabs->tabIcon(1).isNull());
+
+        // The row parsed successfully: "No metadata" hides it.
+        QVERIFY(QMetaObject::invokeMethod(&w, "setGenAiNoMetaOnly",
+                                          Qt::DirectConnection,
+                                          Q_ARG(bool, true)));
+        QTRY_COMPARE(rowCount(grid), 0);
+        QVERIFY(QMetaObject::invokeMethod(&w, "setGenAiNoMetaOnly",
+                                          Qt::DirectConnection,
+                                          Q_ARG(bool, false)));
+        QTRY_COMPARE(rowCount(grid), 1);
+
+        // The GenAI tab never added a favourite.
+        FavDb favs;
+        QVERIFY(favs.open(dataDir));
+        QCOMPARE(favs.count(), 0);
+    }
+
+    // GenAI import pipeline: parse -> auto-approve (review off) -> copy
+    // into <data>/genai/<sha>.png + sidecar -> genai.db row -> grid.
+    void genaiImportCopiesApprovedFile() {
+        QTemporaryDir xdg;
+        QVERIFY(xdg.isValid());
+        qputenv("XDG_CONFIG_HOME", xdg.filePath(QStringLiteral("config")).toUtf8());
+        qputenv("XDG_DATA_HOME", xdg.filePath(QStringLiteral("data")).toUtf8());
+        qputenv("XDG_CACHE_HOME", xdg.filePath(QStringLiteral("cache")).toUtf8());
+
+        const QString dataDir = xdg.filePath(QStringLiteral("data/box"));
+        const QString mediaDir = dataDir + QStringLiteral("/genai");
+        const QString dbPath = dataDir + QStringLiteral("/genai.db");
+        QVERIFY(QDir().mkpath(mediaDir));
+
+        const QByteArray png = aiPng(
+            "masterpiece, character:izumi_konata, lucky star\n"
+            "Negative prompt: lowres\n"
+            "Steps: 20, Sampler: Euler a, CFG scale: 7, Seed: 42, "
+            "Size: 24x32, Model: ponyDiffusionV6XL, Version: v1.10.1");
+        const QString src = xdg.filePath(QStringLiteral("generated.png"));
+        {
+            QFile f(src);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            QCOMPARE(f.write(png), png.size());
+        }
+        const QString sha = fileContentSha256(src);
+        QVERIFY(!sha.isEmpty());
+
+        QVERIFY(QDir().mkpath(xdg.filePath(QStringLiteral("config/box"))));
+        {
+            QSettings c(xdg.filePath(QStringLiteral("config/box/settings.ini")),
+                        QSettings::IniFormat);
+            c.setValue(QStringLiteral("genai/tab"), true);
+            c.setValue(QStringLiteral("genai/mediaDir"), mediaDir);
+            c.setValue(QStringLiteral("genai/dbPath"), dbPath);
+            c.setValue(QStringLiteral("genai/reviewImport"), false);
+            c.setValue(QStringLiteral("storage/dataDir"), dataDir);
+            c.setValue(QStringLiteral("startup/defaultTab"),
+                       QStringLiteral("welcome"));
+            c.sync();
+        }
+
+        MainWindow w(xdg.filePath(QStringLiteral("empty")), true);
+        w.resize(900, 620);
+        QVERIFY(QMetaObject::invokeMethod(&w, "openGenAiTab",
+                                          Qt::DirectConnection));
+        auto *grid = w.findChild<GridView *>();
+        QVERIFY(grid);
+        QVERIFY(QMetaObject::invokeMethod(
+            &w, "importGenAiPaths", Qt::DirectConnection,
+            Q_ARG(QStringList, QStringList{src}),
+            Q_ARG(QString, QString())));
+        QTRY_COMPARE(rowCount(grid), 1);
+
+        GenAiStore::Db db;
+        QVERIFY(db.open(dbPath));
+        const GenAiStore::Record rec = db.record(sha);
+        QVERIFY(!rec.fileName.isEmpty());
+        QCOMPARE(rec.parseStatus, QStringLiteral("success"));
+        QVERIFY(rec.tags.contains(QStringLiteral("character:izumi_konata")));
+        QVERIFY(rec.tags.contains(QStringLiteral("model:ponydiffusionv6xl")));
+        QVERIFY(rec.tags.contains(QStringLiteral("lucky_star")));
+        QVERIFY(rec.searchTokens.contains(QStringLiteral("konata")));
+        QVERIFY(rec.searchTokens.contains(QStringLiteral("software:sd-webui")));
+        QVERIFY(rec.searchTokens.contains(QStringLiteral("steps:20")));
+        QCOMPARE(rec.steps, 20);
+        QCOMPARE(rec.cfg, 7.0);
+        db.close();
+
+        QVERIFY(QFile::exists(mediaDir + u'/' + rec.fileName));
+        QVERIFY(QFile::exists(
+            GenAiStore::sidecarPathFor(mediaDir, rec.fileName)));
+
         FavDb favs;
         QVERIFY(favs.open(dataDir));
         QCOMPARE(favs.count(), 0);
