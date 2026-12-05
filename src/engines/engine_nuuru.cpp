@@ -25,6 +25,7 @@
 #include "booruengine.h"
 #include "engineinternal.h"
 #include "explicittags.h"
+#include "tagcategories.h"
 
 #include <QFileInfo>
 #include <QUrlQuery>
@@ -140,15 +141,17 @@ static void nuuruPlace(const QString &name, const QString &ns, QString &artist,
     const QString key = ns.isEmpty() ? QStringLiteral("uncategorized") : ns;
     custom[key].append(bare); // native taxonomy survives verbatim
     QString *field = &general;
-    if (ns == QStringLiteral("character") || ns == QStringLiteral("variant") ||
-        ns == QStringLiteral("subvariant"))
+    // Same taxonomy fold as the sidecar parser (MetaParser): Nuuru sends
+    // variant/subvariant for characters, creator for artists, media/title
+    // etc. for meta. Unknown groups stay native + General.
+    const QString bucket = TagCategories::classicBucket(key);
+    if (bucket == QStringLiteral("character"))
         field = &character;
-    else if (ns == QStringLiteral("series"))
+    else if (bucket == QStringLiteral("copyright"))
         field = &copyright;
-    else if (ns == QStringLiteral("artist"))
+    else if (bucket == QStringLiteral("artist"))
         field = &artist;
-    else if (ns == QStringLiteral("meta") || ns == QStringLiteral("medium") ||
-             ns == QStringLiteral("title"))
+    else if (bucket == QStringLiteral("meta"))
         field = &meta;
     if (!field->isEmpty())
         *field += u' ';

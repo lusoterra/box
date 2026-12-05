@@ -1,4 +1,5 @@
 #include "metaparser.h"
+#include "tagcategories.h"
 #include "explicittags.h"
 
 #include <QDateTime>
@@ -309,6 +310,16 @@ bool MetaParser::parseDanbooruNative(const QJsonObject &raw, Post &post) {
 }
 
 bool MetaParser::parseSzuruNative(const QJsonObject &raw, Post &post) {
+    // Nuuru/soybooru sidecars share the Szuru tag shape but use their own
+    // category vocabulary (variant/subvariant/trend/...) which must fold
+    // like the live engine parse. Detect the shape before the tags loop.
+    const bool nuuruShape =
+        raw.contains(QStringLiteral("storageIdentifier")) ||
+        raw.contains(QStringLiteral("md5Hash")) ||
+        raw.contains(QStringLiteral("mimeType")) ||
+        raw.contains(QStringLiteral("uploadedAt")) ||
+        raw.contains(QStringLiteral("originalFileName")) ||
+        raw.contains(QStringLiteral("durationSeconds"));
     // Same bucket mapping as the live Szurubooru objects (see remotesource).
     SzuruSplit split;
     for (const QJsonValue &tv : raw.value(QStringLiteral("tags")).toArray()) {
@@ -331,8 +342,36 @@ bool MetaParser::parseSzuruNative(const QJsonObject &raw, Post &post) {
         name = name.trimmed();
         if (name.isEmpty() || !tagTokenOk(name))
             continue;
-        szuruPlace(split, name,
-                   t.value(QStringLiteral("category")).toString().toLower());
+        const QString cat =
+            t.value(QStringLiteral("category")).toString().toLower();
+        if (!nuuruShape) {
+            szuruPlace(split, name, cat);
+            continue;
+        }
+        // Nuuru's live parse folds native names through the classic
+        // taxonomy (variant/subvariant -> character, creator -> artist,
+        // series -> copyright, media/medium/title -> meta) and keeps
+        // genuinely native groups (namefag, trend, ...) alongside their
+        // General membership. Downloaded sidecars used the generic Szuru
+        // mapping, so the same post listed different buckets in
+        // Favourites (live parse) and Downloads (sidecar rescan).
+        const QString catKey =
+            cat.isEmpty() ? QStringLiteral("uncategorized") : cat;
+        const QString bucket = TagCategories::classicBucket(catKey);
+        if (bucket == QStringLiteral("artist"))
+            split.artist << name;
+        else if (bucket == QStringLiteral("character"))
+            split.character << name;
+        else if (bucket == QStringLiteral("copyright"))
+            split.copyright << name;
+        else if (bucket == QStringLiteral("meta"))
+            split.meta << name;
+        else if (bucket == QStringLiteral("general"))
+            split.general << name;
+        else {
+            split.custom[catKey] << name;
+            split.general << name; // native groups stay searchable
+        }
     }
     QJsonObject rated = raw;
     const QString safety = raw.value(QStringLiteral("safety")).toString().toLower();
@@ -376,13 +415,6 @@ bool MetaParser::parseSzuruNative(const QJsonObject &raw, Post &post) {
     // A Nuuru file_url is shape-specific (`<base>/api/booru/posts/<id>/file`),
     // so rebuild the page from it instead of trusting a foreign host.
     QString postUrl = raw.value(QStringLiteral("post_url")).toString();
-    const bool nuuruShape =
-        raw.contains(QStringLiteral("storageIdentifier")) ||
-        raw.contains(QStringLiteral("md5Hash")) ||
-        raw.contains(QStringLiteral("mimeType")) ||
-        raw.contains(QStringLiteral("uploadedAt")) ||
-        raw.contains(QStringLiteral("originalFileName")) ||
-        raw.contains(QStringLiteral("durationSeconds"));
     if (nuuruShape) {
         post.engineHint = QStringLiteral("nuuru");
         const QUrl file(raw.value(QStringLiteral("file_url")).toString());

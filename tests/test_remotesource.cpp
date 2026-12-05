@@ -1913,6 +1913,72 @@ private slots:
         RemoteSource::setConfiguredBoorus(RemoteSource::presetBoorus());
     }
 
+    void nuuruProvenanceWithoutConfiguredSoybooru() {
+        // The reported setup: soybooru is not in the booru list, only a
+        // Szurubooru instance (glegle.gallery) is. A Nuuru-shaped download
+        // used to fall through to the poisoned glegle page host (or to
+        // "nowhere" once glegle was removed); the engine itself names the
+        // soybooru family, so the shipped entry must resolve it.
+        BooruSite glegle;
+        glegle.key = QStringLiteral("glegle");
+        glegle.label = QStringLiteral("Glegle");
+        glegle.shortName = QStringLiteral("GLE");
+        glegle.baseUrl = QStringLiteral("https://glegle.gallery");
+        glegle.engine = BooruEngine::Szurubooru;
+        RemoteSource::setConfiguredBoorus({glegle});
+
+        Post p;
+        p.isRemote = false;
+        p.engineHint = QStringLiteral("nuuru");
+        p.id = 45707;
+        p.category = QStringLiteral("soybooru.com");
+        p.postUrl = QStringLiteral("https://soybooru.com/post/view/45707");
+        const BooruSite *e = RemotePosts::entryForPost(p);
+        QVERIFY(e != nullptr);
+        QCOMPARE(e->key, QStringLiteral("soybooru"));
+        QVERIFY(e->engine == BooruEngine::Nuuru);
+        QCOMPARE(RemotePosts::fsTagForPost(p), QStringLiteral("soybooru.com"));
+
+        // Legacy heal-poisoned page/folder still resolves to soybooru,
+        // never to the configured glegle instance.
+        Post poisoned = p;
+        poisoned.postUrl = QStringLiteral("https://glegle.gallery/45707");
+        poisoned.category = QStringLiteral("glegle.gallery");
+        const BooruSite *pe = RemotePosts::entryForPost(poisoned);
+        QVERIFY(pe != nullptr);
+        QCOMPARE(pe->key, QStringLiteral("soybooru"));
+
+        // Favourite rows carry the engine label instead of a key.
+        Post fav = poisoned;
+        fav.isRemote = true;
+        fav.siteName = QStringLiteral("Nuuru");
+        const BooruSite *fe = RemotePosts::entryForPost(fav);
+        QVERIFY(fe != nullptr);
+        QCOMPARE(fe->key, QStringLiteral("soybooru"));
+
+        // A real glegle/Szurubooru row keeps its own origin.
+        Post gleglePost;
+        gleglePost.isRemote = true;
+        gleglePost.siteName = QStringLiteral("Szurubooru");
+        gleglePost.postUrl = QStringLiteral("https://glegle.gallery/1");
+        const BooruSite *ge = RemotePosts::entryForPost(gleglePost);
+        QVERIFY(ge != nullptr);
+        QCOMPARE(ge->key, QStringLiteral("glegle"));
+
+        // With glegle removed, folder-only provenance still resolves to
+        // the shipped soybooru entry (used to badge nothing).
+        RemoteSource::setConfiguredBoorus({});
+        Post folderOnly;
+        folderOnly.isRemote = false;
+        folderOnly.id = 45707;
+        folderOnly.category = QStringLiteral("soybooru.com");
+        const BooruSite *fo = RemotePosts::entryForPost(folderOnly);
+        QVERIFY(fo != nullptr);
+        QCOMPARE(fo->key, QStringLiteral("soybooru"));
+
+        RemoteSource::setConfiguredBoorus(RemoteSource::presetBoorus());
+    }
+
     void engineHelperGaps() {
         // src/engines/booruengine.cpp
         // isTransientSearchError:552

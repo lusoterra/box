@@ -56,9 +56,17 @@ void ViewerPage::renderTags() {    if (m_row < 0 || m_row >= m_posts.size())
         return;
     const Post &p = m_posts.at(m_row);
 
-    // Rebuild the tag panel from scratch: destroying the host widget takes
-    // all previous tag buttons with it (deleting layouts alone orphans them).
-    delete m_tagHost;
+    // Rebuild the tag panel from scratch: take the old host out of the
+    // scroll area (ownership transfers back to us) and delete it once.
+    // Deleting it directly first left QScrollArea with a stale pointer;
+    // setWidget() then deleted it again - a double free that surfaced as
+    // a corrupt m_tagLayout when a notes/comments fetch landed right
+    // after switching posts.
+    m_tagLayout = nullptr;
+    if (QWidget *old = m_tagScroll->takeWidget()) {
+        m_tagHost = nullptr;
+        delete old;
+    }
     m_tagHost = new QWidget(this);
     // Let the scroll area shrink the host to the viewport width even when
     // one tag is wider than the panel; QScrollArea otherwise honors the
@@ -188,6 +196,8 @@ void ViewerPage::renderTags() {    if (m_row < 0 || m_row >= m_posts.size())
     }
     if (p.isRemote || p.notesCached || !p.cachedNotes.isEmpty())
         renderMetaSections();
+    else
+        m_metaSectionStart = m_tagLayout->count(); // tail starts empty
     m_tagLayout->addStretch(1);
 }
 

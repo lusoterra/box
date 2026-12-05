@@ -107,8 +107,34 @@ void MainWindow::sortPosts(QVector<Post> &posts, const QString &sort) {
                   [](const Post &a, const Post &b) { return a.score < b.score; });
     else if (sort == QStringLiteral("random"))
         std::shuffle(posts.begin(), posts.end(), *QRandomGenerator::global());
-    // "added" and id-desc default: keep incoming order (DB newest-first for
-    // favourites, API newest-first for browse).
+    else if (sort == QStringLiteral("added")) {
+        // Local lists (Downloads view, library tabs) arrive in filesystem
+        // walk order, which is neither newest-first nor stable. Use the
+        // file timestamp - the actual "added to the library" moment - so
+        // Downloads lines up with the Favourites tab's added-DESC order
+        // for posts that were favourited and downloaded together.
+        bool allLocal = !posts.isEmpty();
+        for (const Post &p : posts) {
+            if (p.isRemote || p.absFile.isEmpty()) {
+                allLocal = false;
+                break;
+            }
+        }
+        if (allLocal) {
+            QHash<QString, qint64> stamp;
+            stamp.reserve(posts.size());
+            for (const Post &p : posts)
+                stamp.insert(p.absFile,
+                             QFileInfo(p.absFile).lastModified().toMSecsSinceEpoch());
+            std::stable_sort(
+                posts.begin(), posts.end(),
+                [&stamp](const Post &a, const Post &b) {
+                    return stamp.value(a.absFile) > stamp.value(b.absFile);
+                });
+        }
+    }
+    // "id-desc": keep incoming order (DB newest-first for favourites,
+    // API newest-first for browse).
 }
 
 void MainWindow::rebuildBrowseSidebar() {

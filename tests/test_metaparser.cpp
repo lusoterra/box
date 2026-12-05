@@ -231,9 +231,11 @@ private slots:
             tags.append(t);
         };
         addTag("some_artist", "artist");
+        addTag("soy_creator", "creator");
         addTag("femjak", "variant");
         addTag("nas_focus", "meta");
         addTag("1soyjak", "uncategorized");
+        addTag("kazakh_soy", "namefag");
         o[QStringLiteral("tags")] = tags;
         o[QStringLiteral("post_url")] =
             QStringLiteral("https://soybooru.com/post/view/59918");
@@ -246,10 +248,16 @@ private slots:
         QCOMPARE(p.rating, QStringLiteral("explicit"));
         QCOMPARE(p.postUrl,
                  QStringLiteral("https://soybooru.com/post/view/59918"));
-        QCOMPARE(p.tagsArtist, QStringLiteral("some_artist"));
+        QVERIFY(p.tagsArtist.split(u' ').contains(QStringLiteral("some_artist")));
+        QVERIFY(p.tagsArtist.split(u' ').contains(QStringLiteral("soy_creator")));
+        QCOMPARE(p.tagsCharacter, QStringLiteral("femjak")); // variant fold
+        QVERIFY(!p.customTags.contains(QStringLiteral("variant")));
         QCOMPARE(p.tagsMeta, QStringLiteral("nas_focus"));
-        QVERIFY(p.tags.contains(QStringLiteral("femjak")));
         QVERIFY(p.tags.contains(QStringLiteral("1soyjak")));
+        // Genuinely native groups survive and stay searchable in General.
+        QCOMPARE(p.customTags.value(QStringLiteral("namefag")),
+                 QStringList({QStringLiteral("kazakh_soy")}));
+        QVERIFY(p.tagsGeneral.split(u' ').contains(QStringLiteral("kazakh_soy")));
         QVERIFY(p.hasMeta);
 
         // Empty tag list still carries the native markers: the page must

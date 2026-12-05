@@ -120,6 +120,7 @@ instead of just exiting).
     `SearchResult`.
 - `src/remote/` - QNAM plumbing + batch jobs.
   - `remotesource.h:18` `RemoteSource`: registry (`presetBoorus`,
+    `knownBoorus` for shipped non-starter instances like soybooru,
     `siteFor`, `setConfiguredBoorus`), async `search()` (`:48`), credential
     `probeCredentials`/`testCredentials` (`:52-66`), cookie attach
     `applyCookies`, browser fallback `WebFetchFn` for PoW walls (`:72-79`).
@@ -199,7 +200,11 @@ instead of just exiting).
   - `scanner.h:19` `Scanner`: recursive scan, both sidecar layouts, emits
     `progress`/`cacheStats`; impl `src/library/scanner.cpp:156`.
   - `metaparser` (`metaparser.h`): sidecar JSON -> `Post` (gallery-dl native/
-    flat, LOSN), explicit-rating healing at parse time.
+    flat, LOSN), explicit-rating healing at parse time. Nuuru sidecars
+    fold native categories like the live engine (`variant/subvariant` ->
+    character, `creator` -> artist, `series` -> copyright,
+    `media/medium/title` -> meta; unknown groups stay native + General),
+    so Favourites and Downloads list the same buckets.
   - `cache.h:18` `ScanCache`: per-root SQLite keyed by (path, mtime, size);
     `dbPathFor()` at `:26`.
   - `index.h:30` `Index`: in-memory posts + tag counts; `query()` (`:38`),

@@ -45,8 +45,10 @@ MetaTextContext metaTextContextFor(const Post &p) {
 void ViewerPage::rebuildMetaTail() {
     if (!m_tagLayout)
         return;
-    if (QLayoutItem *stretch = m_tagLayout->takeAt(m_tagLayout->count() - 1))
-        delete stretch;
+    if (m_tagLayout->count() > 0) {
+        if (QLayoutItem *stretch = m_tagLayout->takeAt(m_tagLayout->count() - 1))
+            delete stretch;
+    }
     // takeAt() only detaches: the widgets stay children of the tag host and
     // keep painting at their old geometry, which stacked the expanded
     // comment list on top of the collapsed one. Destroy them with the items.

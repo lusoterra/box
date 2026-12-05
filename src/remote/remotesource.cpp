@@ -69,11 +69,33 @@ int &labelIndexGeneration() {
     static int gen = 0;
     return gen;
 }
+
+// Shipped instances that are not part of the starter set but still have
+// hard-coded engine/quirks support. They resolve provenance, folders and
+// sidecar refreshes even when the user never added them explicitly - a
+// soybooru download must never be badged as another configured Nuuru
+// instance (glegle.gallery) just because it is the first one in the list.
+const QList<BooruSite> &knownBoorus() {
+    static const QList<BooruSite> known = [] {
+        BooruSite soy;
+        soy.key = QStringLiteral("soybooru");
+        soy.label = QStringLiteral("Soybooru");
+        soy.shortName = QStringLiteral("SOY");
+        soy.baseUrl = QStringLiteral("https://soybooru.com");
+        soy.engine = BooruEngine::Nuuru;
+        soy.badgeColor = RemotePosts::defaultBadgeColor(
+            soy.baseUrl, soy.engine);
+        return QList<BooruSite>{soy};
+    }();
+    return known;
+}
 } // namespace
 
 QMap<QString, QString> RemoteSource::labelKeys() {
     QMap<QString, QString> out;
     for (const BooruSite &b : presetBoorus())
+        out.insert(b.label, b.key);
+    for (const BooruSite &b : knownBoorus())
         out.insert(b.label, b.key);
     for (auto it = labelKeyMap().begin(); it != labelKeyMap().end(); ++it)
         out.insert(it.key(), it.value());
@@ -222,6 +244,10 @@ const BooruSite *RemoteSource::siteFor(const QString &key) {
     }
     static const QList<BooruSite> presets = presetBoorus();
     for (const BooruSite &s : presets) {
+        if (s.key == key)
+            return &s;
+    }
+    for (const BooruSite &s : knownBoorus()) {
         if (s.key == key)
             return &s;
     }
@@ -1281,6 +1307,8 @@ QMap<QString, QString> hostKeys() {
     };
     for (const BooruSite &b : RemoteSource::presetBoorus())
         add(b);
+    for (const BooruSite &b : knownBoorus())
+        add(b);
     for (auto it = labelKeyMap().begin(); it != labelKeyMap().end(); ++it) {
         const BooruSite *site = RemoteSource::siteFor(it.value());
         if (site)
@@ -1298,9 +1326,11 @@ const BooruSite *nuuruEntryFor(const Post &post) {
     const QString pageHost = QUrl(post.postUrl).host().toLower();
     const QString fileHost = QUrl(post.fileUrl).host().toLower();
     const BooruSite *fallback = nullptr;
+    int configuredNuuru = 0;
     for (const BooruSite &b : configuredBoorus()) {
         if (b.engine != BooruEngine::Nuuru)
             continue;
+        ++configuredNuuru;
         if (!fallback)
             fallback = &b;
         const QString bh = QUrl(b.baseUrl).host().toLower();
@@ -1309,9 +1339,28 @@ const BooruSite *nuuruEntryFor(const Post &post) {
              pageHost.endsWith(u'.' + bh) || fileHost.endsWith(u'.' + bh)))
             return &b;
     }
-    if (fallback)
+    // The page (or, without one, the media) host names the instance. This
+    // also resolves shipped-but-unconfigured hosts like soybooru.com via
+    // knownBoorus(); never fall through to a *different* configured Nuuru
+    // just because it happens to be first (that badged soybooru downloads
+    // as glegle.gallery).
+    for (const QString &host : {pageHost, fileHost}) {
+        if (host.isEmpty())
+            continue;
+        if (const BooruSite *e = entryForHost(host);
+            e && e->engine == BooruEngine::Nuuru)
+            return e;
+    }
+    // A Nuuru-shaped post (or a "Nuuru" label) can only come from the
+    // Soybooru family: the engine has no other implementation. When no
+    // configured Nuuru instance matches (the common case: only glegle is
+    // configured), use the shipped soybooru entry instead of the host
+    // written by an old poisoned heal.
+    if (fallback && configuredNuuru >= 1)
         return fallback;
-    return RemoteSource::siteFor(QStringLiteral("soybooru"));
+    if (const BooruSite *soy = RemoteSource::siteFor(QStringLiteral("soybooru")))
+        return soy;
+    return nullptr;
 }
 } // namespace
 
