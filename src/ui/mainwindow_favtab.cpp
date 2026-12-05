@@ -93,6 +93,7 @@ void MainWindow::refreshFavTabs() {
         if (!m_tabs[i]->isFavourites)
             continue;
         m_tabs[i]->localPosts = favs;
+        m_tabs[i]->favouritesLoaded = true;
         updateTabTitle(i);
     }
     // The visible tab re-filters too. This used to activateTab(),

@@ -351,7 +351,10 @@ void MainWindow::rebuildCombos() {
     // from whatever local archive was scanned last.
     QHash<QString, int> browseRatings;
     if (isBrowse()) {
+        int n = 0;
         for (const Post &p : m_browseMerged) {
+            if ((++n & 0x1FF) == 0)
+                pumpBusyUi();
             browseRatings[p.rating]++;
         }
     }
@@ -377,7 +380,10 @@ void MainWindow::rebuildCombos() {
     QHash<QString, int> sourceCounts;
     int sourceTotal = 0;
     if (const BrowserTab *t = currentTab(); t && t->isFavourites) {
+        int n = 0;
         for (const Post &p : t->localPosts) {
+            if ((++n & 0x1FF) == 0)
+                pumpBusyUi();
             if (!p.category.isEmpty())
                 sourceCounts[p.category]++;
             ++sourceTotal;

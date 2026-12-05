@@ -89,21 +89,37 @@ void MainWindow::applyBrowseFilter() {
     QVector<Post> posts = m_browseMerged;
     const QSet<QString> banned(m_settings.blacklist.begin(),
                                m_settings.blacklist.end());
+    // One shared counter: each pass can be large on a virtual Downloads
+    // list, so let the loading veil animate between chunks.
+    int passN = 0;
+    auto busyPump = [&] {
+        if ((++passN & 0xFF) == 0)
+            pumpBusyUi();
+    };
     if (!banned.isEmpty()) {
         // Safety net (server-side -exclusion is in the query already).
         posts.erase(std::remove_if(posts.begin(), posts.end(),
-                                   [&](const Post &p) { return blacklisted(p, banned); }),
+                                   [&](const Post &p) {
+                                       busyPump();
+                                       return blacklisted(p, banned);
+                                   }),
                     posts.end());
     }
     if (m_settings.hideAi) {
         // Safety net for merged pages (server-side -ai_* is in the query).
         posts.erase(std::remove_if(posts.begin(), posts.end(),
-                                   [](const Post &p) { return isAiPost(p); }),
+                                   [&](const Post &p) {
+                                       busyPump();
+                                       return isAiPost(p);
+                                   }),
                     posts.end());
     }
     if (t && t->rating != QStringLiteral("all")) {
         posts.erase(std::remove_if(posts.begin(), posts.end(),
-                                   [&](const Post &p) { return p.rating != t->rating; }),
+                                   [&](const Post &p) {
+                                       busyPump();
+                                       return p.rating != t->rating;
+                                   }),
                     posts.end());
     }
     // Source filter (favourites/downloads): local rows carry the site
@@ -111,6 +127,7 @@ void MainWindow::applyBrowseFilter() {
     if (t && !m_category.isEmpty()) {
         posts.erase(std::remove_if(posts.begin(), posts.end(),
                                    [&](const Post &p) {
+                                       busyPump();
                                        return p.category != m_category;
                                    }),
                     posts.end());
@@ -142,6 +159,7 @@ void MainWindow::applyBrowseFilter() {
         if (!ftInc.isEmpty() || !ftExc.isEmpty()) {
             posts.erase(std::remove_if(posts.begin(), posts.end(),
                                        [&](const Post &p) {
+                                           busyPump();
                                            const QString key =
                                                !p.siteKey.isEmpty()
                                                    ? p.siteKey
@@ -172,6 +190,7 @@ void MainWindow::applyBrowseFilter() {
                 std::remove_if(
                     posts.begin(), posts.end(),
                     [&](const Post &p) {
+                        busyPump();
                         if (p.absFile.isEmpty())
                             return false;
                         const QString abs =

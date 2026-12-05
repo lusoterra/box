@@ -297,8 +297,12 @@ void MainWindow::loadGenAiTab(BrowserTab *t) {
     const QVector<GenAiStore::Record> rows = m_genaiDb.list();
     t->localPosts.clear();
     t->localPosts.reserve(rows.size());
-    for (const GenAiStore::Record &r : rows)
+    int n = 0;
+    for (const GenAiStore::Record &r : rows) {
+        if ((++n & 0xFF) == 0)
+            pumpBusyUi();
         t->localPosts.append(r.toPost(dir));
+    }
     m_scanBar->setVisible(false);
     setSidebarLoading(false);
     m_countLabel->setText(tr("%1 posts").arg(t->localPosts.size()));
@@ -358,7 +362,10 @@ void MainWindow::applyGenAiFilter() {
     QStringList inc, exc;
     splitIncExc(t->activeTags + pq.andTokens, inc, exc);
     QVector<Post> out;
+    int n = 0;
     for (const Post &p : t->localPosts) {
+        if ((++n & 0xFF) == 0)
+            pumpBusyUi();
         if (t->genaiOnlyNoMeta && p.hasMeta)
             continue;
         if (!matchesTokens(p, inc, exc))
@@ -414,7 +421,10 @@ void MainWindow::rebuildGenAiSidebar() {
         it->box->setVisible(false);
 
     QHash<QString, QHash<QString, int>> counts; // namespace -> tag -> count
+    int n = 0;
     for (const Post &p : t->localPosts) {
+        if ((++n & 0xFF) == 0)
+            pumpBusyUi();
         for (auto it = p.customTags.begin(); it != p.customTags.end(); ++it) {
             for (const QString &tag : it.value()) {
                 if (!tag.trimmed().isEmpty())

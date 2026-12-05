@@ -87,7 +87,10 @@
 #include <algorithm>
 
 void MainWindow::healLocalPosts(QVector<Post> &posts) {
+    int n = 0;
     for (Post &p : posts) {
+        if ((++n & 0xFF) == 0)
+            pumpBusyUi();
         if (p.isRemote)
             continue;
         if (Stray::isStrayPath(p.absFile))
@@ -142,7 +145,10 @@ void MainWindow::healLocalPosts(QVector<Post> &posts) {
 }
 
 void MainWindow::healFavOrigins(QVector<Post> &posts) {
+    int n = 0;
     for (Post &p : posts) {
+        if ((++n & 0xFF) == 0)
+            pumpBusyUi();
         if (p.id <= 0)
             continue;
         const BooruSite *e = RemotePosts::entryForPost(p);
@@ -176,7 +182,10 @@ const MainWindow::DownloadedIndex &MainWindow::downloadDiskIndex() {
         QStringLiteral("_(?P<md5>[0-9a-f]{32})$"),
         QRegularExpression::CaseInsensitiveOption);
     QDirIterator it(root, QDir::Files, QDirIterator::Subdirectories);
+    int n = 0;
     while (it.hasNext()) {
+        if ((++n & 0x1FF) == 0)
+            pumpBusyUi();
         const QFileInfo fi(it.next());
         const QString suffix = fi.suffix().toLower();
         if (suffix == QStringLiteral("json") ||

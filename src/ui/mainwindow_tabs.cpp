@@ -757,6 +757,19 @@ void MainWindow::hideTabLoading(const BrowserTab *owner) {
     m_gridLoading->hide();
 }
 
+void MainWindow::pumpBusyUi() {
+    // Local filters and sidebar counts can run for a while on huge
+    // libraries. A plain event-loop block freezes the centred veils
+    // (their indeterminate bar is timer-animated), so spin the loop
+    // between chunks. User input and socket notifiers stay excluded: a
+    // tab switch or a search landing must not re-enter a half-built
+    // grid, but timers and repaints animate the veil.
+    if (!m_gridLoading || !m_gridLoading->isVisible())
+        return;
+    QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents |
+                                    QEventLoop::ExcludeSocketNotifiers);
+}
+
 void MainWindow::finishActivateTab(int tabIdx) {
     if (tabIdx < 0 || tabIdx >= m_tabs.size() || tabIdx != m_curTab)
         return;
@@ -766,10 +779,22 @@ void MainWindow::finishActivateTab(int tabIdx) {
     if (t->isHydrus || t->isFavourites || t->isRemote)
         allowNetwork();
     if (t->isRemote) {
-        // Remote grids need the browser fallback for walled previews and
-        // the site icons now that the user chose to browse.
-        ensureWebBackend();
-        prefetchFavicons();
+        // Real booru grids need the browser fallback for walled previews
+        // and the site icons now that the user chose to browse. A pure
+        // virtual tab (Downloads/Favourites) is local media: creating
+        // QtWebEngine here blocks the whole tab switch for ~1 s and
+        // leaves the loading veil frozen, for nothing.
+        bool virtualOnly = !t->sites.isEmpty();
+        for (const QString &key : t->sites) {
+            if (!isVirtualSource(key)) {
+                virtualOnly = false;
+                break;
+            }
+        }
+        if (!virtualOnly) {
+            ensureWebBackend();
+            prefetchFavicons();
+        }
     }
     if (t->isHydrus) {
         loadHydrusTab(t);
@@ -781,9 +806,12 @@ void MainWindow::finishActivateTab(int tabIdx) {
         // the DB whenever it actually changes (favourite from the
         // grid/viewer, download auto-fav, import, restore), so a plain
         // tab switch must not pay a full decode of every row.
-        if (t->localPosts.isEmpty()) {
-            t->localPosts = m_favDb.list();
-            healFavOrigins(t->localPosts);
+        if (!t->favouritesLoaded) {
+            // Never decode the whole favourites DB on the UI thread: the
+            // watcher fills localPosts and re-enters this branch so the
+            // loading veil keeps animating meanwhile.
+            startFavouritesLoad(t);
+            return;
         }
         // Remote-only favourites use the browser fallback for walled
         // previews/videos. Downloaded favourites have a local file and do

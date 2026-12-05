@@ -118,6 +118,9 @@ struct BrowserTab {
     QString mediaFilter = QStringLiteral("all");
     int page = 1;              // remote (highest loaded)
     QVector<Post> localPosts;  // local index cache (+ favourites list)
+    // Favourites list decoded (even empty): stops an empty DB from
+    // scheduling the async load over and over.
+    bool favouritesLoaded = false;
     QVector<Post> browseMerged; // remote fetched (unfiltered)
     // Query the cached rows were fetched with. Tag/rating/sort filtering
     // is server-side, so a changed filter set must refetch instead of
@@ -612,6 +615,14 @@ private:
     // Identity of the server-side query behind a browse tab's cached rows.
     QString browseFilterKeyFor(const BrowserTab *t) const;
     void doBrowseSearch(bool append = false);
+    // Virtual sources (Downloads/Favourites) list a whole folder or DB:
+    // collect the rows off the UI thread so the loading veil keeps
+    // animating instead of freezing on the scan.
+    void startVirtualSearch(BrowserTab *t, const QString &key);
+    void startFavouritesLoad(BrowserTab *t);
+    // Let the busy veil animate while a long local filter/sidebar pass
+    // runs on the UI thread (timers + paints only, never user input).
+    void pumpBusyUi();
     void pumpSiteSearch(const QString &key); // next queued OR-alternative
     // Captcha/PoW wall menu for wall-blocked sites: solve in the capture
     // browser, or drop the booru (deselect in multibooru, close tab solo).
@@ -1013,4 +1024,10 @@ private:
     class ScanWatcher : public QFutureWatcher<QVector<Post>> {};
     class Scanner *m_scanner = nullptr; // current archive scan (cancellable)
     ScanWatcher *m_scanWatcher = nullptr;
+    // Virtual Downloads/Favourites loaders (one at a time).
+    QFutureWatcher<QVector<Post>> *m_virtualWatcher = nullptr;
+    QString m_virtualKey;
+    QVector<Post> m_virtualPosts;
+    bool m_virtualPostsReady = false;
+    QFutureWatcher<QVector<Post>> *m_favLoadWatcher = nullptr;
 };

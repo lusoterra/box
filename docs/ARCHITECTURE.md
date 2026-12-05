@@ -633,9 +633,15 @@ instead of just exiting).
     `mainwindow_tabs.cpp:474`): the tab bar/title/stage switch and a
     `GridLoadingOverlay` busy bar paint synchronously, while the DB
     decode, scan or search runs on the next event-loop turn
-    (`finishActivateTab`). `hideTabLoading` only drops the veil for the
-    owning tab, so a stale scan/search finishing after the user left
-    cannot clear the new tab's busy state.
+    (`finishActivateTab`). Favourites decode and pure Downloads scans run
+    through `QtConcurrent` (`startFavouritesLoad`, `startVirtualSearch`),
+    so the indeterminate bar keeps animating instead of freezing on a
+    synchronous folder/DB walk. Long UI-thread filter and sidebar passes
+    call `pumpBusyUi()`, which feeds only timer/update events to the loop
+    (no queued slots or input) while the veil is up. `hideTabLoading`
+    waits until the target grid/sidebar is built and only drops the veil
+    for the owning tab, so a stale scan/search finishing after the user
+    left cannot clear the new tab's busy state.
   - Per-tab post identity is `BrowserTab::viewerKey` (site#id or file);
     `finishActivateTab` reopens that post on return. `showViewer`/post
     stepping write it, `backToGrid(false)` (Back, Esc, omnibar, heal)

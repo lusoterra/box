@@ -127,7 +127,10 @@ void MainWindow::applyFilter() {
         const QSet<QString> banned(m_settings.blacklist.begin(),
                                    m_settings.blacklist.end());
         QVector<Post> out;
+        int n = 0;
         for (const Post &p : t->localPosts) {
+            if ((++n & 0xFF) == 0)
+                pumpBusyUi();
             if (m_rating != QStringLiteral("all") && p.rating != m_rating)
                 continue;
             if (!m_category.isEmpty() && p.category != m_category)

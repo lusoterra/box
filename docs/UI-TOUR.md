@@ -70,7 +70,10 @@ One tab per archive/site set. Tab bar button shows favicon + label + ✕.
 Clicking a tab switches at once: the tab bar, title and toolbar follow the
 click immediately, and the grid shows a centred busy bar with `Loading
 <tab>…` until that tab's rows are ready (DB decode, archive scan or site
-search); the veil drops as soon as the cards land.
+search). Favourites/Downloads folder and DB walks run off the UI thread,
+and long filter/sidebar passes pump timer/paint events, so the bar keeps
+spinning even on huge libraries; the veil drops once the cards and
+sidebar counts are built.
 HyBooru tabs hydrate in the background: summaries arrive tagless, so each
 loaded row is detail-fetched through a dedicated queue and the sidebar
 fills without opening posts one by one.

@@ -2186,73 +2186,78 @@ Seules les entrées favorites sont retirées ; les fichiers téléchargés reste
         <translation>Chargement…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_search.cpp" line="243"/>
+        <location filename="../src/ui/mainwindow_search.cpp" line="175"/>
+        <source>Scanning downloads…</source>
+        <translation>Analyse des téléchargements…</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_search.cpp" line="332"/>
         <source>Searching %1…</source>
         <translation>Recherche de %1…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_search.cpp" line="251"/>
-        <location filename="../src/ui/mainwindow_search.cpp" line="259"/>
+        <location filename="../src/ui/mainwindow_search.cpp" line="340"/>
+        <location filename="../src/ui/mainwindow_search.cpp" line="348"/>
         <source>%1: unknown site</source>
         <translation>%1 : site inconnu</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_search.cpp" line="270"/>
+        <location filename="../src/ui/mainwindow_search.cpp" line="359"/>
         <source>%1: too many OR combinations - narrow the groups</source>
         <translation>%1 : trop de combinaisons OR - réduisez les groupes</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_search.cpp" line="275"/>
+        <location filename="../src/ui/mainwindow_search.cpp" line="364"/>
         <source>%1: empty OR group - nothing to search</source>
         <translation>%1 : groupe OR vide - rien à rechercher</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_search.cpp" line="290"/>
+        <location filename="../src/ui/mainwindow_search.cpp" line="396"/>
         <source>%1 skipped (no instance URL)</source>
         <translation>%1 ignoré (pas d&apos;URL d&apos;instance)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_search.cpp" line="372"/>
+        <location filename="../src/ui/mainwindow_search.cpp" line="478"/>
         <source>Searching… %1 left</source>
         <translation>Recherche… %1 restantes</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_search.cpp" line="531"/>
+        <location filename="../src/ui/mainwindow_search.cpp" line="655"/>
         <source>Search errors</source>
         <translation>Erreurs de recherche</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_search.cpp" line="317"/>
+        <location filename="../src/ui/mainwindow_search.cpp" line="423"/>
         <source>%1: login required (add an API key in Preferences → Booru manager)</source>
         <translation>%1 : identifiant requis (ajoutez une clé API dans Préférences → Gestionnaire de boorus)</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_downloads.cpp" line="195"/>
-        <location filename="../src/ui/mainwindow_search.cpp" line="322"/>
+        <location filename="../src/ui/mainwindow_search.cpp" line="428"/>
         <location filename="../src/ui/mainwindow_stray.cpp" line="124"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="716"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="723"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="728"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="735"/>
         <source>%1: %2</source>
         <translation>%1 : %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_search.cpp" line="535"/>
+        <location filename="../src/ui/mainwindow_search.cpp" line="659"/>
         <source>%1 results · page %2</source>
         <translation>%1 résultats · page %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_search.cpp" line="539"/>
+        <location filename="../src/ui/mainwindow_search.cpp" line="663"/>
         <source> · %1 login-walled hidden</source>
         <translation> · %1 masqués (connexion requise)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_search.cpp" line="592"/>
+        <location filename="../src/ui/mainwindow_search.cpp" line="719"/>
         <location filename="../src/ui/mainwindow_misc2.cpp" line="269"/>
         <source>No more posts</source>
         <translation>Plus aucun post</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_search.cpp" line="574"/>
+        <location filename="../src/ui/mainwindow_search.cpp" line="698"/>
         <source> · retrying…</source>
         <translation> · nouvel essai…</translation>
     </message>

@@ -123,9 +123,13 @@ void MainWindow::sortPosts(QVector<Post> &posts, const QString &sort) {
         if (allLocal) {
             QHash<QString, qint64> stamp;
             stamp.reserve(posts.size());
-            for (const Post &p : posts)
+            int n = 0;
+            for (const Post &p : posts) {
+                if ((++n & 0xFF) == 0)
+                    pumpBusyUi();
                 stamp.insert(p.absFile,
                              QFileInfo(p.absFile).lastModified().toMSecsSinceEpoch());
+            }
             std::stable_sort(
                 posts.begin(), posts.end(),
                 [&stamp](const Post &a, const Post &b) {
@@ -236,7 +240,10 @@ void MainWindow::rebuildBrowseSidebar() {
         customCounts[key][tag]++;
         customLabels.insert(key, TagCategories::displayTarget(target));
     };
+    int sidebarN = 0;
     for (const Post &p : sidebarPosts) {
+        if ((++sidebarN & 0x7F) == 0)
+            pumpBusyUi();
         seenTag.clear();
         const QString siteKey =
             !p.siteKey.isEmpty() ? p.siteKey

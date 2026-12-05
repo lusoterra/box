@@ -140,13 +140,114 @@ QString MainWindow::browseFilterKeyFor(const BrowserTab *t) const {
         .join(QChar(0x1f));
 }
 
+void MainWindow::startVirtualSearch(BrowserTab *t, const QString &key) {
+    if (m_virtualWatcher) {
+        m_virtualWatcher->disconnect(this);
+        m_virtualWatcher->deleteLater();
+        m_virtualWatcher = nullptr;
+    }
+    m_virtualKey = key;
+    m_virtualPosts.clear();
+    m_virtualPostsReady = false;
+    const QString dlDir = effectiveDownloadDir(m_settings);
+    const bool useCache = m_settings.indexCache;
+    auto *watcher = new QFutureWatcher<QVector<Post>>(this);
+    m_virtualWatcher = watcher;
+    connect(watcher, &QFutureWatcher<QVector<Post>>::finished, this,
+            [this, watcher, t, key] {
+                if (watcher != m_virtualWatcher) {
+                    watcher->deleteLater();
+                    return;
+                }
+                m_virtualWatcher = nullptr;
+                QVector<Post> local = watcher->result();
+                watcher->deleteLater();
+                if (m_searchTab != t || !m_tabs.contains(t) ||
+                    m_virtualKey != key)
+                    return; // tab switched/closed while the scan ran
+                m_virtualPosts = std::move(local);
+                m_virtualPostsReady = true;
+                onRemoteFinished();
+            });
+    m_loadingPage = true;
+    statusBar()->showMessage(
+        key == kSrcFavourites ? tr("Loading favourites…")
+                              : tr("Scanning downloads…"));
+    if (key == kSrcFavourites) {
+        watcher->setFuture(QtConcurrent::run([] {
+            FavDb db;
+            if (!db.open())
+                return QVector<Post>();
+            return db.list();
+        }));
+    } else {
+        watcher->setFuture(QtConcurrent::run([dlDir, useCache] {
+            return Scanner::scan(dlDir, nullptr, useCache, nullptr);
+        }));
+    }
+}
+
+void MainWindow::startFavouritesLoad(BrowserTab *t) {
+    if (m_favLoadWatcher) {
+        m_favLoadWatcher->disconnect(this);
+        m_favLoadWatcher->deleteLater();
+        m_favLoadWatcher = nullptr;
+    }
+    auto *watcher = new QFutureWatcher<QVector<Post>>(this);
+    m_favLoadWatcher = watcher;
+    connect(watcher, &QFutureWatcher<QVector<Post>>::finished, this,
+            [this, watcher, t] {
+                if (watcher != m_favLoadWatcher) {
+                    watcher->deleteLater();
+                    return;
+                }
+                m_favLoadWatcher = nullptr;
+                QVector<Post> rows = watcher->result();
+                watcher->deleteLater();
+                const qsizetype idx = m_tabs.indexOf(t);
+                if (idx < 0 || idx != m_curTab || t->favouritesLoaded)
+                    return; // left, closed, or refreshed while we ran
+                healFavOrigins(rows);
+                t->localPosts = std::move(rows);
+                t->favouritesLoaded = true;
+                finishActivateTab(static_cast<int>(idx));
+            });
+    watcher->setFuture(QtConcurrent::run([] {
+        FavDb db;
+        if (!db.open())
+            return QVector<Post>();
+        return db.list();
+    }));
+}
+
 void MainWindow::doBrowseSearch(bool append) {
     BrowserTab *t = currentTab();
     if (!t || !t->isRemote)
         return;
+    // A new search supersedes any virtual list/scan still running.
+    if (m_virtualWatcher) {
+        m_virtualWatcher->disconnect(this);
+        m_virtualWatcher->deleteLater();
+        m_virtualWatcher = nullptr;
+    }
+    m_virtualPosts.clear();
+    m_virtualPostsReady = false;
+    m_virtualKey.clear();
     allowNetwork();
-    ensureWebBackend();
-    prefetchFavicons();
+    // Pure Downloads/Favourites searches read local media only. Building
+    // QtWebEngine on that path stalls the switch (and the veil) without
+    // ever using it.
+    bool virtualOnly = !t->sites.isEmpty();
+    for (const QString &key : t->sites) {
+        if (!isVirtualSource(key)) {
+            virtualOnly = false;
+            break;
+        }
+    }
+    if (!virtualOnly) {
+        ensureWebBackend();
+        prefetchFavicons();
+    }
     clearStatusProbe(); // a new search invalidates the old error details
     if (!append)
         m_hybooruTried.clear(); // fresh page: hydrate its rows again
@@ -283,6 +384,23 @@ void MainWindow::doBrowseSearch(bool append) {
         pumpSiteSearch(key);
     }
     if (m_pendingSearches == 0) {
+        // Pure virtual tab (Downloads/Favourites): the whole folder/DB
+        // scan is the search. Run it off the UI thread so the veil bar
+        // animates; the watcher calls back into onRemoteFinished.
+        if (!append && sites.size() == 1 &&
+            isVirtualSource(sites.first())) {
+            if (!skipped.isEmpty() || !errors.isEmpty()) {
+                m_loadingPage = false;
+                m_scanBar->setVisible(false);
+                hideTabLoading(t);
+                QStringList all = errors + skipped;
+                statusBar()->showMessage(all.join(QStringLiteral(" · ")),
+                                        8000);
+                return;
+            }
+            startVirtualSearch(t, sites.first());
+            return;
+        }
         m_loadingPage = false;
         m_scanBar->setVisible(false);
         hideTabLoading(m_searchTab);
@@ -401,7 +519,16 @@ void MainWindow::onRemoteFinished() {
             if (!wantVirtual)
                 continue;
             QVector<Post> local;
-            if (key == kSrcFavourites) {
+            if (m_virtualPostsReady && key == m_virtualKey) {
+                local = std::move(m_virtualPosts);
+                m_virtualPosts.clear();
+                m_virtualPostsReady = false;
+                // Same provenance repair the local Downloads tab gets.
+                if (key == kSrcFavourites)
+                    healFavOrigins(local);
+                else
+                    healLocalPosts(local);
+            } else if (key == kSrcFavourites) {
                 if (m_favDb.isOpen()) {
                     local = m_favDb.list();
                     healFavOrigins(local);
@@ -416,7 +543,10 @@ void MainWindow::onRemoteFinished() {
                     healLocalPosts(local);
                 }
             }
+            int n = 0;
             for (const Post &p : local) {
+                if ((++n & 0xFF) == 0)
+                    pumpBusyUi();
                 if (matchesTokens(p, vinc, vexc) && groupsMatch(p, vgroups))
                     merged.append(p);
             }
@@ -489,19 +619,23 @@ void MainWindow::onRemoteFinished() {
     m_pendingSites.clear();
     m_loadingPage = false;
     m_scanBar->setVisible(false); // page landed (classify re-shows if needed)
-    hideTabLoading(t); // m_searchTab was cleared above; guard on the owner
     // Dedupe across OR-alternatives (and, on append, against
     // the posts already showing). Remote/local twins share a key
     // via dedupeKeyFor, so a downloaded gif never cards twice.
     QSet<QString> seen;
+    int dedupeN = 0;
     if (m_appendResults && t->page > 1) {
         // Infinite scroll: append, skipping duplicates.
         for (const Post &p : t->browseMerged) {
+            if ((++dedupeN & 0xFF) == 0)
+                pumpBusyUi();
             const QString k = dedupeKeyFor(p);
             if (!k.isEmpty())
                 seen.insert(k);
         }
         for (const Post &p : merged) {
+            if ((++dedupeN & 0xFF) == 0)
+                pumpBusyUi();
             const QString k = dedupeKeyFor(p);
             if (k.isEmpty() || !seen.contains(k)) {
                 if (!k.isEmpty())
@@ -512,6 +646,8 @@ void MainWindow::onRemoteFinished() {
     } else {
         t->browseMerged.clear();
         for (const Post &p : merged) {
+            if ((++dedupeN & 0xFF) == 0)
+                pumpBusyUi();
             const QString k = dedupeKeyFor(p);
             if (k.isEmpty() || !seen.contains(k)) {
                 if (!k.isEmpty())
@@ -581,6 +717,9 @@ void MainWindow::onRemoteFinished() {
     }
     m_pageLabel->setText(tr("Page %1").arg(t->page));
     applyBrowseFilter();
+    // Content (and the sidebar counts) are in: only now retire the veil,
+    // so the animation covers the whole filter pass on huge local lists.
+    hideTabLoading(t); // m_searchTab was cleared above; guard on the owner
     updateTabTitle(m_curTab);
     maybeClassifyBrowse(t);
     if (m_advanceOnLoad) {
