@@ -241,18 +241,31 @@ QVector<Post> Scanner::scan(const QString &root, Scanner *owner, bool useCache,
             continue; // rename re-yield backstop (see snapshot pass above)
         const qint64 mtime = fi.lastModified().toMSecsSinceEpoch();
         const qint64 size = fi.size();
+        // gallery-dl layout first: <mediafile>.json (image.jpg.json)
+        const QString flatSidecar = fi.absoluteFilePath() + QStringLiteral(".json");
+        // LOSN layout: <stem>.json
+        const QString stemSidecar = fi.absolutePath() + u'/' +
+                                    fi.completeBaseName() +
+                                    QStringLiteral(".json");
+        // Sidecar edits leave the media mtime alone; fingerprint both
+        // candidate JSON files so a bulk refresh (or a hand edit) forces a
+        // reparse instead of serving the previous Post from the cache.
+        QString sideStamp;
+        for (const QString &path : {flatSidecar, stemSidecar}) {
+            const QFileInfo si(path);
+            if (!si.exists())
+                continue;
+            if (!sideStamp.isEmpty())
+                sideStamp += u';';
+            sideStamp += QString::number(si.lastModified().toMSecsSinceEpoch()) +
+                         u':' + QString::number(si.size());
+        }
 
         Post post;
         bool haveMeta = false;
-        if (cache.isOpen() && cache.lookup(relPath, mtime, size, post)) {
+        if (cache.isOpen() && cache.lookup(relPath, mtime, size, post, sideStamp)) {
             haveMeta = post.hasMeta;
         } else {
-            // gallery-dl layout first: <mediafile>.json (image.jpg.json)
-            const QString flatSidecar = fi.absoluteFilePath() + QStringLiteral(".json");
-            // LOSN layout: <stem>.json
-            const QString stemSidecar = fi.absolutePath() + u'/' +
-                                        fi.completeBaseName() +
-                                        QStringLiteral(".json");
             if (QFile::exists(flatSidecar))
                 haveMeta = loadSidecar(flatSidecar, post);
             if (!haveMeta && QFile::exists(stemSidecar))
@@ -262,7 +275,7 @@ QVector<Post> Scanner::scan(const QString &root, Scanner *owner, bool useCache,
                 post.hasMeta = false;
             }
             if (cache.isOpen())
-                cache.store(relPath, mtime, size, post);
+                cache.store(relPath, mtime, size, post, sideStamp);
         }
 
         post.file = relPath;

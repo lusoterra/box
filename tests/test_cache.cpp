@@ -113,6 +113,41 @@ private slots:
         setAppCacheDirOverride(QString());
     }
 
+    void sidecarStampInvalidatesRow() {
+        // A bulk sidecar refresh rewrites the JSON but leaves the media
+        // mtime untouched. The cached Post must not survive that.
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        setAppCacheDirOverride(tmp.path() + QStringLiteral("/cache"));
+        const QString root = tmp.path() + QStringLiteral("/root");
+        QVERIFY(QDir().mkpath(root));
+
+        ScanCache c;
+        QVERIFY(c.open(root, QStringLiteral("h")));
+        Post p;
+        p.id = 7;
+        p.engineHint = QStringLiteral("nuuru");
+        p.md5 = QStringLiteral("4f0a3d37c18e61c8550ab82b94ef06a2");
+        c.store(QStringLiteral("img.jpg"), 1, 1, p,
+                QStringLiteral("111:222"));
+        c.finish({QStringLiteral("img.jpg")});
+        c.close();
+
+        ScanCache c2;
+        QVERIFY(c2.open(root, QStringLiteral("h")));
+        Post out;
+        QVERIFY(c2.lookup(QStringLiteral("img.jpg"), 1, 1, out,
+                          QStringLiteral("111:222")));
+        QCOMPARE(out.engineHint, QStringLiteral("nuuru"));
+        QCOMPARE(out.md5, QStringLiteral("4f0a3d37c18e61c8550ab82b94ef06a2"));
+        // Sidecar changed (same media): miss, so the caller re-parses.
+        Post stale;
+        QVERIFY(!c2.lookup(QStringLiteral("img.jpg"), 1, 1, stale,
+                           QStringLiteral("333:444")));
+        c2.close();
+        setAppCacheDirOverride(QString());
+    }
+
     void cacheGaps() {
         // src/library/cache.h: dbPathFor
         const QString root = QStringLiteral("/tmp/opencode/testroot");

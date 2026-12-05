@@ -205,7 +205,12 @@ instead of just exiting).
     character, `creator` -> artist, `series` -> copyright,
     `media/medium/title` -> meta; unknown groups stay native + General),
     so Favourites and Downloads list the same buckets.
-  - `cache.h:18` `ScanCache`: per-root SQLite keyed by (path, mtime, size);
+  - `cache.h:18` `ScanCache`: per-root SQLite keyed by (path, mtime,
+    size, sidecar stamp). The stamp covers both sidecar layouts' mtime
+    and size, so a bulk sidecar refresh or hand edit reparses even though
+    the media file is untouched. Stored Posts keep provenance fields
+    (`engineHint`, `md5`, URLs, cached notes); the parser version wipes
+    rows written by older layouts;
     `dbPathFor()` at `:26`.
   - `index.h:30` `Index`: in-memory posts + tag counts; `query()` (`:38`),
     `suggest()` buckets for colored autocomplete (favourites, then prefix

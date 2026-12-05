@@ -595,6 +595,64 @@ private slots:
         bf.close();
         QVERIFY(!writeRefreshedSidecar(bigPath, fresh, QStringLiteral("danbooru")));
     }
+
+    void soybooru45707TagBuckets() {
+        // Parser-relevant fields of a real soybooru/Nuuru sidecar that
+        // showed science_lover/markiplier_soyjak under General in
+        // Downloads while Favourites had them as Character.
+        QJsonObject o;
+        o[QStringLiteral("category")] = QStringLiteral("gallery");
+        o[QStringLiteral("id")] = 45707;
+        o[QStringLiteral("md5")] =
+            QStringLiteral("cc11b83bd8f054d153edd4ddcb775ffb");
+        o[QStringLiteral("md5Hash")] =
+            QStringLiteral("cc11b83bd8f054d153edd4ddcb775ffb");
+        o[QStringLiteral("mimeType")] = QStringLiteral("image/png");
+        o[QStringLiteral("post_url")] =
+            QStringLiteral("https://soybooru.com/post/view/45707");
+        o[QStringLiteral("rating")] = QStringLiteral("safe");
+        o[QStringLiteral("storageIdentifier")] =
+            QStringLiteral("239f0a41939b44a9bd77f6d72b6ddbea");
+        o[QStringLiteral("uploadedAt")] =
+            QStringLiteral("2023-06-20T14:49:47Z");
+        o[QStringLiteral("width")] = 800;
+        o[QStringLiteral("height")] = 789;
+        QJsonArray tags;
+        auto add = [&tags](const char *name, const char *cat) {
+            QJsonObject t;
+            t[QStringLiteral("name")] = QString::fromLatin1(name);
+            t[QStringLiteral("category")] =
+                cat ? QString::fromLatin1(cat) : QJsonValue();
+            tags.append(t);
+        };
+        add("science_lover", "subvariant");
+        add("markiplier_soyjak", "variant");
+        add("angry", nullptr);
+        add("fune", nullptr);
+        add("soyjak", nullptr);
+        add("tshirt", nullptr);
+        o[QStringLiteral("tags")] = tags;
+
+        Post p;
+        QVERIFY(MetaParser::parse(o, p));
+        QCOMPARE(p.id, 45707LL);
+        QCOMPARE(p.engineHint, QStringLiteral("nuuru"));
+        QCOMPARE(p.postUrl,
+                 QStringLiteral("https://soybooru.com/post/view/45707"));
+        QCOMPARE(p.md5, QStringLiteral("cc11b83bd8f054d153edd4ddcb775ffb"));
+        const QStringList chars =
+            p.tagsCharacter.split(u' ', Qt::SkipEmptyParts);
+        QVERIFY(chars.contains(QStringLiteral("science_lover")));
+        QVERIFY(chars.contains(QStringLiteral("markiplier_soyjak")));
+        QVERIFY(!p.tagsGeneral.split(u' ', Qt::SkipEmptyParts)
+                     .contains(QStringLiteral("science_lover")));
+        QVERIFY(!p.customTags.contains(QStringLiteral("subvariant")));
+        QVERIFY(!p.customTags.contains(QStringLiteral("variant")));
+        const QStringList general =
+            p.tagsGeneral.split(u' ', Qt::SkipEmptyParts);
+        QVERIFY(general.contains(QStringLiteral("soyjak")));
+        QVERIFY(general.contains(QStringLiteral("fune")));
+    }
 };
 
 int main(int argc, char *argv[]) {

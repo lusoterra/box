@@ -11,9 +11,10 @@
 
 namespace {
 
-// v4: Nuuru/soybooru sidecars parse their box-written post_url, so cached
-// rows from v3 (empty provenance, folder-decided badges) must reparse.
-constexpr int kVersion = 4; // v3: posts carry native custom categories
+// v5: persist engineHint/md5 and fingerprint the sidecar JSON. Sidecar
+// edits (bulk refresh, hand edits) leave the media mtime untouched, so a
+// media-only key served the previous parse forever.
+constexpr int kVersion = 5; // v4: Nuuru sidecars parse their post_url
 
 QString cacheDirFor(const QString &rootAbs) {
     const QString base = appCacheDir();
@@ -49,6 +50,32 @@ QJsonObject postToJson(const Post &p) {
     o[QStringLiteral("title")] = p.title;
     o[QStringLiteral("postUrl")] = p.postUrl;
     o[QStringLiteral("category")] = p.category;
+    // Provenance/identity: without these a cache hit lost the Nuuru engine
+    // hint and content hash, so fixes that key off them stopped applying
+    // on the second scan.
+    o[QStringLiteral("engineHint")] = p.engineHint;
+    o[QStringLiteral("md5")] = p.md5;
+    o[QStringLiteral("sha256")] = p.sha256;
+    o[QStringLiteral("siteName")] = p.siteName;
+    o[QStringLiteral("siteShort")] = p.siteShort;
+    o[QStringLiteral("fileUrl")] = p.fileUrl;
+    o[QStringLiteral("sampleUrl")] = p.sampleUrl;
+    o[QStringLiteral("previewUrl")] = p.previewUrl;
+    o[QStringLiteral("commentCount")] = p.commentCount;
+    o[QStringLiteral("hasComments")] = p.hasComments;
+    o[QStringLiteral("hasNotes")] = p.hasNotes;
+    o[QStringLiteral("notesCached")] = p.notesCached;
+    QJsonArray notes;
+    for (const PostNote &n : p.cachedNotes) {
+        QJsonObject no;
+        no[QStringLiteral("x")] = n.x;
+        no[QStringLiteral("y")] = n.y;
+        no[QStringLiteral("w")] = n.w;
+        no[QStringLiteral("h")] = n.h;
+        no[QStringLiteral("body")] = n.body;
+        notes.append(no);
+    }
+    o[QStringLiteral("cachedNotes")] = notes;
     o[QStringLiteral("hasMeta")] = p.hasMeta;
     return o;
 }
@@ -85,6 +112,33 @@ void postFromJson(const QJsonObject &o, Post &p) {
     p.title = o.value(QStringLiteral("title")).toString();
     p.postUrl = o.value(QStringLiteral("postUrl")).toString();
     p.category = o.value(QStringLiteral("category")).toString();
+    p.engineHint = o.value(QStringLiteral("engineHint")).toString();
+    p.md5 = o.value(QStringLiteral("md5")).toString();
+    p.sha256 = o.value(QStringLiteral("sha256")).toString();
+    p.siteName = o.value(QStringLiteral("siteName")).toString();
+    p.siteShort = o.value(QStringLiteral("siteShort")).toString();
+    p.fileUrl = o.value(QStringLiteral("fileUrl")).toString();
+    p.sampleUrl = o.value(QStringLiteral("sampleUrl")).toString();
+    p.previewUrl = o.value(QStringLiteral("previewUrl")).toString();
+    p.commentCount = o.value(QStringLiteral("commentCount")).toInt();
+    p.hasComments = o.value(QStringLiteral("hasComments")).toBool();
+    p.hasNotes = o.value(QStringLiteral("hasNotes")).toBool();
+    p.notesCached = o.value(QStringLiteral("notesCached")).toBool();
+    p.cachedNotes.clear();
+    for (const QJsonValue &v :
+         o.value(QStringLiteral("cachedNotes")).toArray()) {
+        if (!v.isObject())
+            continue;
+        const QJsonObject no = v.toObject();
+        PostNote n;
+        n.x = no.value(QStringLiteral("x")).toInt();
+        n.y = no.value(QStringLiteral("y")).toInt();
+        n.w = no.value(QStringLiteral("w")).toInt();
+        n.h = no.value(QStringLiteral("h")).toInt();
+        n.body = no.value(QStringLiteral("body")).toString();
+        if (!n.body.isEmpty() && n.w > 0 && n.h > 0)
+            p.cachedNotes.append(n);
+    }
     p.hasMeta = o.value(QStringLiteral("hasMeta")).toBool();
 }
 
@@ -167,7 +221,8 @@ bool ScanCache::open(const QString &rootAbs, const QString &explicitHash) {
     return true;
 }
 
-bool ScanCache::lookup(const QString &relPath, qint64 mtime, qint64 size, Post &post) {
+bool ScanCache::lookup(const QString &relPath, qint64 mtime, qint64 size,
+                       Post &post, const QString &sideStamp) {
     if (!m_open)
         return false;
     QSqlQuery q(QSqlDatabase::database(m_conn));
@@ -187,12 +242,21 @@ bool ScanCache::lookup(const QString &relPath, qint64 mtime, qint64 size, Post &
         m_misses++;
         return false;
     }
-    postFromJson(doc.object(), post);
+    const QJsonObject obj = doc.object();
+    // Sidecar edits do not touch the media mtime. Refreshing a sidecar
+    // (or hand-editing it) must reparse the metadata, not reuse the old
+    // Post from the media-only key.
+    if (obj.value(QStringLiteral("_sideStamp")).toString() != sideStamp) {
+        m_misses++;
+        return false;
+    }
+    postFromJson(obj, post);
     m_hits++;
     return true;
 }
 
-void ScanCache::store(const QString &relPath, qint64 mtime, qint64 size, const Post &post) {
+void ScanCache::store(const QString &relPath, qint64 mtime, qint64 size,
+                      const Post &post, const QString &sideStamp) {
     if (!m_open)
         return;
     if (!m_batch) {
@@ -209,8 +273,10 @@ void ScanCache::store(const QString &relPath, qint64 mtime, qint64 size, const P
     q.addBindValue(relPath);
     q.addBindValue(mtime);
     q.addBindValue(size);
+    QJsonObject obj = postToJson(post);
+    obj[QStringLiteral("_sideStamp")] = sideStamp;
     q.addBindValue(QString::fromUtf8(
-        QJsonDocument(postToJson(post)).toJson(QJsonDocument::Compact)));
+        QJsonDocument(obj).toJson(QJsonDocument::Compact)));
     if (!q.exec() && m_batch) {
         QSqlDatabase::database(m_conn).rollback();
         m_batch = false;

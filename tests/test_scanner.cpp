@@ -1,6 +1,7 @@
 // Scanner md5 fixup: sidecar-backed files without a hash stem get one
 // (sidecar md5 reused, else bytes hashed), then renamed to Site_<md5>.
 #include "scanner.h"
+#include "settings.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -163,6 +164,45 @@ private slots:
         QCOMPARE(posts.size(), 1);
         QCOMPARE(posts.first().ext, QStringLiteral("pdf"));
         QVERIFY(posts.first().absFile.contains(QStringLiteral("_Stray")));
+    }
+
+    void sidecarEditReparsesWithCache() {
+        // Bulk sidecar refresh rewrites the JSON only. The scan cache used
+        // to key on the media mtime, so rescanning kept the old Post (the
+        // reported "updated sidecars but Downloads is unchanged").
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        setAppCacheDirOverride(dir.path() + QStringLiteral("/cache"));
+        QDir().mkpath(dir.filePath(QStringLiteral("Site")));
+        const QString md5 =
+            QStringLiteral("d41d8cd98f00b204e9800998ecf8427e");
+        const QString media =
+            dir.filePath(QStringLiteral("Site/Site_") + md5 + QStringLiteral(".jpg"));
+        const QString sidecar =
+            dir.filePath(QStringLiteral("Site/Site_") + md5 + QStringLiteral(".json"));
+        writeFile(media, QByteArray("media-bytes"));
+        QJsonObject s = nativeSidecar(9, md5);
+        s[QStringLiteral("tag_string_general")] =
+            QStringLiteral("before_tag");
+        s[QStringLiteral("tag_string")] = QStringLiteral("before_tag");
+        writeSidecar(sidecar, s);
+
+        const QVector<Post> first = Scanner::scan(dir.path(), nullptr, true);
+        QCOMPARE(first.size(), 1);
+        QVERIFY(first.first().tags.contains(QStringLiteral("before_tag")));
+
+        QTest::qWait(10);
+        s[QStringLiteral("tag_string_general")] =
+            QStringLiteral("after_tag_longer");
+        s[QStringLiteral("tag_string")] = QStringLiteral("after_tag_longer");
+        writeSidecar(sidecar, s);
+
+        const QVector<Post> second = Scanner::scan(dir.path(), nullptr, true);
+        QCOMPARE(second.size(), 1);
+        QVERIFY2(second.first().tags.contains(QStringLiteral("after_tag_longer")),
+                 "sidecar edit was served from the stale scan cache");
+        QVERIFY(!second.first().tags.contains(QStringLiteral("before_tag")));
+        setAppCacheDirOverride(QString());
     }
 
     void mediaExtensionsGaps() {

@@ -27,8 +27,10 @@ public:
     // their own connection to the same file).
     static QString dbPathFor(const QString &rootAbs);
 
-    bool lookup(const QString &relPath, qint64 mtime, qint64 size, Post &post);
-    void store(const QString &relPath, qint64 mtime, qint64 size, const Post &post);
+    bool lookup(const QString &relPath, qint64 mtime, qint64 size, Post &post,
+                const QString &sideStamp = {});
+    void store(const QString &relPath, qint64 mtime, qint64 size, const Post &post,
+               const QString &sideStamp = {});
 
     // Drops rows for files not seen in this scan and commits.
     void finish(const QSet<QString> &seen);
