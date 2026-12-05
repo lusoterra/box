@@ -8,8 +8,9 @@ set(CMAKE_AUTORCC ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Widgets Concurrent Sql Multimedia MultimediaWidgets Network LinguistTools Test WebEngineWidgets WebEngineCore)
 
-add_executable(box
-    src/main.cpp
+# Everything except the entry point lives in box_core: the executable and every
+# unit test link it, so each source is compiled once instead of once per test.
+set(BOX_CORE_SOURCES
     src/applog.cpp
     src/library/metaparser.cpp
     src/library/genaimetadata.cpp
@@ -144,14 +145,17 @@ add_executable(box
     src/ui/mainwindow_back.cpp
     src/ui/mainwindow_viewer.cpp
     src/ui/mainwindow_sidebar2.cpp
-    src/icons.qrc
-    src/seed.qrc
 )
 
-target_include_directories(box PRIVATE src src/engines src/remote src/library src/library/miniz src/ui)
-target_link_libraries(box PRIVATE Qt6::Widgets Qt6::Concurrent Qt6::Sql
-                                             Qt6::Multimedia Qt6::MultimediaWidgets
-                                             Qt6::Network Qt6::WebEngineWidgets Qt6::WebEngineCore)
+add_library(box_core STATIC ${BOX_CORE_SOURCES})
+target_include_directories(box_core PUBLIC src src/engines src/remote src/library
+                                           src/library/miniz src/ui)
+target_link_libraries(box_core PUBLIC Qt6::Widgets Qt6::Concurrent Qt6::Sql
+                                       Qt6::Multimedia Qt6::MultimediaWidgets
+                                       Qt6::Network Qt6::WebEngineWidgets Qt6::WebEngineCore)
+
+add_executable(box src/main.cpp src/icons.qrc src/seed.qrc)
+target_link_libraries(box PRIVATE box_core)
 # Export function names so box-crash.log backtraces are readable even in
 # the optimised package build (addresses alone need the unstripped binary).
 if(UNIX AND NOT APPLE)
@@ -190,9 +194,9 @@ if(BOX_LIBUNWIND_INCLUDE_DIR AND BOX_LIBUNWIND_LIBS)
     unset(CMAKE_REQUIRED_INCLUDES)
     unset(CMAKE_REQUIRED_LIBRARIES)
     if(BOX_LIBUNWIND_WORKS)
-        target_include_directories(box PRIVATE ${BOX_LIBUNWIND_INCLUDE_DIR})
-        target_link_libraries(box PRIVATE ${BOX_LIBUNWIND_LIBS})
-        target_compile_definitions(box PRIVATE BOX_HAVE_LIBUNWIND=1)
+        target_include_directories(box_core PRIVATE ${BOX_LIBUNWIND_INCLUDE_DIR})
+        target_link_libraries(box_core PRIVATE ${BOX_LIBUNWIND_LIBS})
+        target_compile_definitions(box_core PRIVATE BOX_HAVE_LIBUNWIND=1)
     endif()
 endif()
 # Optional libyuv: software video frames arrive as YUV420P; Qt's
@@ -214,12 +218,12 @@ if(BOX_LIBYUV_INCLUDE_DIR AND BOX_LIBYUV_LIBRARY)
     unset(CMAKE_REQUIRED_INCLUDES)
     unset(CMAKE_REQUIRED_LIBRARIES)
     if(BOX_LIBYUV_WORKS)
-        target_include_directories(box PRIVATE ${BOX_LIBYUV_INCLUDE_DIR})
-        target_link_libraries(box PRIVATE ${BOX_LIBYUV_LIBRARY})
-        target_compile_definitions(box PRIVATE BOX_HAVE_LIBYUV=1)
+        target_include_directories(box_core PRIVATE ${BOX_LIBYUV_INCLUDE_DIR})
+        target_link_libraries(box_core PRIVATE ${BOX_LIBYUV_LIBRARY})
+        target_compile_definitions(box_core PRIVATE BOX_HAVE_LIBYUV=1)
     endif()
 endif()
-target_compile_definitions(box PRIVATE
+target_compile_definitions(box_core PUBLIC
     BOX_VERSION="${PROJECT_VERSION}")
 
 # i18n: UI strings are tr()-wrapped, British English as the source language.
@@ -236,8 +240,11 @@ if(NOT APP_TS_FILES)
     file(TOUCH ${CMAKE_CURRENT_SOURCE_DIR}/translations/box.ts)
     set(APP_TS_FILES ${CMAKE_CURRENT_SOURCE_DIR}/translations/box.ts)
 endif()
+# The tr() strings live in box_core now, so lupdate must be pointed at that
+# source list explicitly (the box executable only has main.cpp + resources).
 qt_add_translations(box
     TS_FILES ${APP_TS_FILES}
+    SOURCES ${BOX_CORE_SOURCES}
     QM_FILES_OUTPUT_VARIABLE APP_QM_FILES
 )
 # Explicit embed: the .qm files must live in the binary (verified by

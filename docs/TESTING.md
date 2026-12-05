@@ -48,6 +48,12 @@
 - Tests live in the normal `build/` tree. To use tests in the dev tree,
   reconfigure it without `-DBUILD_TESTING=OFF` (or run
   `cmake --build build-dev --target test_favdb` after re-enabling).
+- App code is compiled once into the `box_core` static library
+  (top-level `CMakeLists.txt`); `box` and every `tests/test_*` executable
+  just link it. Each test source list therefore has only its own
+  `tests/*.cpp` - never add `../src/...` entries to `tests/CMakeLists.txt`,
+  that recompiles the app once per test (the reason a full test build used
+  to take ~10x longer than the app build).
 
 `test_dedup` covers the pHash/JPEG tolerance, family/type grouping,
 `dedup.db` caching/pruning and a real archive scan; the GUI suite opens
