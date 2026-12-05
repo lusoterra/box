@@ -8,6 +8,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -179,6 +180,45 @@ private slots:
         QCOMPARE(RemoteSource::labelKeys().value(QStringLiteral("My Gelbooru")),
                  QStringLiteral("gelbooru"));
         RemoteSource::setConfiguredBoorus({});
+    }
+
+    void syncWallFetchDoesNotRecurse() {
+        // Walled hosts (soybooru) answer through the synchronous browser
+        // fetcher: each completion used to call pump() from inside
+        // refresh(), so a folder of sidecars nested one stack frame per
+        // post and overflowed on large refreshes.
+        BooruSite soy;
+        soy.key = QStringLiteral("soybooru");
+        soy.label = QStringLiteral("Soybooru");
+        soy.baseUrl = QStringLiteral("https://soybooru.com");
+        soy.engine = BooruEngine::Nuuru;
+        RemoteSource::setConfiguredBoorus({soy});
+        struct Restore {
+            RemoteSource::WebFetchFn fn;
+            ~Restore() {
+                RemoteSource::setWebFetcher(std::move(fn));
+                RemoteSource::setConfiguredBoorus({});
+            }
+        } restore{RemoteSource::webFetcher()};
+        RemoteSource::setWebFetcher([](const QUrl &, int) {
+            // The browser fetch spins a nested event loop: queued work can
+            // fire while a job is still on the stack.
+            QCoreApplication::processEvents();
+            return RemoteSource::WebFetchResult{
+                0, {}, QStringLiteral("challenge wall")};
+        });
+        const int N = 50000;
+        QList<SidecarRefresh::Job> jobs;
+        jobs.reserve(N);
+        for (int i = 1; i <= N; ++i)
+            jobs.append({QStringLiteral("/tmp/box-sidecar-%1.json").arg(i),
+                         QStringLiteral("soybooru"), i});
+        SidecarBatch batch;
+        QSignalSpy done(&batch, &SidecarBatch::finished);
+        batch.startJobs(jobs);
+        QTRY_COMPARE_WITH_TIMEOUT(done.count(), 1, 30000);
+        QCOMPARE(done.first().at(0).toInt(), 0); // updated
+        QCOMPARE(done.first().at(1).toInt(), N); // failed
     }
 
     void mergeKeepsBoxProvenance() {

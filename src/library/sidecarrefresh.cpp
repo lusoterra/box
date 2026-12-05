@@ -5,6 +5,7 @@
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QTimer>
 
 namespace SidecarRefresh {
 QList<Job> collect(const QString &downloadDir,
@@ -108,13 +109,41 @@ void SidecarBatch::cancel() {
     m_flight.clear();
     m_reqPath.clear();
     m_active = false;
+    m_pumpRequested = false;
+}
+
+void SidecarBatch::requestPump() {
+    if (!m_active)
+        return;
+    if (m_pumping) {
+        // Called from inside flight->refresh(): let the outer loop finish
+        // instead of nesting another pump per completed sidecar.
+        m_pumpRequested = true;
+        return;
+    }
+    pump();
+}
+
+void SidecarBatch::schedulePump() {
+    if (m_pumpQueued)
+        return;
+    m_pumpQueued = true;
+    QTimer::singleShot(0, this, [this] {
+        m_pumpQueued = false;
+        pump();
+    });
 }
 
 void SidecarBatch::pump() {
     if (!m_active)
         return;
+    if (m_pumping) {
+        m_pumpRequested = true;
+        return;
+    }
+    m_pumping = true;
     for (PostRefresher *flight : m_flights) {
-        if (m_pending.isEmpty())
+        if (m_pending.isEmpty() || !m_active)
             break;
         bool busy = false;
         for (auto it = m_flight.begin(); it != m_flight.end(); ++it) {
@@ -144,9 +173,15 @@ void SidecarBatch::pump() {
         m_reqPath.insert(id, job.jsonPath);
         flight->refresh(target, id);
     }
+    m_pumping = false;
     if (m_done >= m_total && m_flight.isEmpty() && m_active) {
         m_active = false;
         emit finished(m_updated, m_failed, m_skipped);
+        return;
+    }
+    if (m_pumpRequested) {
+        m_pumpRequested = false;
+        schedulePump(); // unwind the stack before the next round
     }
 }
 
@@ -178,7 +213,7 @@ void SidecarBatch::onRefreshed(qint64 reqId, const QJsonObject &raw) {
     }
     m_done++;
     emit progress(m_done, m_total, QFileInfo(path).fileName());
-    pump();
+    requestPump();
 }
 
 void SidecarBatch::onFailed(qint64 reqId, const QString &) {
@@ -189,5 +224,5 @@ void SidecarBatch::onFailed(qint64 reqId, const QString &) {
     m_failed++;
     m_done++;
     emit progress(m_done, m_total, QString());
-    pump();
+    requestPump();
 }

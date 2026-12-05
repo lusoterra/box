@@ -53,6 +53,12 @@ signals:
 
 private:
     void pump();
+    // Completions can arrive synchronously (walled hosts answer through
+    // the browser fetcher), so the next flight must never recurse into
+    // pump() from a completion. `requestPump` defers while a pump is on
+    // the stack; the deferred run unwinds first.
+    void requestPump();
+    void schedulePump();
     void onRefreshed(qint64 reqId, const QJsonObject &raw);
     void onFailed(qint64 reqId, const QString &error);
 
@@ -68,4 +74,7 @@ private:
     int m_failed = 0;
     int m_skipped = 0;
     bool m_active = false;
+    bool m_pumping = false;
+    bool m_pumpRequested = false;
+    bool m_pumpQueued = false;
 };
