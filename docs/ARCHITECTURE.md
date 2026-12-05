@@ -734,7 +734,7 @@ leaves only the pointer stub.
 | Kind    | Path | Notes |
 |---|---|---|
 | Config  | `~/.config/box/settings.ini` (+ `.bak` last-good backup, `.tmp` stage) | all keys below; `boorus/*` registry; atomic tmp+rename writes |
-| Data    | `~/.local/share/box/` (or `storage/dataDir`) | `store.db` favs, `hydrus.db` + `hydrus/` (isolated Hydrus tab), `tag_types.db` verdicts, `downloads/`, `download_queue.db` unfinished download journal, `session.lock`, `box.log[.1-.3]` rotating logs + `box-crash.log` signal report (`src/applog.cpp`) (`settings.h:122-167`, `main.cpp:112`) |
+| Data    | `~/.local/share/box/` (or `storage/dataDir`) | `store.db` favs, `hydrus.db` + `hydrus/` (isolated Hydrus tab), `tag_types.db` verdicts, `downloads/`, `download_queue.db` unfinished download journal, `session.lock`, `box.log[.1-.3]` rotating logs + `box-crash.log` signal report and `box-crash-maps.log` (module offsets), (`src/applog.cpp`) (`settings.h:122-167`, `main.cpp:112`) |
 | Cache   | `~/.cache/box/` (`appCacheDir`, `settings.cpp:15`) | `roots/` scan index, `thumbs/`, full-image cache, `share-thumbs/`, `cache.db`; `clearIndexCache()` drops `roots/` only. Media deletes go through `CacheJanitor::purgeMedia()` (SFW-only keeps provably SFW entries; everything removes `thumbs/`+`full/`) and never touch favourites, downloads, or the scan index. SFW-only still caches explicitly downloaded media (`Post::downloaded`); a favourite with no downloaded file stays filtered. |
 
 Key `settings.ini` groups: `cache/` (index, mode=all|sfw|none, full, limitMB,

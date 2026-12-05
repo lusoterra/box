@@ -39,9 +39,12 @@
   `coredumpctl` still captures a core. The report includes the signal,
   fault address, PID/TID/thread name, registers, a libunwind stack walk
   from the saved signal frame (when libunwind is available) plus a
-  frame-pointer/raw-stack fallback, and `maps` for offset resolution;
-  every frame is printed as `module+0xoffset`, so `addr2line -Cfipe
-  <module> 0x<offset>` resolves it. Attach the log to crash reports.
+  frame-pointer/raw-stack fallback, and a short pointer to
+  `box-crash-maps.log` (the full `maps`, kept separate so the main
+  report stays readable); every frame is printed as `module+0xoffset`,
+  so `scripts/symbolize-crash.py <log>` resolves it (or use
+  `addr2line -C -f -i -p -e <module> 0x<offset>`). Attach the log to
+  crash reports.
 - Tests live in the normal `build/` tree. To use tests in the dev tree,
   reconfigure it without `-DBUILD_TESTING=OFF` (or run
   `cmake --build build-dev --target test_favdb` after re-enabling).

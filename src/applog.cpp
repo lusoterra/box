@@ -44,6 +44,10 @@ qint64 g_size = 0; // bytes written to the current generation
 
 #if defined(__unix__) || defined(__APPLE__)
 int g_crashFd = -1;
+// Full /proc/self/maps goes to its own side file: it is ~1500 lines and
+// made the main crash report look like unreadable noise.
+int g_mapsFd = -1;
+char g_mapsPath[512] = {0};
 // Fault handlers run on this stack, so a stack overflow still reports.
 char g_altStack[64 * 1024];
 
@@ -147,15 +151,28 @@ int execRangeIndex(uintptr_t addr) {
 // + the nearest exported symbol when dladdr can name it.
 void writeAddress(int *index, uintptr_t addr, const char *tag) {
     crashPrintf("#%-2d 0x%016llx", (*index)++, static_cast<unsigned long long>(addr));
-    const int r = rangeIndex(addr);
-    if (r >= 0)
-        crashPrintf(" %s+0x%llx", g_crashRanges[r].path,
+    // dladdr gives the module's load base, so the printed offset is the
+    // ELF-relative address addr2line expects (mapping starts are segment
+    // vaddrs and produced offsets that never resolved).
+    Dl_info info{};
+    const bool haveModule =
+        ::dladdr(reinterpret_cast<void *>(addr), &info) != 0 &&
+        info.dli_fname && info.dli_fbase;
+    if (haveModule) {
+        const uintptr_t base = reinterpret_cast<uintptr_t>(info.dli_fbase);
+        crashPrintf(" %s+0x%llx", info.dli_fname,
                     static_cast<unsigned long long>(
-                        addr - g_crashRanges[r].lo));
+                        addr >= base ? addr - base : addr));
+    } else {
+        const int r = rangeIndex(addr);
+        if (r >= 0)
+            crashPrintf(" %s+0x%llx", g_crashRanges[r].path,
+                        static_cast<unsigned long long>(
+                            addr - g_crashRanges[r].lo));
+    }
     if (tag && *tag)
         crashPrintf(" [%s]", tag);
-    Dl_info info;
-    if (::dladdr(reinterpret_cast<void *>(addr), &info) && info.dli_sname) {
+    if (haveModule && info.dli_sname) {
         crashPrintf(" %s+0x%llx", info.dli_sname,
                     static_cast<unsigned long long>(
                         addr - reinterpret_cast<uintptr_t>(info.dli_saddr)));
@@ -244,9 +261,14 @@ void writeMaps() {
         if (g_mapsText[i] == '\0')
             g_mapsText[i] = '\n';
     }
+    if (g_mapsFd >= 0) {
+        static const char kMarker[] = "\n=== box crash maps ===\n";
+        crashWriteRaw(g_mapsFd, kMarker, sizeof(kMarker) - 1);
+        crashWriteRaw(g_mapsFd, g_mapsText, static_cast<size_t>(g_mapsLen));
+        crashPrintf("--- maps: %s ---\n", g_mapsPath);
+        return;
+    }
     crashText("--- maps ---\n");
-    // The raw text is long; keep it in the crash log only (a terminal run
-    // still gets the frames above).
     crashWriteRaw(g_crashFd >= 0 ? g_crashFd : STDERR_FILENO, g_mapsText,
                   static_cast<size_t>(g_mapsLen));
     crashText("\n");
@@ -477,7 +499,7 @@ void crashHandler(int sig, siginfo_t *info, void *context) {
 
     writeMaps();
     crashText("--- end of crash report ---\n");
-    crashText("hint: addr2line -Cfipe <module> 0x<offset> resolves each frame\n");
+    crashText("hint: scripts/symbolize-crash.py <this log> resolves the frames\n");
     if (g_crashFd >= 0)
         (void)!::fsync(g_crashFd);
     // SA_RESETHAND already restored the default action; re-raise so the
@@ -491,6 +513,18 @@ void installCrashHandler(const QString &logPath) {
         QFileInfo(logPath).absolutePath() + QStringLiteral("/box-crash.log");
     g_crashFd = ::open(QFile::encodeName(path).constData(),
                        O_WRONLY | O_CREAT | O_APPEND, 0644);
+    const QString mapsPath =
+        QFileInfo(logPath).absolutePath() +
+        QStringLiteral("/box-crash-maps.log");
+    const QByteArray mapsBytes = QFile::encodeName(mapsPath);
+    g_mapsFd = ::open(mapsBytes.constData(), O_WRONLY | O_CREAT | O_APPEND,
+                      0644);
+    g_mapsPath[0] = '\0';
+    if (g_mapsFd >= 0) {
+        std::strncpy(g_mapsPath, mapsBytes.constData(),
+                     sizeof(g_mapsPath) - 1);
+        g_mapsPath[sizeof(g_mapsPath) - 1] = '\0';
+    }
     // Warm up lazy loader/unwinder/snprintf state before a signal.
     Dl_info info;
     (void)::dladdr(reinterpret_cast<void *>(&installCrashHandler), &info);
