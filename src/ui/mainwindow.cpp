@@ -300,13 +300,23 @@ bool groupsMatch(const Post &p, const QList<QStringList> &groups) {
 }
 
 // Virtual multibooru sources: the local downloads folder and the
-// favourites database behave like boorus in the picker and merge into
-// browse tabs. '@'-prefixed so they can never collide with a booru key.
+// favourites database. They have dedicated tabs now; browse tabs are
+// booru-only. '@'-prefixed so they can never collide with a booru key.
 const QString kSrcDownloads = QStringLiteral("@downloads");
 const QString kSrcFavourites = QStringLiteral("@favourites");
 
 bool isVirtualSource(const QString &key) {
     return key == kSrcDownloads || key == kSrcFavourites;
+}
+
+QStringList realBooruSites(const QStringList &sites) {
+    QStringList out;
+    out.reserve(sites.size());
+    for (const QString &key : sites) {
+        if (!isVirtualSource(key) && !key.isEmpty() && !out.contains(key))
+            out.append(key);
+    }
+    return out;
 }
 
 // ── GalleryDelegate ──────────────────────────────────────────────
@@ -953,7 +963,7 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
         }
     });
     fileMenu->addAction(tr("Browse &Downloads"), this, [this] {
-        addRemoteTab({kSrcDownloads}, {});
+        openDownloadsTab();
     });
     fileMenu->addSeparator();
     fileMenu->addAction(tr("Import LoliSnatcher backup…"), this,
@@ -979,7 +989,7 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
         addRemoteTab(QStringList(), QStringList());
     });
     tabsMenu->addAction(tr("Open &Downloads"), this, [this] {
-        addRemoteTab({kSrcDownloads}, {});
+        openDownloadsTab();
     });
     QAction *favAct =
         tabsMenu->addAction(tr("&Favourites"), this, &MainWindow::openFavTab);
@@ -1985,7 +1995,7 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
     connect(m_welcome, &WelcomePage::resumeRequested, this,
             &MainWindow::openLastPlace);
     connect(m_welcome, &WelcomePage::downloadsRequested, this, [this] {
-        addRemoteTab({kSrcDownloads}, {});
+        openDownloadsTab();
     });
     connect(m_welcome, &WelcomePage::restoreToggled, this, [this](bool on) {
         m_settings.tabsDefault = on ? QStringLiteral("last") : QStringLiteral("welcome");

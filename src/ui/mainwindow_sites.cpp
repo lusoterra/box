@@ -139,18 +139,8 @@ void MainWindow::rebuildSitesMenu() {
         a->setCheckable(true);
         a->setData(s.key);
     }
-    // Virtual sources behave like boorus here too (merge into browse tabs).
-    // Plain text: the action icons already carry the marks, no emoji needed.
-    m_sitesMenu->addSeparator();
-    QAction *favAct =
-        m_sitesMenu->addAction(UiIcons::heart(UiIcons::favRed(), true),
-                               tr("Favourites"));
-    favAct->setCheckable(true);
-    favAct->setData(kSrcFavourites);
-    QAction *dlAct = m_sitesMenu->addAction(
-        UiIcons::icon(QStringLiteral("download")), tr("Downloads"));
-    dlAct->setCheckable(true);
-    dlAct->setData(kSrcDownloads);
+    // Browse tabs are booru-only: Favourites/Downloads have dedicated
+    // tabs and must never merge into a multibooru session.
     syncSitesMenu();
     updateSortBox();
 }

@@ -184,7 +184,7 @@ struct AppSettings {
     // Open tabs for session restore (local roots, browse sessions,
     // favourites). Saved on every tab change; capped when writing.
     struct SavedTab {
-        QString kind; // "local" | "browse" | "favs"
+        QString kind; // "local" | "browse" | "favs" | "downloads" | "hydrus"
         QString root;
         QStringList sites;
         QStringList tags;

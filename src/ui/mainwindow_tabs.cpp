@@ -150,13 +150,20 @@ void MainWindow::stageTabs() {
     if (BrowserTab *c = currentTab()) {
         m_settings.hasLastPlace = true;
         AppSettings::SavedTab &lp = m_settings.lastPlace;
+        const bool dlTab = c->isRemote && c->sites.contains(kSrcDownloads);
         lp.kind = c->isHydrus ? QStringLiteral("hydrus")
                               : (c->isFavourites ? QStringLiteral("favs")
-                                                 : (c->isRemote
-                                                        ? QStringLiteral("browse")
-                                                        : QStringLiteral("local")));
+                                                 : (dlTab
+                                                        ? QStringLiteral(
+                                                              "downloads")
+                                                        : (c->isRemote
+                                                               ? QStringLiteral(
+                                                                     "browse")
+                                                               : QStringLiteral(
+                                                                     "local"))));
         lp.root = c->isRemote ? QString() : c->root;
-        lp.sites = c->isRemote ? c->sites : QStringList();
+        lp.sites = (c->isRemote && !dlTab) ? realBooruSites(c->sites)
+                                           : QStringList();
         lp.tags = c->activeTags;
         lp.query = c->searchQuery;
         lp.rating = c->rating;
@@ -176,9 +183,13 @@ void MainWindow::stageTabs() {
             st.kind = QStringLiteral("hydrus");
         else if (t->isFavourites)
             st.kind = QStringLiteral("favs");
+        else if (t->isRemote && t->sites.contains(kSrcDownloads))
+            st.kind = QStringLiteral("downloads");
         else if (t->isRemote) {
             st.kind = QStringLiteral("browse");
-            st.sites = t->sites;
+            st.sites = realBooruSites(t->sites);
+            if (st.sites.isEmpty())
+                continue; // legacy mixed tab with no booru left
         } else {
             st.kind = QStringLiteral("local");
             st.root = t->root;
@@ -215,9 +226,19 @@ bool MainWindow::restoreTabs() {
                 continue;
             addLocalTab(st.root);
         } else if (st.kind == QStringLiteral("browse")) {
-            if (st.sites.isEmpty())
+            const QStringList real = realBooruSites(st.sites);
+            if (!real.isEmpty()) {
+                addRemoteTab(real, st.tags);
+            } else if (st.sites.contains(kSrcDownloads)) {
+                // Legacy mixed/Downloads tab saved as browse.
+                openDownloadsTab();
+            } else if (st.sites.contains(kSrcFavourites)) {
+                openFavTab();
+            } else {
                 continue;
-            addRemoteTab(st.sites, st.tags);
+            }
+        } else if (st.kind == QStringLiteral("downloads")) {
+            openDownloadsTab();
         } else if (st.kind == QStringLiteral("favs")) {
             openFavTab(); // each saved fav tab restores with its own filters
         } else if (st.kind == QStringLiteral("hydrus")) {
@@ -389,10 +410,31 @@ void MainWindow::addLocalTab(const QString &root) {
     saveTabsNow();
 }
 
-void MainWindow::addRemoteTab(const QStringList &sites, const QStringList &tags) {
+void MainWindow::openDownloadsTab() {
+    // Dedicated Downloads tab: one virtual source, never merged with a
+    // booru or the favourites DB.
     auto *t = new BrowserTab();
     t->isRemote = true;
-    t->sites = sites.isEmpty() ? m_settings.browseSites : sites;
+    t->sites = {kSrcDownloads};
+    t->sort = QStringLiteral("added");
+    t->page = 1;
+    m_tabs.append(t);
+    m_tabBar->addTab(QString());
+    updateTabTitle(static_cast<int>(m_tabs.size()) - 1);
+    m_tabBar->setCurrentIndex(static_cast<int>(m_tabs.size()));
+    saveTabsNow();
+}
+
+void MainWindow::addRemoteTab(const QStringList &sites, const QStringList &tags) {
+    // Browse tabs are booru-only. Virtual sources have their own tabs:
+    // never let a caller merge them into a multibooru session.
+    QStringList real = realBooruSites(sites.isEmpty() ? m_settings.browseSites
+                                                      : sites);
+    if (real.isEmpty())
+        return;
+    auto *t = new BrowserTab();
+    t->isRemote = true;
+    t->sites = real;
     t->activeTags = tags;
     t->page = 1;
     m_tabs.append(t);
@@ -843,7 +885,9 @@ void MainWindow::setBrowseUi(bool browse) {
     if (m_mediaBox)
         m_mediaBox->setVisible(downloads && !hydrus);
     m_sortBox->setVisible(showFilters || hydrus);
-    m_sitesBtn->setVisible(browse && !hydrus);
+    // Booru picker only on real browse tabs (multibooru). Downloads,
+    // Favourites, Hydrus and local archives stay single-source.
+    m_sitesBtn->setVisible(browse && !hydrus && !favs && !downloads);
     m_pageLabel->setVisible((browse && !hydrus) || localPagingEnabled());
     if (m_hydrusImportBtn)
         m_hydrusImportBtn->setVisible(hydrus);

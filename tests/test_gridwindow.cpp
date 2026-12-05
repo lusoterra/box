@@ -184,6 +184,20 @@ class TestGridWindow : public QObject {
 private slots:
     // The Tags page exposes the classifier backend and keeps the custom
     // URL fields disabled until "Custom URL" is selected.
+    void virtualSourcesStayOutOfBrowse() {
+        // Favourites/Downloads have dedicated tabs; a browse/multibooru
+        // site list must never carry them.
+        QCOMPARE(realBooruSites({kSrcDownloads, QStringLiteral("safebooru"),
+                                 kSrcFavourites, QStringLiteral("safebooru")}),
+                 QStringList({QStringLiteral("safebooru")}));
+        QVERIFY(realBooruSites({kSrcDownloads}).isEmpty());
+        QVERIFY(realBooruSites({kSrcFavourites, kSrcDownloads}).isEmpty());
+        QCOMPARE(realBooruSites({QStringLiteral("danbooru"),
+                                 QStringLiteral("gelbooru")}),
+                 QStringList({QStringLiteral("danbooru"),
+                              QStringLiteral("gelbooru")}));
+    }
+
     void tagsPreferencesBuild() {
         QTemporaryDir xdg;
         QVERIFY(xdg.isValid());

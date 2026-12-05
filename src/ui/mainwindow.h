@@ -77,6 +77,9 @@ QString viewerKeyFor(const Post &post);
 // Map a raw API object through the engine that owns the refresh target.
 Post remapFresh(const QJsonObject &raw, const RefreshTarget &t);
 bool isVirtualSource(const QString &key);
+// Browse tabs are booru-only: drops Favourites/Downloads virtual sources
+// from a site list (multibooru real sites are kept).
+QStringList realBooruSites(const QStringList &sites);
 bool blacklisted(const Post &p, const QSet<QString> &banned);
 void splitIncExc(const QStringList &tokens, QStringList &inc, QStringList &exc);
 bool matchesTokens(const Post &p, const QStringList &inc, const QStringList &exc);
@@ -557,6 +560,10 @@ private:
     void activateTab(int tabIdx);
     void addLocalTab(const QString &root);
     void addRemoteTab(const QStringList &sites, const QStringList &tags);
+    // Dedicated Downloads tab (one virtual source). Favourites/Hydrus/local
+    // have their own creators; browse tabs are booru-only, multibooru
+    // allowed. Mixing these sources is not supported.
+    void openDownloadsTab();
     void updateTabTitle(int tabIdx);
     void updateDots(); // · separators only between two shown strings
     // User-visible site names for keys (custom boorus show their label,

@@ -154,7 +154,7 @@ void MainWindow::showPlusMenu() {
     // Downloads is an online-booru view (the downloaded media of the
     // configured sites), never a local archive tab.
     connect(dlAct, &QAction::triggered, this,
-            [this] { addRemoteTab({kSrcDownloads}, {}); });
+            [this] { openDownloadsTab(); });
     if (m_settings.hydrusTab) {
         QAction *hydrusAct = menu.addAction(
             UiIcons::icon(QStringLiteral("hydrus")), tr("Hydrus"));
@@ -215,13 +215,18 @@ void MainWindow::syncSitesMenu() {
 
 void MainWindow::onSitesChanged() {
     BrowserTab *t = currentTab();
-    if (!t || !t->isRemote)
+    // Downloads/Favourites/Hydrus/local tabs have fixed sources.
+    if (!t || !t->isRemote || isDownloadsTab() || t->isFavourites ||
+        t->isHydrus) {
+        syncSitesMenu();
         return;
+    }
     QStringList sites;
     for (QAction *a : m_sitesMenu->actions()) {
         if (a->isChecked())
             sites << a->data().toString();
     }
+    sites = realBooruSites(sites);
     if (sites.isEmpty()) {
         syncSitesMenu(); // refuse to uncheck everything
         return;

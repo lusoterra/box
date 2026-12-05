@@ -57,6 +57,13 @@ to the corner at the chosen size (moving the window does not count).
 File > Open lists the last folders (plus a full-history picker) for
 mouse-driven reopening.
 
+Tabs are single-purpose: a browse tab holds boorus only (one site or
+several = multibooru), while Favourites, Downloads, Hydrus and each local
+archive get their own tab. Those source kinds cannot be mixed. A mixed
+tab saved by an older version restores as a booru-only tab; its
+Favourites/Downloads part is restored separately when it was the only
+source.
+
 ## 02-browse-grid - booru tab (browse mode, `MainWindow`, `src/ui/mainwindow.cpp`)
 One tab per archive/site set. Tab bar button shows favicon + label + ✕.
 Clicking a tab switches at once: the tab bar, title and toolbar follow the
@@ -118,7 +125,8 @@ themselves per tab, `Recently added`/`Newest` never reorder on remote).
 `Recently added` is the default on new tabs: favourites sort by the DB's
 added time, local archive tabs and Downloads by file arrival time (mtime), and
 remote browsing keeps the API's native newest-first order. →
-`Boorus…` (per-tab source picker, multibooru merge; checkable entries
+`Boorus…` (per-tab booru picker, multibooru merge; Favourites/Downloads
+are separate tabs and never appear here; checkable entries
 toggle in place and keep the menu open) → `AI` (one-click
 filter hiding AI-generated posts) → `Download (N)`
 (batch-downloads the selection) → `Clear` (resets pills/query) → reload
@@ -318,11 +326,12 @@ Preferences → General), then one entry per configured booru (favicon +
 label). One click = one tab; merging stays per-tab via `Boorus…`.
 
 ## 10-boorus-menu - Boorus… per-tab picker (`m_sitesMenu`)
-Checkable entries: configured sites by label, then virtual sources
-`Favourites` and `Downloads` (merged locally, page 1 only). Checking a
+Checkable entries: configured booru sites by label only. Favourites and
+Downloads have dedicated tabs and are not selectable here; the picker is
+hidden on Downloads, Favourites, Hydrus and local archive tabs. Checking a
 set re-searches immediately (`onSitesChanged`). The popup stays open
 while entries are clicked or toggled with `Space` (`MultiPickMenu`,
-`src/ui/multipickmenu.h`), so several sources can be picked without
+`src/ui/multipickmenu.h`), so several boorus can be picked without
 reopening it; `Enter`, a click outside or a plain (non-checkable) entry
 still closes it.
 
@@ -592,9 +601,11 @@ the two posts on each side warm their viewer URL (sample-first; videos
 get a 2 MB Range warm-up, never a cached stream).
 
 ## 17-multibooru - merged tab
-Tab title joins sources (`Safebooru + Danbooru + Favourites`); grid mixes
+Tab title joins booru sources (`Safebooru + Danbooru`); grid mixes
 per-site results, each card keeping its own origin badge; one failing
-site shows a status-bar error while the rest render.
+site shows a status-bar error while the rest render. Multibooru is the
+only merge mode: Favourites, Downloads, Hydrus and local archives each
+keep their own single-source tab.
 
 ## 18-favourites - Favourites tabs (empty state)
 Every `Favourites` action opens a fresh tab; keep several with different
@@ -639,11 +650,10 @@ adjacent page.
 just the mounted rows, and `Download (N)`, `Ctrl+D`, the context menu
 and similar actions operate on that whole set. New pages stay selected
 while the window moves. Online browse tabs keep the old semantics:
-`Ctrl+A` selects only the posts currently shown/loaded. As soon as a tab
-mixes an online booru with downloads, favourites or another cached
-source, selection falls back to that online paging rule - the
-`Download (N)`/result count still shows exactly how many posts are
-selected.
+`Ctrl+A` selects only the posts currently shown/loaded. Downloads and
+Favourites cannot be mixed into a browse tab anymore, so the two
+selection models are always tied to a tab kind - the `Download (N)`/
+result count shows exactly how many posts are selected.
 
 ## 19-badge-closeup - origin badge detail
 16px site favicon (auto-fetched to `favicons/auto/`, overridable in the

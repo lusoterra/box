@@ -181,14 +181,22 @@ QString MainWindow::describeLastPlace() const {
     const AppSettings::SavedTab &lp = m_settings.lastPlace;
     if (lp.kind == QStringLiteral("favs"))
         return tr("Favourites");
+    if (lp.kind == QStringLiteral("downloads"))
+        return tr("Downloads");
     if (lp.kind == QStringLiteral("hydrus"))
         return tr("Hydrus");
     if (lp.kind == QStringLiteral("browse")) {
-        const QStringList shown = siteDisplayNames(lp.sites);
+        const QStringList shown = siteDisplayNames(realBooruSites(lp.sites));
         const QString where = lp.tags.isEmpty()
                                   ? shown.join(QStringLiteral(" + "))
                                   : lp.tags.join(u' ');
-        return where.isEmpty() ? tr("Browse") : where;
+        if (!where.isEmpty())
+            return where;
+        if (lp.sites.contains(kSrcDownloads))
+            return tr("Downloads");
+        if (lp.sites.contains(kSrcFavourites))
+            return tr("Favourites");
+        return tr("Browse");
     }
     const QString name = QDir(lp.root).dirName();
     return name.isEmpty() ? lp.root : name;
@@ -240,7 +248,19 @@ void MainWindow::openLastPlace() {
         m_welcome->setLastPlace({});
         return;
     }
-    const AppSettings::SavedTab lp = m_settings.lastPlace;
+    AppSettings::SavedTab lp = m_settings.lastPlace;
+    // Old sessions could save a browse tab mixing Favourites/Downloads
+    // with boorus. Keep the booru part and split the virtual source into
+    // its dedicated tab kind.
+    if (lp.kind == QStringLiteral("browse")) {
+        const QStringList real = realBooruSites(lp.sites);
+        if (!real.isEmpty())
+            lp.sites = real;
+        else if (lp.sites.contains(kSrcDownloads))
+            lp.kind = QStringLiteral("downloads");
+        else if (lp.sites.contains(kSrcFavourites))
+            lp.kind = QStringLiteral("favs");
+    }
     // Reuse the tab when it is still open (keeps its live state).
     if (lp.kind == QStringLiteral("favs")) {
         int favIdx = -1;
@@ -272,6 +292,36 @@ void MainWindow::openLastPlace() {
         else
             m_tabBar->setCurrentIndex(favIdx + 1);
         saveTabsNow();
+        return;
+    }
+    if (lp.kind == QStringLiteral("downloads")) {
+        int idx = -1;
+        for (int i = 0; i < m_tabs.size(); ++i) {
+            BrowserTab *t = m_tabs[i];
+            if (t->isRemote && t->sites.contains(kSrcDownloads)) {
+                idx = i;
+                break;
+            }
+        }
+        if (idx < 0) {
+            openDownloadsTab();
+            idx = static_cast<int>(m_tabs.size()) - 1;
+        }
+        if (idx >= 0 && idx < m_tabs.size()) {
+            BrowserTab *t = m_tabs[idx];
+            t->activeTags = lp.tags;
+            t->searchQuery = lp.query;
+            t->rating = lp.rating;
+            t->category = lp.category;
+            t->sort = lp.sort;
+            t->viewerKey = lp.viewerKey;
+            t->scrollRow = lp.scrollRow;
+            if (m_tabBar->currentIndex() == idx + 1)
+                activateTab(idx);
+            else
+                m_tabBar->setCurrentIndex(idx + 1);
+            saveTabsNow();
+        }
         return;
     }
     if (lp.kind == QStringLiteral("hydrus")) {

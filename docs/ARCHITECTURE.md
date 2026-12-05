@@ -456,9 +456,10 @@ instead of just exiting).
     rating/category/blacklist/OR-group match; `sortPosts()` (`:2205`) for
     client-side sorts.
   - Infinite scroll: near-bottom in browse tab calls `loadNextPage()`
-    (`:960-966,1799`); append path skips dupes (`:2113`), throttled vs 429s;
-    `Favourites` + `Downloads` join merges as virtual sources
-    (`mainwindow.cpp:221`).
+    (`:960-966,1799`); append path skips dupes (`:2113`), throttled vs 429s.
+    The `Downloads` virtual source is a dedicated tab; browse tabs are
+    booru-only and `realBooruSites()` strips virtual keys, so mixed
+    Favourites/Downloads sessions cannot be created or restored.
   - Downloads media picker (`m_mediaBox`, `onMediaChanged`): All /
     Images / GIFs / Animated / Videos, extension-only. Shown on the
     `Downloads` source and the local `Browse Downloads` tab
