@@ -18,7 +18,6 @@
         <file alias="external-link.svg">../assets/icons/external-link.svg</file>
         <file alias="eye.svg">../assets/icons/eye.svg</file>
         <file alias="eye-off.svg">../assets/icons/eye-off.svg</file>
-        <file alias="fan.svg">../assets/icons/fan.svg</file>
         <file alias="film.svg">../assets/icons/film.svg</file>
         <file alias="folder-open.svg">../assets/icons/folder-open.svg</file>
         <file alias="globe.svg">../assets/icons/globe.svg</file>
@@ -34,6 +33,7 @@
         <file alias="refresh-cw.svg">../assets/icons/refresh-cw.svg</file>
         <file alias="search.svg">../assets/icons/search.svg</file>
         <file alias="settings.svg">../assets/icons/settings.svg</file>
+        <file alias="gpu.svg">../assets/icons/gpu.svg</file>
         <file alias="star.svg">../assets/icons/star.svg</file>
         <file alias="tag.svg">../assets/icons/tag.svg</file>
         <file alias="trash-2.svg">../assets/icons/trash-2.svg</file>

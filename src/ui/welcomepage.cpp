@@ -131,7 +131,7 @@ WelcomePage::WelcomePage(QWidget *parent) : QWidget(parent) {
     col->addWidget(m_hydrusBtn);
     m_genaiBtn = new QPushButton(tr("GenAI"), this);
     m_genaiBtn->setObjectName(QStringLiteral("home-genai"));
-    m_genaiBtn->setIcon(UiIcons::icon(QStringLiteral("fan")));
+    m_genaiBtn->setIcon(UiIcons::icon(QStringLiteral("gpu")));
     m_genaiBtn->setIconSize(QSize(16, 16));
     m_genaiBtn->setMinimumHeight(44);
     m_genaiBtn->setToolTip(

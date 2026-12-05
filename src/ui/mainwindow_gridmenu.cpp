@@ -362,6 +362,7 @@ void MainWindow::showGridMenu(const QPoint &pos) {
         }
         if (!postLinks.isEmpty()) {
             QAction *a = menu.addAction(
+                UiIcons::icon(QStringLiteral("copy")),
                 targets.size() == 1 ? tr("Copy post link")
                                     : tr("Copy post links"));
             connect(a, &QAction::triggered, this, [postLinks] {
@@ -371,6 +372,7 @@ void MainWindow::showGridMenu(const QPoint &pos) {
         }
         if (!mediaLinks.isEmpty()) {
             QAction *a = menu.addAction(
+                UiIcons::icon(QStringLiteral("copy")),
                 targets.size() == 1 ? tr("Copy media link")
                                     : tr("Copy media links"));
             connect(a, &QAction::triggered, this, [mediaLinks] {
@@ -379,7 +381,8 @@ void MainWindow::showGridMenu(const QPoint &pos) {
             });
         }
         if (!localPaths.isEmpty()) {
-            QAction *a = menu.addAction(tr("Copy file path"));
+            QAction *a = menu.addAction(
+                UiIcons::icon(QStringLiteral("copy")), tr("Copy file path"));
             connect(a, &QAction::triggered, this, [localPaths] {
                 QApplication::clipboard()->setText(
                     localPaths.join(u'\n'));
@@ -398,6 +401,7 @@ void MainWindow::showGridMenu(const QPoint &pos) {
         }
         if (anyMedia) {
             QAction *a = menu.addAction(
+                UiIcons::icon(QStringLiteral("copy")),
                 targets.size() == 1 ? tr("Copy file (clipboard)")
                                     : tr("Copy files (clipboard)"));
             connect(a, &QAction::triggered, this, [this, targets] {
@@ -407,20 +411,24 @@ void MainWindow::showGridMenu(const QPoint &pos) {
     }
     if (targets.size() == 1) {
         const Post one = targets.first();
-        QAction *meta = menu.addAction(tr("View metadata…"));
+        QAction *meta = menu.addAction(
+            UiIcons::icon(QStringLiteral("eye")), tr("View metadata…"));
         connect(meta, &QAction::triggered, this,
                 [this, one] { showPostMetadata(one); });
         const QString res = resolvedFile(one);
         const bool hasMd5 = isMd5Hex(one.md5);
         if (m_settings.hydrusTagLookups && (!res.isEmpty() || hasMd5)) {
-            QAction *hydrus = menu.addAction(tr("Hydrus tags…"));
+            QAction *hydrus = menu.addAction(
+                UiIcons::icon(QStringLiteral("hydrus")), tr("Hydrus tags…"));
             hydrus->setToolTip(
                 tr("Read-only: look this file up in Hydrus by content hash"));
             connect(hydrus, &QAction::triggered, this,
                     [this, one] { showHydrusTags(one); });
         }
         if (!res.isEmpty()) {
-            QAction *show = menu.addAction(tr("Show in folder"));
+            QAction *show = menu.addAction(
+                UiIcons::icon(QStringLiteral("folder-open")),
+                tr("Show in folder"));
             connect(show, &QAction::triggered, this, [res] {
                 DesktopFiles::showInFolder(res);
             });
@@ -428,7 +436,9 @@ void MainWindow::showGridMenu(const QPoint &pos) {
     }
     // Reverse image search (engines need a fetchable remote file; local
     // cards have none, so the submenu stays disabled without one).
-    QMenu *revMenu = menu.addMenu(tr("Reverse image search"));
+    QMenu *revMenu = menu.addMenu(
+        UiIcons::icon(QStringLiteral("search")),
+        tr("Reverse image search"));
     bool anyHttp = false;
     for (const Post &p : targets) {
         if (p.isRemote && RemotePosts::isHttpUrl(p.fileUrl)) {
@@ -463,9 +473,11 @@ void MainWindow::showGridMenu(const QPoint &pos) {
     for (const Post &t : targets)
         if (!Stray::isStrayPost(t)) { allStray = false; break; }
     if (allStray) {
-        QAction *edit = menu.addAction(targets.size() > 1
-                                          ? tr("Edit tags… (%1 strays)").arg(targets.size())
-                                          : tr("Edit tags…"));
+        QAction *edit = menu.addAction(
+            UiIcons::icon(QStringLiteral("tag")),
+            targets.size() > 1
+                ? tr("Edit tags… (%1 strays)").arg(targets.size())
+                : tr("Edit tags…"));
         connect(edit, &QAction::triggered, this, [this, targets] {
             if (targets.size() == 1) {
                 editStrayTags(targets.first());
@@ -485,7 +497,8 @@ void MainWindow::showGridMenu(const QPoint &pos) {
         const QString res = resolvedFile(mascotPost);
         if (!res.isEmpty() && WelcomePage::isMascotFile(res)) {
             mascotPost.absFile = res;
-            QAction *mascot = menu.addAction(tr("Set as mascot"));
+            QAction *mascot = menu.addAction(
+                UiIcons::icon(QStringLiteral("star")), tr("Set as mascot"));
             connect(mascot, &QAction::triggered, this,
                     [this, mascotPost] { setAsMascot(mascotPost); });
         }
@@ -506,7 +519,8 @@ void MainWindow::showGridMenu(const QPoint &pos) {
         archiveTab =
             tabRoot.isEmpty() || dlRoot.isEmpty() || tabRoot != dlRoot;
     }
-    QAction *del = menu.addAction(tr("Delete from disk…"));
+    QAction *del = menu.addAction(
+        UiIcons::icon(QStringLiteral("trash-2")), tr("Delete from disk…"));
     del->setEnabled(!anyFiles.isEmpty() && !archiveTab);
     connect(del, &QAction::triggered, this,
             [this, targets, anyFiles, resolvedFile] {

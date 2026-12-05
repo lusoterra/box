@@ -166,7 +166,7 @@ void MainWindow::showPlusMenu() {
     }
     if (m_settings.genaiTab) {
         QAction *genaiAct = menu.addAction(
-            UiIcons::icon(QStringLiteral("fan")), tr("GenAI"));
+            UiIcons::icon(QStringLiteral("gpu")), tr("GenAI"));
         genaiAct->setToolTip(
             tr("Browse AI-generated images and their embedded metadata"));
         connect(genaiAct, &QAction::triggered, this,

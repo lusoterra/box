@@ -507,11 +507,14 @@ void MainWindow::showHydrusImportMenu() {
     if (!m_hydrusImportBtn)
         return;
     QMenu menu(this);
-    QAction *files = menu.addAction(tr("Add files…"));
+    QAction *files = menu.addAction(
+        UiIcons::icon(QStringLiteral("plus")), tr("Add files…"));
     connect(files, &QAction::triggered, this, &MainWindow::importHydrusFiles);
-    QAction *folder = menu.addAction(tr("Add folder…"));
+    QAction *folder = menu.addAction(
+        UiIcons::icon(QStringLiteral("folder-open")), tr("Add folder…"));
     connect(folder, &QAction::triggered, this, &MainWindow::importHydrusFolder);
-    QAction *urls = menu.addAction(tr("Add from URL(s)…"));
+    QAction *urls = menu.addAction(
+        UiIcons::icon(QStringLiteral("globe")), tr("Add from URL(s)…"));
     connect(urls, &QAction::triggered, this, &MainWindow::importHydrusUrls);
     menu.exec(m_hydrusImportBtn->mapToGlobal(
         QPoint(0, m_hydrusImportBtn->height())));
@@ -1343,15 +1346,20 @@ void MainWindow::showHydrusGridMenu(const QPoint &pos) {
         return;
 
     QMenu menu(this);
-    QAction *edit = menu.addAction(tr("Edit Hydrus tags…"));
+    QAction *edit = menu.addAction(
+        UiIcons::icon(QStringLiteral("tag")), tr("Edit Hydrus tags…"));
     connect(edit, &QAction::triggered, this,
             [this, targets] { editHydrusTags(targets); });
     menu.addSeparator();
-    QAction *refresh = menu.addAction(tr("Refresh Hydrus tags"));
+    QAction *refresh = menu.addAction(
+        UiIcons::icon(QStringLiteral("refresh-cw")),
+        tr("Refresh Hydrus tags"));
     connect(refresh, &QAction::triggered, this, [this, targets] {
         refreshHydrusTags(targets, false);
     });
-    QAction *forceRefresh = menu.addAction(tr("Force refresh Hydrus tags…"));
+    QAction *forceRefresh = menu.addAction(
+        UiIcons::icon(QStringLiteral("refresh-cw")),
+        tr("Force refresh Hydrus tags…"));
     connect(forceRefresh, &QAction::triggered, this, [this, targets] {
         refreshHydrusTags(targets, true);
     });
@@ -1367,21 +1375,27 @@ void MainWindow::showHydrusGridMenu(const QPoint &pos) {
     if (targets.size() == 1) {
         const Post &p = targets.first();
         if (!p.absFile.isEmpty() && QFileInfo::exists(p.absFile)) {
-            QAction *show = menu.addAction(tr("Show in folder"));
+            QAction *show = menu.addAction(
+                UiIcons::icon(QStringLiteral("folder-open")),
+                tr("Show in folder"));
             connect(show, &QAction::triggered, this, [path = p.absFile] {
                 DesktopFiles::showInFolder(path);
             });
-            QAction *copyPath = menu.addAction(tr("Copy file path"));
+            QAction *copyPath = menu.addAction(
+                UiIcons::icon(QStringLiteral("copy")), tr("Copy file path"));
             connect(copyPath, &QAction::triggered, this, [path = p.absFile] {
                 QApplication::clipboard()->setText(path);
             });
-            QAction *open = menu.addAction(tr("Open file"));
+            QAction *open = menu.addAction(
+                UiIcons::icon(QStringLiteral("external-link")),
+                tr("Open file"));
             connect(open, &QAction::triggered, this, [path = p.absFile] {
                 QDesktopServices::openUrl(QUrl::fromLocalFile(path));
             });
         }
     }
-    QAction *copy = menu.addAction(tr("Copy file (clipboard)"));
+    QAction *copy = menu.addAction(
+        UiIcons::icon(QStringLiteral("copy")), tr("Copy file (clipboard)"));
     connect(copy, &QAction::triggered, this, [this, targets] {
         copyPostFilesToClipboard(targets);
     });
@@ -1392,18 +1406,24 @@ void MainWindow::showHydrusViewerMenu(const Post &post,
                                       const QPoint &globalPos) {
     QMenu menu(this);
     QAction *full = menu.addAction(
+        UiIcons::icon(QStringLiteral("eye")),
         m_viewerFullscreen ? tr("Exit fullscreen") : tr("Fullscreen"));
     full->setShortcut(QKeySequence(Qt::Key_F11));
     connect(full, &QAction::triggered, this,
             &MainWindow::toggleViewerFullscreen);
     menu.addSeparator();
-    QAction *edit = menu.addAction(tr("Edit Hydrus tags…"));
+    QAction *edit = menu.addAction(
+        UiIcons::icon(QStringLiteral("tag")), tr("Edit Hydrus tags…"));
     connect(edit, &QAction::triggered, this,
             [this, post] { editHydrusTags({post}); });
-    QAction *refresh = menu.addAction(tr("Refresh Hydrus tags"));
+    QAction *refresh = menu.addAction(
+        UiIcons::icon(QStringLiteral("refresh-cw")),
+        tr("Refresh Hydrus tags"));
     connect(refresh, &QAction::triggered, this,
             [this, post] { refreshHydrusTags({post}, false); });
-    QAction *forceRefresh = menu.addAction(tr("Force refresh Hydrus tags…"));
+    QAction *forceRefresh = menu.addAction(
+        UiIcons::icon(QStringLiteral("refresh-cw")),
+        tr("Force refresh Hydrus tags…"));
     connect(forceRefresh, &QAction::triggered, this,
             [this, post] { refreshHydrusTags({post}, true); });
     menu.addSeparator();
@@ -1418,19 +1438,24 @@ void MainWindow::showHydrusViewerMenu(const Post &post,
     });
     menu.addSeparator();
     if (!post.absFile.isEmpty() && QFileInfo::exists(post.absFile)) {
-        QAction *show = menu.addAction(tr("Show in folder"));
+        QAction *show = menu.addAction(
+            UiIcons::icon(QStringLiteral("folder-open")),
+            tr("Show in folder"));
         connect(show, &QAction::triggered, this, [path = post.absFile] {
             DesktopFiles::showInFolder(path);
         });
-        QAction *copyPath = menu.addAction(tr("Copy file path"));
+        QAction *copyPath = menu.addAction(
+            UiIcons::icon(QStringLiteral("copy")), tr("Copy file path"));
         connect(copyPath, &QAction::triggered, this, [path = post.absFile] {
             QApplication::clipboard()->setText(path);
         });
-        QAction *copy = menu.addAction(tr("Copy file (clipboard)"));
+        QAction *copy = menu.addAction(
+            UiIcons::icon(QStringLiteral("copy")), tr("Copy file (clipboard)"));
         connect(copy, &QAction::triggered, this, [this, post] {
             copyPostFilesToClipboard({post});
         });
-        QAction *open = menu.addAction(tr("Open file"));
+        QAction *open = menu.addAction(
+            UiIcons::icon(QStringLiteral("external-link")), tr("Open file"));
         connect(open, &QAction::triggered, this, [path = post.absFile] {
             QDesktopServices::openUrl(QUrl::fromLocalFile(path));
         });

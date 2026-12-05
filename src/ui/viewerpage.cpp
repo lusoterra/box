@@ -236,7 +236,8 @@ ViewerPage::ViewerPage(QWidget *parent) : QWidget(parent) {
             RemotePosts::isHttpUrl(m_posts[m_row].postUrl))
             QDesktopServices::openUrl(url);
     });
-    auto *openAct = fileMenu->addAction(tr("Open file"));
+    auto *openAct = fileMenu->addAction(
+        UiIcons::icon(QStringLiteral("external-link")), tr("Open file"));
     connect(openAct, &QAction::triggered, this, [this] {
         if (m_posts.isEmpty())
             return;
@@ -248,7 +249,8 @@ ViewerPage::ViewerPage(QWidget *parent) : QWidget(parent) {
             QDesktopServices::openUrl(QUrl::fromLocalFile(p.absFile));
         }
     });
-    auto *copyAct = fileMenu->addAction(tr("Copy file URL"));
+    auto *copyAct = fileMenu->addAction(
+        UiIcons::icon(QStringLiteral("copy")), tr("Copy file URL"));
     connect(copyAct, &QAction::triggered, this, [this] {
         if (m_posts.isEmpty())
             return;

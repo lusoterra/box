@@ -41,8 +41,8 @@ opens the default source: online default boorus, the chosen local
 archive, or the Hydrus tab), `Favourites`
 (filled heart icon), `Downloads` (download icon; the online-booru Downloads view),
 `Hydrus` (only when the Hydrus tab is enabled under Preferences →
-Hydrus), `GenAI` (only when the GenAI tab is enabled under Preferences →
-GenAI), `Open archive` (folder picker for a read-only gallery-dl/LOSN
+Hydrus Tab), `GenAI` (only when the GenAI tab is enabled under Preferences →
+GenAI Tab), `Open archive` (folder picker for a read-only gallery-dl/LOSN
 archive), and a compact row: `Settings` (Preferences), `Statistics` (Info
 → Statistics report) and `Info` (About Box) - plus the `Always load
 last session on
@@ -322,8 +322,8 @@ Copyright, General, Meta, then native categories from unusual boorus.
 
 ## 09-plus-menu - ＋ new-tab picker (`showPlusMenu`)
 `Home`, `Favourites`, `Downloads` (the online-booru Downloads view), `Hydrus` (only when the
-Hydrus tab is enabled in Preferences → Hydrus), `GenAI` (only when the
-GenAI tab is enabled in Preferences → GenAI), then one entry per saved local archive (archive icon;
+Hydrus tab is enabled in Preferences → Hydrus Tab), `GenAI` (only when the
+GenAI tab is enabled in Preferences → GenAI Tab), then one entry per saved local archive (archive icon;
 added in Preferences → Library, each opens in its own tab), then `Open
 view-only folder…` (always: the read-only gallery-dl/LOSN archive browser;
 the optional `Open local folder…` entry follows when enabled in
@@ -461,6 +461,9 @@ Meta/General, which pins a manual override with no network use), then notes + co
 threads collapse behind a show-all toggle).
 
 ## 12-prefs-general - Preferences → General
+Every page tab carries an icon: General (settings), Library (folder),
+Browse (globe), Hydrus Tab (Hydrus mark), GenAI Tab (GPU), Taxonomies
+(tag) and Appearance (image).
 `Default tab`, `Language` (`System default`, `English (US)`, `English (UK)`,
 `Français`, `Português (Brasil)`, `Português (Portugal)`; pinned as
 `app/language`, applies on next launch), `Always load last session on startup`,
@@ -510,7 +513,7 @@ apps: post page or direct media; per-booru overrides live in the manager),
 `Default source` dropdown (what `Ctrl+T` / the welcome Browse button
 open): `Online boorus` shows the checklist (new tabs + fallbacks),
 `Local archive` shows a folder field + `Browse…` (the read-only archive
-tab root), and `Hydrus tab` (only when enabled in Preferences → Hydrus)
+tab root), and `Hydrus tab` (only when enabled in Preferences → Hydrus Tab)
 opens the Hydrus library. Then `Data
 folder` / `Download folder` (empty = XDG defaults under `box/`),
 `Ugoira downloads` (animated webp / animated jxl / keep zip; needs
@@ -550,7 +553,7 @@ blacklist locally instead of server `-tags`, for tag-capped accounts),
 for this booru, narrowed by the global mode), `Proxy`. Restoring the
 shipped presets asks three times: the list is easy to lose.
 
-## 15b-prefs-hydrus - Preferences → Hydrus
+## 15b-prefs-hydrus - Preferences → Hydrus Tab
 `Enable Hydrus tag lookups` and `Enable Hydrus tab` are independent
 switches (both off by default). Lookups add the stray-editor fetch button
 and the read-only context-menu lookup; the tab adds the `Hydrus` entry to
@@ -570,7 +573,7 @@ answer that). `Also mask tags with no Hydrus count` controls tags hydd
 reports as undefined. If the extension is disabled/missing/building, tags
 are kept unmasked and the tab says so. Manual edits are never masked.
 
-## 15c-prefs-genai - Preferences → GenAI (fan icon)
+## 15c-prefs-genai - Preferences → GenAI Tab (GPU icon)
 `Enable GenAI tab` (off by default) adds the `GenAI` entry to the `＋`
 menu, the welcome quick actions and the Default source picker. `Extract
 tags from the prompt`, `Use the local tag vocabulary to categorise prompt

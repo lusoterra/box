@@ -551,12 +551,16 @@ void MainWindow::showGenAiImportMenu() {
     if (!m_genaiImportBtn)
         return;
     QMenu menu(this);
-    QAction *files = menu.addAction(tr("Add files…"));
+    QAction *files = menu.addAction(
+        UiIcons::icon(QStringLiteral("plus")), tr("Add files…"));
     connect(files, &QAction::triggered, this, &MainWindow::importGenAiFiles);
-    QAction *folder = menu.addAction(tr("Add folder…"));
+    QAction *folder = menu.addAction(
+        UiIcons::icon(QStringLiteral("folder-open")), tr("Add folder…"));
     connect(folder, &QAction::triggered, this, &MainWindow::importGenAiFolder);
     menu.addSeparator();
-    QAction *rescan = menu.addAction(tr("Scan media folder for new files"));
+    QAction *rescan = menu.addAction(
+        UiIcons::icon(QStringLiteral("refresh-cw")),
+        tr("Scan media folder for new files"));
     connect(rescan, &QAction::triggered, this,
             [this] { maybeScanGenAiOrphans(true); });
     menu.exec(m_genaiImportBtn->mapToGlobal(
@@ -1176,15 +1180,19 @@ void MainWindow::showGenAiGridMenu(const QPoint &pos) {
 
     QMenu menu(this);
     if (targets.size() == 1) {
-        QAction *meta = menu.addAction(tr("View AI metadata…"));
+        QAction *meta = menu.addAction(
+            UiIcons::icon(QStringLiteral("gpu")), tr("View AI metadata…"));
         connect(meta, &QAction::triggered, this,
                 [this, one = targets.first()] { showGenAiMetadata(one); });
     }
-    QAction *edit = menu.addAction(tr("Edit AI tags…"));
+    QAction *edit = menu.addAction(
+        UiIcons::icon(QStringLiteral("tag")), tr("Edit AI tags…"));
     connect(edit, &QAction::triggered, this,
             [this, targets] { editGenAiTags(targets); });
     menu.addSeparator();
-    QAction *refresh = menu.addAction(tr("Refresh AI metadata"));
+    QAction *refresh = menu.addAction(
+        UiIcons::icon(QStringLiteral("refresh-cw")),
+        tr("Refresh AI metadata"));
     refresh->setToolTip(
         tr("Re-read the embedded metadata and regenerate automatic tags; "
            "manual tag edits are kept"));
@@ -1202,21 +1210,27 @@ void MainWindow::showGenAiGridMenu(const QPoint &pos) {
     if (targets.size() == 1) {
         const Post &p = targets.first();
         if (!p.absFile.isEmpty() && QFileInfo::exists(p.absFile)) {
-            QAction *show = menu.addAction(tr("Show in folder"));
+            QAction *show = menu.addAction(
+                UiIcons::icon(QStringLiteral("folder-open")),
+                tr("Show in folder"));
             connect(show, &QAction::triggered, this, [path = p.absFile] {
                 DesktopFiles::showInFolder(path);
             });
-            QAction *copyPath = menu.addAction(tr("Copy file path"));
+            QAction *copyPath = menu.addAction(
+                UiIcons::icon(QStringLiteral("copy")), tr("Copy file path"));
             connect(copyPath, &QAction::triggered, this, [path = p.absFile] {
                 QApplication::clipboard()->setText(path);
             });
-            QAction *open = menu.addAction(tr("Open file"));
+            QAction *open = menu.addAction(
+                UiIcons::icon(QStringLiteral("external-link")),
+                tr("Open file"));
             connect(open, &QAction::triggered, this, [path = p.absFile] {
                 QDesktopServices::openUrl(QUrl::fromLocalFile(path));
             });
         }
     }
-    QAction *copy = menu.addAction(tr("Copy file (clipboard)"));
+    QAction *copy = menu.addAction(
+        UiIcons::icon(QStringLiteral("copy")), tr("Copy file (clipboard)"));
     connect(copy, &QAction::triggered, this, [this, targets] {
         copyPostFilesToClipboard(targets);
     });
@@ -1227,18 +1241,23 @@ void MainWindow::showGenAiViewerMenu(const Post &post,
                                      const QPoint &globalPos) {
     QMenu menu(this);
     QAction *full = menu.addAction(
+        UiIcons::icon(QStringLiteral("eye")),
         m_viewerFullscreen ? tr("Exit fullscreen") : tr("Fullscreen"));
     full->setShortcut(QKeySequence(Qt::Key_F11));
     connect(full, &QAction::triggered, this,
             &MainWindow::toggleViewerFullscreen);
     menu.addSeparator();
-    QAction *meta = menu.addAction(tr("View AI metadata…"));
+    QAction *meta = menu.addAction(
+        UiIcons::icon(QStringLiteral("gpu")), tr("View AI metadata…"));
     connect(meta, &QAction::triggered, this,
             [this, post] { showGenAiMetadata(post); });
-    QAction *edit = menu.addAction(tr("Edit AI tags…"));
+    QAction *edit = menu.addAction(
+        UiIcons::icon(QStringLiteral("tag")), tr("Edit AI tags…"));
     connect(edit, &QAction::triggered, this,
             [this, post] { editGenAiTags({post}); });
-    QAction *refresh = menu.addAction(tr("Refresh AI metadata"));
+    QAction *refresh = menu.addAction(
+        UiIcons::icon(QStringLiteral("refresh-cw")),
+        tr("Refresh AI metadata"));
     connect(refresh, &QAction::triggered, this,
             [this, post] { refreshGenAiMetadata({post}); });
     menu.addSeparator();
@@ -1253,19 +1272,24 @@ void MainWindow::showGenAiViewerMenu(const Post &post,
     });
     menu.addSeparator();
     if (!post.absFile.isEmpty() && QFileInfo::exists(post.absFile)) {
-        QAction *show = menu.addAction(tr("Show in folder"));
+        QAction *show = menu.addAction(
+            UiIcons::icon(QStringLiteral("folder-open")),
+            tr("Show in folder"));
         connect(show, &QAction::triggered, this, [path = post.absFile] {
             DesktopFiles::showInFolder(path);
         });
-        QAction *copyPath = menu.addAction(tr("Copy file path"));
+        QAction *copyPath = menu.addAction(
+            UiIcons::icon(QStringLiteral("copy")), tr("Copy file path"));
         connect(copyPath, &QAction::triggered, this, [path = post.absFile] {
             QApplication::clipboard()->setText(path);
         });
-        QAction *copy = menu.addAction(tr("Copy file (clipboard)"));
+        QAction *copy = menu.addAction(
+            UiIcons::icon(QStringLiteral("copy")), tr("Copy file (clipboard)"));
         connect(copy, &QAction::triggered, this, [this, post] {
             copyPostFilesToClipboard({post});
         });
-        QAction *open = menu.addAction(tr("Open file"));
+        QAction *open = menu.addAction(
+            UiIcons::icon(QStringLiteral("external-link")), tr("Open file"));
         connect(open, &QAction::triggered, this, [path = post.absFile] {
             QDesktopServices::openUrl(QUrl::fromLocalFile(path));
         });

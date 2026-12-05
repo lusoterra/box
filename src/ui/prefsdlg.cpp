@@ -179,14 +179,16 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
         return l;
     };
     // General tab keeps the `lay` name so the sections below read on.
-    QVBoxLayout *lay = makePage(tr("General"));
-    QVBoxLayout *libraryPage = makePage(tr("Library"));
-    QVBoxLayout *browsePage = makePage(tr("Browse"));
-    QVBoxLayout *hydrusPage = makePage(tr("Hydrus"));
+    QVBoxLayout *lay = makePage(tr("General"), QStringLiteral("settings"));
+    QVBoxLayout *libraryPage =
+        makePage(tr("Library"), QStringLiteral("folder-open"));
+    QVBoxLayout *browsePage = makePage(tr("Browse"), QStringLiteral("globe"));
+    QVBoxLayout *hydrusPage =
+        makePage(tr("Hydrus Tab"), QStringLiteral("hydrus"));
     QVBoxLayout *genaiPage =
-        makePage(tr("GenAI"), QStringLiteral("fan"));
-    QVBoxLayout *tagsPage = makePage(tr("Taxonomies"));
-    QVBoxLayout *lookPage = makePage(tr("Appearance"));
+        makePage(tr("GenAI Tab"), QStringLiteral("gpu"));
+    QVBoxLayout *tagsPage = makePage(tr("Taxonomies"), QStringLiteral("tag"));
+    QVBoxLayout *lookPage = makePage(tr("Appearance"), QStringLiteral("image"));
 
     auto note = [this](const QString &text) {
         auto *l = new QLabel(text, this);

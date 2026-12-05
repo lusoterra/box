@@ -622,10 +622,12 @@ void MainWindow::showViewerTagMenu(const QString &tag, const QPoint &globalPos) 
     connect(favAct, &QAction::triggered, this,
             [this, tag] { toggleFavTag(tag); });
     menu.addSeparator();
-    QAction *addAct = menu.addAction(tr("Add to search"));
+    QAction *addAct = menu.addAction(
+        UiIcons::icon(QStringLiteral("search")), tr("Add to search"));
     connect(addAct, &QAction::triggered, this,
             [this, tag] { addTagToSearch(tag); });
-    QMenu *newTab = menu.addMenu(tr("Search in new tab"));
+    QMenu *newTab = menu.addMenu(
+        UiIcons::icon(QStringLiteral("search")), tr("Search in new tab"));
     // One entry per configured booru: opens a fresh browse tab limited to
     // that site with the tag already filled in.
     for (const BooruSite &site : m_settings.boorus) {
@@ -640,7 +642,8 @@ void MainWindow::showViewerTagMenu(const QString &tag, const QPoint &globalPos) 
     }
     if (newTab->isEmpty())
         newTab->setEnabled(false);
-    QMenu *categorize = menu.addMenu(tr("Categorize tag as"));
+    QMenu *categorize = menu.addMenu(
+        UiIcons::icon(QStringLiteral("tag")), tr("Categorize tag as"));
     const QList<QPair<QString, QString>> buckets = {
         {tr("Artist"), QStringLiteral("artist")},
         {tr("Character"), QStringLiteral("character")},

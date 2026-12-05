@@ -166,7 +166,8 @@ void MainWindow::onTagContextMenu(const QPoint &pos) {
         return;
     const QString sourceCategory = it->data(Qt::UserRole + 1).toString();
     QMenu menu;
-    QAction *addAct = menu.addAction(tr("Add to search"));
+    QAction *addAct = menu.addAction(
+        UiIcons::icon(QStringLiteral("search")), tr("Add to search"));
     connect(addAct, &QAction::triggered, this, [this, tag] {
         mergeActiveTags({tag});
         commitSearch();
@@ -179,7 +180,8 @@ void MainWindow::onTagContextMenu(const QPoint &pos) {
     connect(favAct, &QAction::triggered, this,
             [this, tag] { toggleFavTag(tag); });
     if (!sourceCategory.isEmpty()) {
-        QAction *recatAct = menu.addAction(tr("Recategorise…"));
+        QAction *recatAct = menu.addAction(
+            UiIcons::icon(QStringLiteral("tag")), tr("Recategorise…"));
         connect(recatAct, &QAction::triggered, this, [this, tag, sourceCategory] {
             const QStringList targets = {tr("Artist"), tr("Character"),
                                          tr("Copyright"), tr("Meta"),
@@ -244,7 +246,8 @@ void MainWindow::onTagContextMenu(const QPoint &pos) {
                 tr("Recategorised %1 → %2").arg(tag, choice), 3000);
         });
     }
-    QMenu *categorize = menu.addMenu(tr("Categorize tag as"));
+    QMenu *categorize = menu.addMenu(
+        UiIcons::icon(QStringLiteral("tag")), tr("Categorize tag as"));
     const QList<QPair<QString, QString>> buckets = {
         {tr("Artist"), QStringLiteral("artist")},
         {tr("Character"), QStringLiteral("character")},

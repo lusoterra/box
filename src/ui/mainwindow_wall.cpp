@@ -93,6 +93,7 @@ void MainWindow::showWallMenu(const QStringList &wallSites) {
         const BooruSite *cfg = RemoteSource::siteFor(key);
         const QString label = cfg ? cfg->label : key;
         QAction *solve = menu.addAction(
+            UiIcons::icon(QStringLiteral("globe")),
             tr("Solve %1 challenge in browser…").arg(label));
         connect(solve, &QAction::triggered, this,
                 [this, key] {
@@ -103,7 +104,8 @@ void MainWindow::showWallMenu(const QStringList &wallSites) {
     menu.addSeparator();
     const int liveSites = static_cast<int>(t->sites.size());
     if (liveSites <= 1) {
-        QAction *close = menu.addAction(tr("Close tab"));
+        QAction *close = menu.addAction(
+            UiIcons::icon(QStringLiteral("x")), tr("Close tab"));
         connect(close, &QAction::triggered, this, [this] {
             if (m_curTab >= 0)
                 onTabClosed(m_curTab + 1); // bar index 0 is welcome
@@ -111,11 +113,14 @@ void MainWindow::showWallMenu(const QStringList &wallSites) {
     } else if (wallSites.size() == 1) {
         const BooruSite *cfg = RemoteSource::siteFor(wallSites.first());
         QAction *drop = menu.addAction(
+            UiIcons::icon(QStringLiteral("x")),
             tr("Search without %1").arg(cfg ? cfg->label : wallSites.first()));
         connect(drop, &QAction::triggered, this,
                 [this, wallSites] { dropWallSites(wallSites); });
     } else {
-        QAction *drop = menu.addAction(tr("Search without blocked boorus"));
+        QAction *drop = menu.addAction(
+            UiIcons::icon(QStringLiteral("x")),
+            tr("Search without blocked boorus"));
         connect(drop, &QAction::triggered, this,
                 [this, wallSites] { dropWallSites(wallSites); });
     }
@@ -277,6 +282,7 @@ void MainWindow::solveWallFromButton() {
     for (const QString &key : keys) {
         const BooruSite *cfg = RemoteSource::siteFor(key);
         QAction *solve = menu.addAction(
+            UiIcons::icon(QStringLiteral("globe")),
             tr("Solve %1 challenge in browser…")
                 .arg(cfg ? cfg->label : key));
         connect(solve, &QAction::triggered, this,

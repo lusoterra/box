@@ -33,6 +33,7 @@
 #include "welcomepage.h"
 #include <QAbstractItemView>
 #include <QApplication>
+#include <QEventLoop>
 #include <QActionGroup>
 #include <QCheckBox>
 #include <QClipboard>
@@ -393,7 +394,7 @@ void MainWindow::updateTabTitle(int tabIdx) {
         if (!tags.isEmpty())
             t->title += QStringLiteral(" · ") + tags.join(u' ');
         m_tabBar->setTabIcon(tabIdx + 1,
-                              UiIcons::icon(QStringLiteral("fan")));
+                              UiIcons::icon(QStringLiteral("gpu")));
     } else if (t->isRemote) {
         const QStringList shown = siteDisplayNames(t->sites);
         t->title = tags.isEmpty() ? shown.join(QStringLiteral(" + ")) : tags.join(u' ');

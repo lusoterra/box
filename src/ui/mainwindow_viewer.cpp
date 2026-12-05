@@ -243,6 +243,7 @@ void MainWindow::showViewerContextMenu(const Post &post,
     }
     QMenu menu(this);
     QAction *full = menu.addAction(
+        UiIcons::icon(QStringLiteral("eye")),
         m_viewerFullscreen ? tr("Exit fullscreen") : tr("Fullscreen"));
     full->setShortcut(QKeySequence(Qt::Key_F11));
     connect(full, &QAction::triggered, this,
@@ -256,18 +257,21 @@ void MainWindow::showViewerContextMenu(const Post &post,
         hasFileLink ||
         (!post.sampleUrl.isEmpty() && RemotePosts::isHttpUrl(post.sampleUrl));
     if (hasPostLink) {
-        QAction *a = menu.addAction(tr("Open post page"));
+        QAction *a = menu.addAction(
+            UiIcons::icon(QStringLiteral("globe")), tr("Open post page"));
         connect(a, &QAction::triggered, this, [url = post.postUrl] {
             QDesktopServices::openUrl(QUrl(url));
         });
-        QAction *copyPost = menu.addAction(tr("Copy post link"));
+        QAction *copyPost = menu.addAction(
+            UiIcons::icon(QStringLiteral("copy")), tr("Copy post link"));
         connect(copyPost, &QAction::triggered, this,
                 [url = post.postUrl] {
                     QApplication::clipboard()->setText(url);
                 });
     }
     if (hasFileLink) {
-        QAction *copyFile = menu.addAction(tr("Copy media link"));
+        QAction *copyFile = menu.addAction(
+            UiIcons::icon(QStringLiteral("copy")), tr("Copy media link"));
         connect(copyFile, &QAction::triggered, this,
                 [url = post.fileUrl] {
                     QApplication::clipboard()->setText(url);
@@ -278,7 +282,8 @@ void MainWindow::showViewerContextMenu(const Post &post,
                                 : m_favDb.localPaths().value(favIdentity(post));
     const bool hasLocal = !local.isEmpty() && QFileInfo::exists(local);
     if (hasLocal) {
-        QAction *copyPath = menu.addAction(tr("Copy file path"));
+        QAction *copyPath = menu.addAction(
+            UiIcons::icon(QStringLiteral("copy")), tr("Copy file path"));
         connect(copyPath, &QAction::triggered, this, [local] {
             QApplication::clipboard()->setText(local);
         });
@@ -286,11 +291,13 @@ void MainWindow::showViewerContextMenu(const Post &post,
     if (hasLocal || hasMediaLink) {
         // Favourite-only rows behave like downloaded ones: the media is
         // fetched into the temp folder if no local copy exists.
-        QAction *copyFile = menu.addAction(tr("Copy file (clipboard)"));
+        QAction *copyFile = menu.addAction(
+            UiIcons::icon(QStringLiteral("copy")), tr("Copy file (clipboard)"));
         connect(copyFile, &QAction::triggered, this, [this, post] {
             copyPostFilesToClipboard({post});
         });
-        QAction *open = menu.addAction(tr("Open file"));
+        QAction *open = menu.addAction(
+            UiIcons::icon(QStringLiteral("external-link")), tr("Open file"));
         if (hasLocal) {
             connect(open, &QAction::triggered, this, [local] {
                 QDesktopServices::openUrl(QUrl::fromLocalFile(local));
@@ -301,11 +308,13 @@ void MainWindow::showViewerContextMenu(const Post &post,
             });
         }
     }
-    QAction *meta = menu.addAction(tr("View metadata…"));
+    QAction *meta = menu.addAction(
+        UiIcons::icon(QStringLiteral("eye")), tr("View metadata…"));
     connect(meta, &QAction::triggered, this,
             [this, post] { showPostMetadata(post); });
     if (m_settings.hydrusTagLookups && (hasLocal || isMd5Hex(post.md5))) {
-        QAction *hydrus = menu.addAction(tr("Hydrus tags…"));
+        QAction *hydrus = menu.addAction(
+            UiIcons::icon(QStringLiteral("hydrus")), tr("Hydrus tags…"));
         hydrus->setToolTip(
             tr("Read-only: look this file up in Hydrus by content hash"));
         connect(hydrus, &QAction::triggered, this,
@@ -314,12 +323,15 @@ void MainWindow::showViewerContextMenu(const Post &post,
     // Downloaded posts read notes from the sidecar; force an online
     // refresh here (the result is written back when the row is local).
     if (!post.isRemote && RemotePosts::entryForPost(post)) {
-        QAction *refreshNotes = menu.addAction(tr("Refresh notes"));
+        QAction *refreshNotes = menu.addAction(
+            UiIcons::icon(QStringLiteral("refresh-cw")), tr("Refresh notes"));
         connect(refreshNotes, &QAction::triggered, this,
                 [this] { m_viewer->refreshNotes(); });
     }
     if (hasLocal) {
-        QAction *showFolder = menu.addAction(tr("Show in folder"));
+        QAction *showFolder = menu.addAction(
+            UiIcons::icon(QStringLiteral("folder-open")),
+            tr("Show in folder"));
         connect(showFolder, &QAction::triggered, this, [local] {
             DesktopFiles::showInFolder(local);
         });
