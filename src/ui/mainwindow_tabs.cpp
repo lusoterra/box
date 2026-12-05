@@ -703,8 +703,10 @@ void MainWindow::finishActivateTab(int tabIdx) {
         // the DB whenever it actually changes (favourite from the
         // grid/viewer, download auto-fav, import, restore), so a plain
         // tab switch must not pay a full decode of every row.
-        if (t->localPosts.isEmpty())
+        if (t->localPosts.isEmpty()) {
             t->localPosts = m_favDb.list();
+            healFavOrigins(t->localPosts);
+        }
         // Remote-only favourites use the browser fallback for walled
         // previews/videos. Downloaded favourites have a local file and do
         // not need Chromium, so build it only when something is truly

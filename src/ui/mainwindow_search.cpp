@@ -398,8 +398,10 @@ void MainWindow::onRemoteFinished() {
                 continue;
             QVector<Post> local;
             if (key == kSrcFavourites) {
-                if (m_favDb.isOpen())
+                if (m_favDb.isOpen()) {
                     local = m_favDb.list();
+                    healFavOrigins(local);
+                }
             } else {
                 const QString dir = effectiveDownloadDir(m_settings);
                 if (QDir(dir).exists()) {

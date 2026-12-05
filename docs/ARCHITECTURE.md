@@ -124,8 +124,10 @@ instead of just exiting).
     `probeCredentials`/`testCredentials` (`:52-66`), cookie attach
     `applyCookies`, browser fallback `WebFetchFn` for PoW walls (`:72-79`).
   - `remotesource.h:120` `RemotePosts`: `fsTagForPost` (host-based folder
-    tag, `:130`), `hostKeys`, `entryForPost` (downloaded/local rows
-    resolve via folder host or legacy label, strays/library null),
+    tag, `:130`), `hostKeys`, `entryForPost` (engine label/sidecar hint
+    first - a favourite stores `Nuuru`, and old builds could poison the
+    page/folder with glegle.gallery - then page/post/folder host, strays
+    and library folders null),
     `postPageUrlFor` (engine-shaped post links), `mediaReferer(For)`, `engineForSiteKey`,
     `skipAutoClassify` (`:147`), `foldedBucketFor`, `proxyForUrl/FromSpec`,
     `redactSecrets`, `probeReportText`/`showProbeDialog` (`:170-172`);

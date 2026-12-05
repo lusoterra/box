@@ -87,7 +87,8 @@
 void MainWindow::refreshFavTabs() {
     if (!m_favDb.isOpen())
         return;
-    const QVector<Post> favs = m_favDb.list();
+    QVector<Post> favs = m_favDb.list();
+    healFavOrigins(favs);
     for (int i = 0; i < m_tabs.size(); ++i) {
         if (!m_tabs[i]->isFavourites)
             continue;

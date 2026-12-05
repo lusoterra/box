@@ -571,6 +571,9 @@ private:
     // Fill in missing booru post URLs on scanned downloads (site + id ->
     // post page), except strays. Runs on the UI thread after each scan.
     void healLocalPosts(QVector<Post> &posts);
+    // Favourite rows: replace a page written by an old CDN-folder bug with
+    // the canonical page of the resolved entry (Nuuru label -> soybooru).
+    void healFavOrigins(QVector<Post> &posts);
     // True when the media actually exists under the download folder:
     // local posts by path, remote posts by content md5 (or the planned
     // host-folder filename when the post has no hash). Purely filesystem

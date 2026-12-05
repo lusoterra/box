@@ -264,6 +264,23 @@ private slots:
         QVERIFY(MetaParser::parse(empty, q));
         QCOMPARE(q.id, 59919LL);
         QCOMPARE(q.postUrl, empty.value(QStringLiteral("post_url")).toString());
+
+        // Old buggy heals stamped a foreign folder host (glegle.gallery)
+        // onto the sidecar page. The Nuuru media URL still names the real
+        // base, so rebuild the page from it instead of trusting the host.
+        QJsonObject poisoned;
+        poisoned[QStringLiteral("id")] = 59920;
+        poisoned[QStringLiteral("mimeType")] = QStringLiteral("video/mp4");
+        poisoned[QStringLiteral("tags")] = QJsonArray();
+        poisoned[QStringLiteral("post_url")] =
+            QStringLiteral("https://glegle.gallery/59920");
+        poisoned[QStringLiteral("file_url")] =
+            QStringLiteral("https://soybooru.com/api/booru/posts/59920/file");
+        Post r;
+        QVERIFY(MetaParser::parse(poisoned, r));
+        QCOMPARE(r.postUrl,
+                 QStringLiteral("https://soybooru.com/post/view/59920"));
+        QCOMPARE(r.engineHint, QStringLiteral("nuuru"));
     }
 
     void szuruCustomCategoriesSurvive() {

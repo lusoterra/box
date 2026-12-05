@@ -1881,6 +1881,35 @@ private slots:
         r.category = QStringLiteral("unknown");
         QVERIFY(RemotePosts::entryForPost(r) == nullptr);
 
+        // A Nuuru-shaped downloaded sidecar carries engine provenance even
+        // when an old build poisoned page/folder with glegle.gallery: the
+        // configured Nuuru instance must win so the badge/link are soybooru.
+        Post poisoned;
+        poisoned.isRemote = false;
+        poisoned.engineHint = QStringLiteral("nuuru");
+        poisoned.category = QStringLiteral("glegle.gallery");
+        poisoned.postUrl = QStringLiteral("https://glegle.gallery/123");
+        poisoned.id = 123;
+        const BooruSite *pe = RemotePosts::entryForPost(poisoned);
+        QVERIFY(pe != nullptr);
+        QCOMPARE(pe->key, QStringLiteral("soybooru"));
+
+        // Favourite rows store the engine label ("Nuuru") rather than the
+        // configured key: a poisoned glegle page must still resolve to the
+        // Nuuru entry so the badge/link are rebuilt as soybooru.
+        Post nf;
+        nf.isRemote = true;
+        nf.siteName = QStringLiteral("Nuuru");
+        nf.id = 123;
+        nf.postUrl = QStringLiteral("https://glegle.gallery/123");
+        nf.fileUrl =
+            QStringLiteral("https://soybooru.com/api/booru/posts/123/file");
+        const BooruSite *nfe = RemotePosts::entryForPost(nf);
+        QVERIFY(nfe != nullptr);
+        QCOMPARE(nfe->key, QStringLiteral("soybooru"));
+        QCOMPARE(RemotePosts::postPageUrlFor(*nfe, nf.id),
+                 QStringLiteral("https://soybooru.com/post/view/123"));
+
         RemoteSource::setConfiguredBoorus(RemoteSource::presetBoorus());
     }
 

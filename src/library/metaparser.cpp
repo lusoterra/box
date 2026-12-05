@@ -8,8 +8,10 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonValue>
+#include <QRegularExpression>
 #include <QSaveFile>
 #include <QSet>
+#include <QUrl>
 
 #include <cmath>
 
@@ -370,7 +372,35 @@ bool MetaParser::parseSzuruNative(const QJsonObject &raw, Post &post) {
     // step), but the native object has no such field: dropping it made
     // rescans fall back to the *folder* for provenance - a Nuuru video in
     // a legacy glegle folder was badged and "linked" as glegle.gallery.
-    const QString postUrl = raw.value(QStringLiteral("post_url")).toString();
+    // Older sidecars can also carry a page written from that bad folder.
+    // A Nuuru file_url is shape-specific (`<base>/api/booru/posts/<id>/file`),
+    // so rebuild the page from it instead of trusting a foreign host.
+    QString postUrl = raw.value(QStringLiteral("post_url")).toString();
+    const bool nuuruShape =
+        raw.contains(QStringLiteral("storageIdentifier")) ||
+        raw.contains(QStringLiteral("md5Hash")) ||
+        raw.contains(QStringLiteral("mimeType")) ||
+        raw.contains(QStringLiteral("uploadedAt")) ||
+        raw.contains(QStringLiteral("originalFileName")) ||
+        raw.contains(QStringLiteral("durationSeconds"));
+    if (nuuruShape) {
+        post.engineHint = QStringLiteral("nuuru");
+        const QUrl file(raw.value(QStringLiteral("file_url")).toString());
+        static const QRegularExpression apiFile(
+            QStringLiteral("^(.*)/api/booru/posts/(\\d+)/file$"));
+        const QRegularExpressionMatch m = apiFile.match(file.path());
+        const qint64 id = toInt(raw.value(QStringLiteral("id")));
+        if (m.hasMatch() && id > 0) {
+            QUrl base = file;
+            base.setPath(m.captured(1));
+            base.setQuery({});
+            base.setFragment({});
+            const QString root = base.toString(QUrl::StripTrailingSlash);
+            if (!root.isEmpty())
+                postUrl = root + QStringLiteral("/post/view/") +
+                          QString::number(id);
+        }
+    }
     if (!postUrl.isEmpty())
         post.postUrl = postUrl;
     QString md5 = raw.value(QStringLiteral("md5")).toString();

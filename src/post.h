@@ -50,6 +50,11 @@ struct Post {
     QString title;
     QString postUrl; // direct link to the post page (LOSN postURL); may be empty
     QString category;
+    // Engine shape detected while parsing a downloaded sidecar ("nuuru"
+    // for Soybooru/Nuuru). Lets entryForPost resolve the configured
+    // instance even when an old build wrote a foreign folder/CDN host
+    // into post_url/category (the glegle-badge bug).
+    QString engineHint;
     bool hasMeta = false;
     // Comment/annotation presence for grid pills. Count when the API
     // gives one (Szuru commentCount, Gelbooru comment_count); otherwise a

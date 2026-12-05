@@ -1262,6 +1262,8 @@ QString keyForLabel(const QString &siteLabel) {
         {QStringLiteral("e926"), QStringLiteral("e926")},
         {QStringLiteral("animepictures"), QStringLiteral("animepictures")},
         {QStringLiteral("soybooru"), QStringLiteral("soybooru")},
+        {QStringLiteral("nuuru"), QStringLiteral("soybooru")},
+        {QStringLiteral("nuurusoybooru"), QStringLiteral("soybooru")},
         {QStringLiteral("visuabusters"), QStringLiteral("visuabusters")},
     };
     return aliases.value(wanted);
@@ -1287,7 +1289,43 @@ QMap<QString, QString> hostKeys() {
     return out;
 }
 
+namespace {
+// Resolve the configured Nuuru instance from an engine-shaped/labelled
+// post. Prefer an entry whose base host matches the recorded page/file;
+// otherwise the first configured Nuuru entry, then the shipped preset.
+// Needed because old builds could poison page/folder with a foreign host.
+const BooruSite *nuuruEntryFor(const Post &post) {
+    const QString pageHost = QUrl(post.postUrl).host().toLower();
+    const QString fileHost = QUrl(post.fileUrl).host().toLower();
+    const BooruSite *fallback = nullptr;
+    for (const BooruSite &b : configuredBoorus()) {
+        if (b.engine != BooruEngine::Nuuru)
+            continue;
+        if (!fallback)
+            fallback = &b;
+        const QString bh = QUrl(b.baseUrl).host().toLower();
+        if (!bh.isEmpty() &&
+            (bh == pageHost || bh == fileHost ||
+             pageHost.endsWith(u'.' + bh) || fileHost.endsWith(u'.' + bh)))
+            return &b;
+    }
+    if (fallback)
+        return fallback;
+    return RemoteSource::siteFor(QStringLiteral("soybooru"));
+}
+} // namespace
+
 const BooruSite *entryForPost(const Post &post) {
+    // Engine-labelled rows (a favourite stores "Nuuru", not the configured
+    // key) resolve before page/folder hosts: an old bug could write a
+    // foreign CDN/folder host into those, and the label still names the
+    // real instance.
+    const QString norm = normalizedLabel(post.siteName);
+    if (norm == QStringLiteral("nuuru") ||
+        norm == QStringLiteral("nuurusoybooru")) {
+        if (const BooruSite *e = nuuruEntryFor(post))
+            return e;
+    }
     if (post.isRemote) {
         if (!post.siteKey.isEmpty()) {
             if (const BooruSite *e = RemoteSource::siteFor(post.siteKey))
@@ -1314,6 +1352,15 @@ const BooruSite *entryForPost(const Post &post) {
     // Strays and plain library folders resolve to nothing.
     if (post.category.isEmpty() || post.category == QStringLiteral("_Stray"))
         return nullptr;
+    // A downloaded Nuuru sidecar's engine shape is stronger than a page or
+    // folder host written by an old CDN-folder bug: resolve the configured
+    // Nuuru instance directly (prefer the one whose base host matches the
+    // recorded page/file; otherwise the first/preset). This is what keeps
+    // a soybooru download from being badged as glegle.gallery.
+    if (post.engineHint == QStringLiteral("nuuru")) {
+        if (const BooruSite *e = nuuruEntryFor(post))
+            return e;
+    }
     // Downloaded files: the recorded post page is the strongest
     // provenance. Media URLs are often shared CDNs (a Nuuru video can be
     // served from another configured host's domain), so a file URL must

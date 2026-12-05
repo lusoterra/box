@@ -92,6 +92,26 @@ void MainWindow::healLocalPosts(QVector<Post> &posts) {
             continue;
         if (Stray::isStrayPath(p.absFile))
             continue;
+        // Engine-shaped sidecars (Nuuru/soybooru) name their configured
+        // instance even when an old build wrote a foreign folder/CDN host
+        // into post_url/category. Canonicalize the page before the
+        // host/folder fallbacks below can preserve the old badge.
+        if (!p.engineHint.isEmpty() && p.id > 0) {
+            if (const BooruSite *e = RemotePosts::entryForPost(p)) {
+                const QString page = RemotePosts::postPageUrlFor(*e, p.id);
+                if (!page.isEmpty())
+                    p.postUrl = page;
+                Post ref;
+                ref.isRemote = true;
+                ref.siteKey = e->key;
+                ref.siteName = e->label.isEmpty() ? e->key : e->label;
+                ref.postUrl = p.postUrl;
+                const QString folder = RemotePosts::fsTagForPost(ref);
+                if (!folder.isEmpty() && p.category != folder)
+                    p.category = folder;
+                continue;
+            }
+        }
         // A recorded page is authoritative: resolve provenance from it and
         // fix legacy folders named after the media/CDN host (a soybooru
         // video could sit in a glegle.gallery folder). Media URLs never
@@ -118,6 +138,28 @@ void MainWindow::healLocalPosts(QVector<Post> &posts) {
         const QString url = RemotePosts::postPageUrlFor(*e, p.id);
         if (!url.isEmpty())
             p.postUrl = url;
+    }
+}
+
+void MainWindow::healFavOrigins(QVector<Post> &posts) {
+    for (Post &p : posts) {
+        if (p.id <= 0)
+            continue;
+        const BooruSite *e = RemotePosts::entryForPost(p);
+        if (!e)
+            continue;
+        const QString page = RemotePosts::postPageUrlFor(*e, p.id);
+        if (page.isEmpty())
+            continue;
+        const QUrl current(p.postUrl);
+        const QString host = current.host().toLower();
+        const BooruSite *currentEntry =
+            host.isEmpty() ? nullptr : RemotePosts::entryForHost(host);
+        // Same entry: keep whatever page shape the site gave (some engines
+        // use canonical variants). A foreign/absent host is the poisoned
+        // case this heals.
+        if (!currentEntry || currentEntry->key != e->key)
+            p.postUrl = page;
     }
 }
 
@@ -208,9 +250,10 @@ void MainWindow::updateViewerBadges() {
         m_viewer->setDownloaded(false);
         return;
     }
-    const auto [site, pid] = favIdentity(p);
-    const bool faved =
-        m_favDb.isOpen() && m_favDb.isFavourite(site, pid);
+    const auto favLocal = m_favDb.localPaths();
+    const auto byPath = favKeysByPath(favLocal);
+    const bool faved = m_favDb.isOpen() &&
+                       isFavMarked(p, favLocal, byPath);
     const bool downloaded = isPostDownloaded(p);
     m_viewer->setStatusBadges(isAiPost(p), faved, downloaded);
     m_viewer->setFaved(faved);
@@ -242,9 +285,6 @@ void MainWindow::syncViewerToGrid() {
     m_viewer->setPosts(m_current);
     m_viewer->showRow(row);
     const Post &p = m_current.at(row);
-    const auto [site, pid] = favIdentity(p);
-    m_viewer->setFaved(!isHydrusTab() && m_favDb.isOpen() &&
-                       m_favDb.isFavourite(site, pid));
     const QString reason = refreshReason(p);
     m_viewer->setRefreshable(reason.isEmpty(), reason);
     updateViewerBadges();

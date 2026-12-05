@@ -115,9 +115,13 @@ void MainWindow::showViewer(int row) {
     m_viewer->showRow(row);
     if (row >= 0 && row < m_current.size()) {
         const Post &p = m_current[row];
-        const auto [site, pid] = favIdentity(p);
+        // Path-linked rows (downloaded favourites) answer to the DB's
+        // remote identity, not their local hash: identity alone painted
+        // a fav+downloaded post as downloaded-only in the viewer.
+        const auto favLocal = m_favDb.localPaths();
+        const auto byPath = favKeysByPath(favLocal);
         m_viewer->setFaved(!hydrusTab && m_favDb.isOpen() &&
-                           m_favDb.isFavourite(site, pid));
+                           isFavMarked(p, favLocal, byPath));
         updateViewerBadges();
         const QString reason = refreshReason(p);
         m_viewer->setRefreshable(reason.isEmpty(), reason);

@@ -187,8 +187,10 @@ only a spinner flash.
 bottom-left origin badge = site favicon + short name (`DAN`/`SFW`/…)
 - downloaded rows resolve their folder back to the entry, so they
 keep the badge; single-booru tabs omit it (the tab already names the
-source), while favourites, downloads and multibooru tabs always show it;
-below, info card with rating chip (`G`), score
+source), while favourites, downloads and multibooru tabs always show it.
+A Nuuru-sidecar download resolves its configured instance even when an
+old folder/page says glegle.gallery; below, info card with rating chip
+(`G`), score
 (`+12`), `#postid`, and the file name. The file line elides in the
 middle, so hovering just that line shows the untruncated name in a
 tooltip. The viewer link stays on the booru post page after a download

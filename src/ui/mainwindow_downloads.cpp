@@ -337,8 +337,7 @@ void MainWindow::repaintFavMarks() {
     }
     if (m_viewer && m_viewer->hasCurrent()) {
         const Post &cur = m_viewer->currentPost();
-        const auto [site, pid] = favIdentity(cur);
-        m_viewer->setFaved(m_favDb.isFavourite(site, pid));
+        m_viewer->setFaved(isFavMarked(cur, favLocal, byPath));
     }
     updateViewerBadges();
 }
