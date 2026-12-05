@@ -84,6 +84,168 @@
 #include <utility>
 #include <algorithm>
 
+bool MainWindow::localPagingEnabled() const {
+    const BrowserTab *t =
+        (m_curTab >= 0 && m_curTab < m_tabs.size()) ? m_tabs.at(m_curTab)
+                                                    : nullptr;
+    if (!t)
+        return false;
+    if (t->isFavourites)
+        return true;
+    if (t->isHydrus)
+        return false;
+    if (t->isRemote) {
+        bool realSite = false;
+        for (const QString &key : t->sites) {
+            if (!isVirtualSource(key)) {
+                realSite = true;
+                break;
+            }
+        }
+        // Pure Downloads (or Favourites) virtual source: paging is local.
+        // Mixing any online booru keeps the online append semantics.
+        return !realSite &&
+               (t->sites.contains(kSrcDownloads) ||
+                t->sites.contains(kSrcFavourites));
+    }
+    // A local tab pointed exactly at the download folder is a DL view.
+    const QString dl =
+        QDir(effectiveDownloadDir(m_settings)).canonicalPath();
+    const QString root = QDir(t->root).canonicalPath();
+    return !dl.isEmpty() && !root.isEmpty() && root == dl;
+}
+
+void MainWindow::presentLocalPage(QVector<Post> all) {
+    m_allPosts = std::move(all);
+    m_selectAllLogical = false;
+    m_localWindowStart = 0;
+    m_localWindowEnd = qMin(static_cast<int>(m_allPosts.size()),
+                            kLocalPageSize);
+    m_current = m_allPosts.mid(m_localWindowStart,
+                               m_localWindowEnd - m_localWindowStart);
+    fillModel();
+    updateLocalPageLabel();
+}
+
+void MainWindow::appendLocalPage(bool force) {
+    if (!localPagingEnabled())
+        return;
+    const int total = static_cast<int>(m_allPosts.size());
+    if (m_localWindowEnd >= total)
+        return;
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    if (!force && now - m_lastLocalPageMs < 250)
+        return; // smooth scrolling: one page per gesture
+    m_lastLocalPageMs = now;
+    const bool keepAll = m_selectAllLogical;
+    m_selectAllLogical = false; // model clear fires selectionChanged
+    int end = qMin(total, m_localWindowEnd + kLocalPageSize);
+    int start = m_localWindowStart;
+    if (end - start > kLocalMaxMounted)
+        start = end - kLocalMaxMounted; // unload far pages
+    m_localWindowStart = start;
+    m_localWindowEnd = end;
+    m_current = m_allPosts.mid(start, end - start);
+    // fillModel() clears the model, which resets the scrollbar to the
+    // top. Appending must feel like scrolling, not like a jump back to
+    // the first card: restore the pixel offset after the relayout.
+    const int keep = m_grid->verticalScrollBar()
+                         ? m_grid->verticalScrollBar()->value()
+                         : 0;
+    fillModel();
+    if (keepAll && m_grid && m_grid->selectionModel()) {
+        m_selectAllLogical = true;
+        m_grid->selectAll();
+    }
+    if (m_grid && m_grid->verticalScrollBar()) {
+        QTimer::singleShot(0, this, [this, keep] {
+            if (m_grid && m_grid->verticalScrollBar())
+                m_grid->verticalScrollBar()->setValue(keep);
+        });
+    }
+    updateLocalPageLabel();
+    updateResultLabel();
+}
+
+void MainWindow::prependLocalPage() {
+    if (!localPagingEnabled() || m_localWindowStart <= 0)
+        return;
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    if (now - m_lastLocalPageMs < 250)
+        return;
+    m_lastLocalPageMs = now;
+    const bool keepAll = m_selectAllLogical;
+    m_selectAllLogical = false;
+    const int oldStart = m_localWindowStart;
+    int start = qMax(0, m_localWindowStart - kLocalPageSize);
+    int end = m_localWindowEnd;
+    if (end - start > kLocalMaxMounted)
+        end = start + kLocalMaxMounted;
+    m_localWindowStart = start;
+    m_localWindowEnd = end;
+    m_current = m_allPosts.mid(start, end - start);
+    fillModel();
+    if (keepAll && m_grid && m_grid->selectionModel()) {
+        m_selectAllLogical = true;
+        m_grid->selectAll();
+    }
+    updateLocalPageLabel();
+    updateResultLabel();
+    // Anchor the old first card at the bottom of the viewport: the page
+    // just prepended then fills the screen above it, so scrolling up
+    // never appears to jump forward.
+    const int boundary = oldStart - start;
+    if (m_grid && boundary > 0) {
+        QTimer::singleShot(0, this, [this, boundary] {
+            if (!m_grid || !m_model || boundary >= m_model->rowCount())
+                return;
+            m_grid->scrollTo(m_model->index(boundary, 0),
+                             QAbstractItemView::PositionAtBottom);
+        });
+    }
+}
+
+void MainWindow::updateLocalPageLabel() {
+    if (!m_pageLabel)
+        return;
+    if (!localPagingEnabled())
+        return;
+    const int total = static_cast<int>(m_allPosts.size());
+    const int shown = m_localWindowEnd - m_localWindowStart;
+    m_pageLabel->setText(
+        tr("Showing %1-%2 of %3")
+            .arg(total > 0 ? m_localWindowStart + 1 : 0)
+            .arg(m_localWindowEnd)
+            .arg(total));
+    m_pageLabel->setToolTip(tr("Scroll for more; far pages are unloaded"));
+    m_pageLabel->setVisible(shown > 0);
+}
+
+QVector<Post> MainWindow::selectedPosts() const {
+    if (m_selectAllLogical && localPagingEnabled())
+        return m_allPosts;
+    QVector<Post> posts;
+    if (!m_grid || !m_grid->selectionModel())
+        return posts;
+    const QModelIndexList sel = m_grid->selectionModel()->selectedRows();
+    posts.reserve(sel.size());
+    for (const QModelIndex &i : sel) {
+        if (i.row() >= 0 && i.row() < m_current.size())
+            posts.append(m_current.at(i.row()));
+    }
+    return posts;
+}
+
+void MainWindow::selectAllPosts() {
+    if (!m_grid || !m_grid->selectionModel())
+        return;
+    m_selectAllLogical = localPagingEnabled() && !m_allPosts.isEmpty();
+    m_grid->selectAll();
+    updateDownloadButton();
+    if (m_selectAllLogical)
+        updateResultLabel(); // show the logical total, not just mounted rows
+}
+
 void MainWindow::fillModel() {
     // Twins (remote/local copies of one post) card twice and make
     // viewer stepping stutter on "the same post", so collapse them

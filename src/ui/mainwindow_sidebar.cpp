@@ -113,6 +113,11 @@ void MainWindow::sortPosts(QVector<Post> &posts, const QString &sort) {
 
 void MainWindow::rebuildBrowseSidebar() {
     setSidebarLoading(false); // data is here: swap the placeholder out
+    // Local paged lists mount only a window in m_current; counts and
+    // sections must still describe the full filtered list.
+    const QVector<Post> &sidebarPosts =
+        (localPagingEnabled() && !m_allPosts.isEmpty()) ? m_allPosts
+                                                        : m_current;
     // Top tags of the current page, bucketed properly (remote Danbooru
     // posts carry splits; blobs stay general).
     // Sections follow the tab's booru(s): a bucket hidden in EVERY
@@ -171,8 +176,8 @@ void MainWindow::rebuildBrowseSidebar() {
             }
         }
     }
-    if (activeSite.isEmpty() && !m_current.isEmpty()) {
-        const Post &first = m_current.first();
+    if (activeSite.isEmpty() && !sidebarPosts.isEmpty()) {
+        const Post &first = sidebarPosts.first();
         activeSite = !first.siteKey.isEmpty()
                          ? first.siteKey
                          : RemotePosts::keyForLabel(first.siteName);
@@ -205,7 +210,7 @@ void MainWindow::rebuildBrowseSidebar() {
         customCounts[key][tag]++;
         customLabels.insert(key, TagCategories::displayTarget(target));
     };
-    for (const Post &p : m_current) {
+    for (const Post &p : sidebarPosts) {
         seenTag.clear();
         const QString siteKey =
             !p.siteKey.isEmpty() ? p.siteKey
@@ -295,7 +300,7 @@ void MainWindow::rebuildBrowseSidebar() {
     // single-post page (id: search, deep link) shows its one artist/
     // character/copyright tag, otherwise every section collapses and the
     // post reads as "all tags general".
-    const bool singlePost = m_current.size() == 1;
+    const bool singlePost = sidebarPosts.size() == 1;
     auto fillSection = [&](int idx, QListWidget *list, const QString &bucket,
                            const QVector<QPair<QString, int>> &entries) {
         QWidget *box = m_sideSplit->widget(idx);

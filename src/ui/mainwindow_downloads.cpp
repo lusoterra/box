@@ -362,6 +362,7 @@ void MainWindow::onMetaMarksChanged(const QString &siteKey, qint64 postId,
         }
     };
     markVec(m_current);
+    markVec(m_allPosts);
     markVec(m_browseMerged);
     if (BrowserTab *t = currentTab())
         markVec(t->browseMerged);

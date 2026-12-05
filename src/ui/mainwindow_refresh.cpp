@@ -181,6 +181,7 @@ void MainWindow::onRefreshDone(qint64 reqId,
             }
         };
         replaceIn(m_current);
+        replaceIn(m_allPosts);
         replaceIn(m_browseMerged);
         if (BrowserTab *t = currentTab())
             replaceIn(t->browseMerged);

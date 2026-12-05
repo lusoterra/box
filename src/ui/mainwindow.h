@@ -180,6 +180,13 @@ public:
 
 signals:
     void viewportResized();
+    // Ctrl+A on the grid: local paged sources select the full logical
+    // list, not only the rows currently mounted in the model.
+    void selectAllRequested();
+    // Wheel past an edge: load the next/previous local page (the window
+    // keeps the model size stable, so the scrollbar value cannot change).
+    void scrolledPastTop();
+    void scrolledPastBottom();
 
 protected:
     void startDrag(Qt::DropActions supportedActions) override;
@@ -322,6 +329,18 @@ private slots:
     void applyBooruCreds();  // classifier + notes fetchers follow the registry
     void loadNextPage();
     void onViewerPastEnd();
+    // Fav/dl paging: `m_allPosts` is the full filtered list; `m_current`
+    // holds the page window mounted in the model.
+    bool localPagingEnabled() const;
+    void presentLocalPage(QVector<Post> all);
+    // `force` skips the scroll cooldown: viewer stepping must never be
+    // told "no more posts" just because the wheel loaded a page <250 ms
+    // ago.
+    void appendLocalPage(bool force = false);
+    void prependLocalPage();
+    void updateLocalPageLabel();
+    QVector<Post> selectedPosts() const; // logical Ctrl+A included
+    void selectAllPosts();
     void onRemoteFinished();
     void toggleFavourite(const Post &post);
     void openFavTab();
@@ -646,7 +665,16 @@ private:
 
     QString m_root;
     Index m_index;
-    QVector<Post> m_current; // last filtered result (full list, no pages)
+    QVector<Post> m_current; // rows mounted in the model (a page window
+                             // for local paged lists, the full list otherwise)
+    // Fav/dl paging: full filtered vector and mounted window state.
+    QVector<Post> m_allPosts;
+    int m_localWindowStart = 0;
+    int m_localWindowEnd = 0;
+    qint64 m_lastLocalPageMs = 0;
+    bool m_selectAllLogical = false;
+    static constexpr int kLocalPageSize = 120;
+    static constexpr int kLocalMaxMounted = kLocalPageSize * 4;
     AppSettings m_settings;
 
     QStringList m_activeTags;

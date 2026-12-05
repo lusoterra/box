@@ -110,12 +110,17 @@ private:
 } // namespace
 
 void MainWindow::updateResultLabel() {
+    const bool paged = localPagingEnabled() && !m_allPosts.isEmpty();
     int flagged = 0;
-    for (const Post &p : m_current) {
+    for (const Post &p : (paged ? m_allPosts : m_current)) {
         if (p.ratingInferred && p.rating == QStringLiteral("explicit"))
             flagged++;
     }
-    QString text = tr("%1 results").arg(m_current.size());
+    const int total = paged ? static_cast<int>(m_allPosts.size())
+                            : static_cast<int>(m_current.size());
+    QString text = tr("%1 results").arg(total);
+    if (m_selectAllLogical)
+        text += tr(" · %1 selected").arg(m_allPosts.size());
     if (flagged > 0)
         text += tr(" · %1 auto-flagged explicit").arg(flagged);
     m_resultLabel->setText(text);

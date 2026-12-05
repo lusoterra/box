@@ -143,8 +143,30 @@ void MainWindow::removeFavRows(const QSet<QString> &removedKeys) {
         m_current.removeAt(row);
         m_model->removeRow(row);
     }
-    // The viewer follows the same post if it still exists, otherwise it
-    // steps to the neighbour (or back to the grid when nothing is left).
+    // The full logical list backs paging and Ctrl+A: drop the same rows
+    // there or the next appended page resurrects them. Shift the mounted
+    // window when removals happened above it.
+    if (localPagingEnabled() && !m_allPosts.isEmpty()) {
+        const int oldStart = m_localWindowStart;
+        int removedBefore = 0;
+        QVector<Post> keptAll;
+        keptAll.reserve(m_allPosts.size());
+        for (int i = 0; i < m_allPosts.size(); ++i) {
+            const Post &p = m_allPosts.at(i);
+            const auto [site, pid] = favIdentity(p);
+            if (removedKeys.contains(favVetoKey(site, pid))) {
+                if (i < oldStart)
+                    ++removedBefore;
+                continue;
+            }
+            keptAll.append(p);
+        }
+        m_allPosts = std::move(keptAll);
+        m_localWindowStart = qMax(0, oldStart - removedBefore);
+        m_localWindowEnd =
+            qMin(static_cast<int>(m_allPosts.size()),
+                 m_localWindowStart + static_cast<int>(m_current.size()));
+    }
     syncViewerToGrid();
     updateResultLabel();
     rebuildBrowseSidebar();

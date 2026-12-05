@@ -48,6 +48,7 @@
 #include <QPixmap>
 #include <QProgressDialog>
 #include <QPushButton>
+#include <QWheelEvent>
 #include <QScrollBar>
 #include <QSet>
 #include <QSettings>
@@ -346,6 +347,9 @@ private slots:
         QTest::qWait(300);
         GridView *grid = w.findChild<GridView *>();
         QVERIFY(grid);
+        // Favourites/Downloads are paged: only the first local page is
+        // mounted (120 rows), not all 2000 cards.
+        const int kPage = 120;
         auto waitRows = [&](int n) {
             for (int i = 0; i < 400; ++i) {
                 if (grid->model() && grid->model()->rowCount() >= n)
@@ -357,8 +361,9 @@ private slots:
         QElapsedTimer timer;
         timer.start();
         QVERIFY(QMetaObject::invokeMethod(&w, "openFavTab"));
-        QVERIFY(waitRows(N));
+        QVERIFY(waitRows(qMin(N, kPage)));
         const qint64 first = timer.elapsed();
+        QVERIFY(grid->model()->rowCount() <= kPage);
         // Bar index 1 = the archive tab, 2 = the favourites tab.
         QVERIFY(QMetaObject::invokeMethod(&w, "onTabChanged",
                                           Q_ARG(int, 0)));
@@ -366,7 +371,7 @@ private slots:
         timer.restart();
         QVERIFY(QMetaObject::invokeMethod(&w, "onTabChanged",
                                           Q_ARG(int, 2)));
-        QVERIFY(waitRows(N));
+        QVERIFY(waitRows(qMin(N, kPage)));
         const qint64 second = timer.elapsed();
         QVERIFY(QMetaObject::invokeMethod(&w, "onTabChanged",
                                           Q_ARG(int, 0)));
@@ -374,7 +379,7 @@ private slots:
         timer.restart();
         QVERIFY(QMetaObject::invokeMethod(&w, "onTabChanged",
                                           Q_ARG(int, 2)));
-        QVERIFY(waitRows(N));
+        QVERIFY(waitRows(qMin(N, kPage)));
         const qint64 third = timer.elapsed();
         qInfo("favtab N=%d first=%lldms second=%lldms third=%lldms", N,
               (long long)first, (long long)second, (long long)third);
@@ -384,6 +389,44 @@ private slots:
                  qPrintable(QStringLiteral("revisit %1ms").arg(second)));
         QVERIFY2(third < 700,
                  qPrintable(QStringLiteral("third visit %1ms").arg(third)));
+
+        // Ctrl+A on a pure local paged list selects the logical 2000
+        // posts, not just the mounted page: the toolbar count proves it
+        // without loading every card into the model.
+        QTest::keyClick(grid, Qt::Key_A, Qt::ControlModifier);
+        QTest::qWait(50);
+        bool sawAll = false;
+        for (QPushButton *b : w.findChildren<QPushButton *>()) {
+            if (b->text() == QStringLiteral("Download (%1)").arg(N)) {
+                sawAll = true;
+                break;
+            }
+        }
+        QVERIFY2(sawAll, "Ctrl+A did not select the full paged list");
+
+        // Scrolling at the bottom appends pages; once the window cap is
+        // reached the top pages are unloaded again (model stays bounded).
+        auto wheelDown = [&] {
+            grid->verticalScrollBar()->setValue(
+                grid->verticalScrollBar()->maximum());
+            QWheelEvent we(QPointF(10, 10),
+                           grid->viewport()->mapToGlobal(QPoint(10, 10)),
+                           QPoint(0, 0), QPoint(0, -120), Qt::NoButton,
+                           Qt::NoModifier, Qt::NoScrollPhase, false);
+            QApplication::sendEvent(grid, &we);
+            QTest::qWait(300); // one page per gesture (250 ms cooldown)
+        };
+        for (int i = 0; i < 8; ++i)
+            wheelDown();
+        QVERIFY(grid->model()->rowCount() <= 480);
+
+        // End jumps to the last mounted card while inside QListView's key
+        // handling; the scroll handler used to rebuild the model inline
+        // and crash the view on a dangling index. It must defer instead.
+        QTest::keyClick(grid, Qt::Key_End);
+        QTest::qWait(500);
+        QVERIFY(grid->model()->rowCount() > 0);
+        QVERIFY(grid->model()->rowCount() <= 480);
     }
 
     // A crash must not forget the session: local archive tabs are part of

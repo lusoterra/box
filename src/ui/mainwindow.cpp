@@ -692,8 +692,16 @@ void GridView::wheelEvent(QWheelEvent *e) {
     }
     const int step = int(m_wheelPxAccum);
     if (step != 0) {
-        bar->setValue(bar->value() + step);
-        m_wheelPxAccum -= step;
+        if (step < 0 && bar->value() <= bar->minimum()) {
+            m_wheelPxAccum = 0;
+            emit scrolledPastTop();
+        } else if (step > 0 && bar->value() >= bar->maximum()) {
+            m_wheelPxAccum = 0;
+            emit scrolledPastBottom();
+        } else {
+            bar->setValue(bar->value() + step);
+            m_wheelPxAccum -= step;
+        }
     }
     e->accept();
 }
@@ -707,6 +715,11 @@ void GridView::keyPressEvent(QKeyEvent *e) {
     // Space toggles the current card in the multi-selection. Arrows keep
     // their native icon-grid navigation; Enter rides `activated` and is
     // filtered by MainWindow::onGridActivated.
+    if (e->matches(QKeySequence::SelectAll)) {
+        emit selectAllRequested();
+        e->accept();
+        return;
+    }
     if (e->key() == Qt::Key_Space) {
         const QModelIndex idx = currentIndex();
         if (idx.isValid() && selectionModel()) {
@@ -1416,8 +1429,33 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
         // clipped last column.
         QTimer::singleShot(0, this, &MainWindow::applyGridSnap);
     });
+    connect(m_grid, &GridView::selectAllRequested, this,
+            &MainWindow::selectAllPosts);
+    connect(m_grid, &GridView::scrolledPastTop, this, [this] {
+        // Deferred: the wheel is still inside QListView's event handling,
+        // and clearing the model there leaves dangling QModelIndexes in
+        // the view (crash in QStandardItemModel::parent).
+        QTimer::singleShot(0, this, [this] {
+            if (localPagingEnabled())
+                prependLocalPage();
+        });
+    });
+    connect(m_grid, &GridView::scrolledPastBottom, this, [this] {
+        QTimer::singleShot(0, this, [this] {
+            if (localPagingEnabled())
+                appendLocalPage();
+            else if (isBrowse())
+                loadNextPage();
+        });
+    });
     connect(m_grid->selectionModel(), &QItemSelectionModel::selectionChanged,
-            this, [this] { updateDownloadButton(); });
+            this, [this] {
+        if (m_selectAllLogical && m_model &&
+            m_grid->selectionModel()->selectedRows().size() !=
+                m_model->rowCount())
+            m_selectAllLogical = false;
+        updateDownloadButton();
+    });
     m_grid->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(m_grid, &QListView::customContextMenuRequested, this,
             &MainWindow::showGridMenu);
@@ -1833,14 +1871,35 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
     });
     connect(m_grid->verticalScrollBar(), &QScrollBar::valueChanged, m_thumbTimer,
             static_cast<void (QTimer::*)()>(&QTimer::start));
-    // Infinite scroll: near the bottom in a browse tab, load the next page.
-    connect(m_grid->verticalScrollBar(), &QScrollBar::valueChanged, this, [this](int v) {
-        if (!isBrowse() || m_pages->currentIndex() != 0)
-            return;
-        auto *bar = m_grid->verticalScrollBar();
-        if (v >= bar->maximum() - 400)
-            loadNextPage();
-    });
+    // Infinite scroll: near the bottom, load the next local page or, in a
+    // browse tab, the next remote page.
+    connect(m_grid->verticalScrollBar(), &QScrollBar::valueChanged, this,
+            [this](int v) {
+                if (m_pages->currentIndex() != 0)
+                    return;
+                auto *bar = m_grid->verticalScrollBar();
+                if (localPagingEnabled()) {
+                    // Defer: the bar can change while QListView is setting
+                    // its current index; rebuilding the model inline left
+                    // the view with a stale index and crashed on End.
+                    if (v <= 80) {
+                        QTimer::singleShot(0, this, [this] {
+                            if (localPagingEnabled())
+                                prependLocalPage();
+                        });
+                    } else if (v >= bar->maximum() - 400) {
+                        QTimer::singleShot(0, this, [this] {
+                            if (localPagingEnabled())
+                                appendLocalPage();
+                        });
+                    }
+                    return;
+                }
+                if (v < bar->maximum() - 400)
+                    return;
+                if (isBrowse())
+                    loadNextPage();
+            });
     connect(m_viewer, &ViewerPage::pastEnd, this, &MainWindow::onViewerPastEnd);
 
     auto *split = new QSplitter(this);

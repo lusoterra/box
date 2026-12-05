@@ -168,9 +168,18 @@ void MainWindow::showGridMenu(const QPoint &pos) {
     }
     const QModelIndexList rows = clickSelected ? sel : QModelIndexList{clicked};
     QVector<Post> targets;
-    for (const QModelIndex &i : rows) {
-        if (i.row() >= 0 && i.row() < m_current.size())
-            targets.append(m_current.at(i.row()));
+    if (clickSelected) {
+        // Ctrl+A on a paged fav/dl list selects the full logical list,
+        // not only the rows currently mounted in the model.
+        targets = selectedPosts();
+    } else if (clicked.row() >= 0 && clicked.row() < m_current.size()) {
+        targets.append(m_current.at(clicked.row()));
+    }
+    if (targets.isEmpty()) {
+        for (const QModelIndex &i : rows) {
+            if (i.row() >= 0 && i.row() < m_current.size())
+                targets.append(m_current.at(i.row()));
+        }
     }
     if (targets.isEmpty() || !m_favDb.isOpen())
         return;

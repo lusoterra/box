@@ -238,6 +238,24 @@ void MainWindow::onSitesChanged() {
 
 // Infinite scroll: fetch the next page and append (throttled against 429s).
 void MainWindow::onViewerPastEnd() {
+    if (localPagingEnabled()) {
+        // Deferred: fillModel() rebuilds the model/window; doing that from
+        // inside the viewer's navigation signal can re-enter the viewer.
+        QTimer::singleShot(0, this, [this] {
+            if (!localPagingEnabled() || !m_pages ||
+                m_pages->currentIndex() != 1)
+                return;
+            const int beforeEnd = m_localWindowEnd;
+            appendLocalPage(true);
+            const int row = beforeEnd - m_localWindowStart;
+            if (m_localWindowEnd > beforeEnd && row >= 0 &&
+                row < m_current.size())
+                showViewer(row);
+            else
+                statusBar()->showMessage(tr("No more posts"), 4000);
+        });
+        return;
+    }
     if (!isBrowse() || m_loadingPage)
         return;
     // Fetch more, then step into the first new post.

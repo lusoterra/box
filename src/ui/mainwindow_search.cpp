@@ -89,6 +89,10 @@ void MainWindow::loadNextPage() {
     BrowserTab *t = currentTab();
     if (!t || !t->isRemote || m_loadingPage)
         return;
+    if (localPagingEnabled()) {
+        appendLocalPage();
+        return;
+    }
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
     if (now - m_lastPageLoadMs < 1500)
         return; // cooldown: never hammer the APIs

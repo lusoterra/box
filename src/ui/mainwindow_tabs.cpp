@@ -641,6 +641,11 @@ void MainWindow::activateTab(int tabIdx) {
     // on it. Superseded switches abort in finishActivateTab.
     m_current.clear();
     m_model->clear();
+    m_allPosts.clear();
+    m_localWindowStart = 0;
+    m_localWindowEnd = 0;
+    m_lastLocalPageMs = 0;
+    m_selectAllLogical = false;
     // The sidebar must not keep showing the previous tab's tags while the
     // deferred rebuild runs: swap in the placeholder now (any rebuild
     // clears it).
@@ -839,7 +844,7 @@ void MainWindow::setBrowseUi(bool browse) {
         m_mediaBox->setVisible(downloads && !hydrus);
     m_sortBox->setVisible(showFilters || hydrus);
     m_sitesBtn->setVisible(browse && !hydrus);
-    m_pageLabel->setVisible(browse && !hydrus);
+    m_pageLabel->setVisible((browse && !hydrus) || localPagingEnabled());
     if (m_hydrusImportBtn)
         m_hydrusImportBtn->setVisible(hydrus);
     if (m_hydrusRefreshBtn)

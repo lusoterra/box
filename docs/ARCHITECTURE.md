@@ -427,6 +427,15 @@ instead of just exiting).
 ## Data flows
 
 - Browse search (`src/ui/mainwindow.cpp`):
+  - Favourites and pure Downloads/local-download tabs page locally through
+    `m_allPosts`: `m_current` is the mounted 120-row window, scrolling
+    appends and trims far pages (480-row cap), and the page label reads
+    `Showing A-B of N`. `GridView::selectAllRequested` feeds
+    `MainWindow::selectAllPosts`: pure local paged lists mark a logical
+    all-selected set over `m_allPosts`, so Ctrl+A and bulk actions cover
+    unmounted posts; any online booru in the tab falls back to mounted
+    model rows (online paging). `selectedPosts()` is the shared target
+    list for Ctrl+D, the download button and the grid context menu.
   - `commitSearch()` parses query -> AND tokens + OR groups (`QueryOr`);
     `doBrowseSearch()` (`:1831`) fans out per site x per OR-alternative;
     `pumpSiteSearch` queues alternatives; each `RemoteSource::search()` gets

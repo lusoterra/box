@@ -186,8 +186,12 @@ void MainWindow::applyBrowseFilter() {
         }
     }
     sortPosts(posts, t ? t->sort : m_sort);
-    m_current = posts;
-    fillModel();
+    if (localPagingEnabled()) {
+        presentLocalPage(posts);
+    } else {
+        m_current = posts;
+        fillModel();
+    }
     rebuildBrowseSidebar();
     updateResultLabel();
     updateTabTitle(m_curTab);

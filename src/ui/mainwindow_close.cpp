@@ -426,6 +426,8 @@ void MainWindow::setStatusProbe(const QString &title, const QString &text) {
 void MainWindow::onGridActivated(const QModelIndex &index) {
     // Enter opens a single post. With a multi-selection the user is still
     // assembling a batch, so the key must not navigate away.
+    if (m_selectAllLogical)
+        return;
     const QModelIndexList sel = m_grid->selectionModel()->selectedRows();
     if (sel.size() > 1)
         return;
@@ -448,14 +450,9 @@ QVector<Post> MainWindow::keyboardTargets() const {
     }
     if (!m_grid || !m_grid->selectionModel())
         return posts;
-    const QModelIndexList sel = m_grid->selectionModel()->selectedRows();
-    if (!sel.isEmpty()) {
-        for (const QModelIndex &i : sel) {
-            if (i.row() >= 0 && i.row() < m_current.size())
-                posts << m_current.at(i.row());
-        }
+    posts = selectedPosts();
+    if (!posts.isEmpty())
         return posts;
-    }
     const int row = m_grid->currentIndex().row();
     if (row >= 0 && row < m_current.size())
         posts << m_current.at(row);
@@ -514,11 +511,7 @@ void MainWindow::downloadSelected() {
     const BrowserTab *t = currentTab();
     if (!isBrowse() && !(t && t->isFavourites))
         return;
-    QVector<Post> posts;
-    for (const QModelIndex &i : m_grid->selectionModel()->selectedRows()) {
-        if (i.row() >= 0 && i.row() < m_current.size())
-            posts.append(m_current.at(i.row()));
-    }
+    QVector<Post> posts = selectedPosts();
     if (posts.isEmpty()) {
         statusBar()->showMessage(tr("Select posts first"), 3000);
         return;
@@ -532,9 +525,11 @@ void MainWindow::downloadSelected() {
 }
 
 void MainWindow::updateDownloadButton() {
-    const qsizetype n = m_grid && m_grid->selectionModel()
-                            ? m_grid->selectionModel()->selectedRows().size()
-                            : 0;
+    const qsizetype n = (m_selectAllLogical && localPagingEnabled())
+                            ? m_allPosts.size()
+                            : (m_grid && m_grid->selectionModel()
+                                   ? m_grid->selectionModel()->selectedRows().size()
+                                   : 0);
     m_downloadSelBtn->setText(tr("Download (%1)").arg(n));
     const BrowserTab *t = currentTab();
     const bool downloadable = isBrowse() || (t && t->isFavourites);

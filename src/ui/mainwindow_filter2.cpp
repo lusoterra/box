@@ -136,8 +136,12 @@ void MainWindow::applyFilter() {
                 out.append(p);
         }
         sortPosts(out, m_sort);
-        m_current = out;
-        fillModel();
+        if (localPagingEnabled()) {
+            presentLocalPage(out);
+        } else {
+            m_current = out;
+            fillModel();
+        }
         rebuildBrowseSidebar();
         updateResultLabel();
         updateTabTitle(m_curTab);
@@ -155,8 +159,12 @@ void MainWindow::applyFilter() {
     const QueryResult r =
         m_index.query(tokens, m_rating, m_category, m_sort, 1, INT_MAX);
     QVector<Post> posts = r.posts;
-    m_current = posts;
-    fillModel();
+    if (localPagingEnabled()) {
+        presentLocalPage(posts);
+    } else {
+        m_current = posts;
+        fillModel();
+    }
     updateResultLabel();
     updateTabTitle(m_curTab);
 }

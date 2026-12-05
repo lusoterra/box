@@ -627,6 +627,24 @@ sourceless ones just stay hidden. GUI deletes
 also forget the download link, so the action only ever covers files
 deleted behind the app's back.
 
+### Paging and Ctrl+A (favourites and Downloads)
+Pure favourites and pure Downloads/local-download tabs mount 120 posts
+at a time: scrolling down appends the next page, scrolling up loads the
+previous one, and once 480 posts are mounted the far pages unload again,
+so opening 800+ favourites does not build 800 cards first. The page
+label reads `Showing 120-240 of 812`; scrolling past an edge loads the
+adjacent page.
+
+`Ctrl+A` on a pure local paged list selects the full filtered set, not
+just the mounted rows, and `Download (N)`, `Ctrl+D`, the context menu
+and similar actions operate on that whole set. New pages stay selected
+while the window moves. Online browse tabs keep the old semantics:
+`Ctrl+A` selects only the posts currently shown/loaded. As soon as a tab
+mixes an online booru with downloads, favourites or another cached
+source, selection falls back to that online paging rule - the
+`Download (N)`/result count still shows exactly how many posts are
+selected.
+
 ## 19-badge-closeup - origin badge detail
 16px site favicon (auto-fetched to `favicons/auto/`, overridable in the
 Booru manager) + short name on the entry's badge color. Favourites show
