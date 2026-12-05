@@ -31,6 +31,10 @@
   wrapper as `CMAKE_C/CXX_COMPILER_LAUNCHER`. A manually configured
   build tree can do the same with
   `-DCMAKE_CXX_COMPILER_LAUNCHER="$PWD/scripts/ccache-local.sh"`.
+  The wrapper also sets
+  `sloppiness = include_file_mtime,time_macros`: AUTOMOC touches headers on
+  every build, and without it every "hit" is a preprocessed hit that still
+  parses all the Qt headers (~10 s per TU instead of ~0.1 s).
 - `scripts/install-latest.sh` defaults to `build/` + CMake `Release` and
   builds only the `box` target (tests are not needed to install). Override
   with `BOX_BUILD_TYPE=Debug`, `BOX_BUILD_DIR=build-dev`, `BOX_PREFIX=…`.

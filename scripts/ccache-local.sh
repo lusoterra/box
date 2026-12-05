@@ -16,5 +16,11 @@ mkdir -p "$cache"
 if [[ ! -f "$CCACHE_CONFIGPATH" ]]; then
 	printf 'max_size = 20G\n' >"$CCACHE_CONFIGPATH"
 fi
+# AUTOMOC touches headers on every build, which invalidates ccache's direct
+# mode: every hit then re-preprocesses the Qt headers (~10s instead of ~0.1s).
+# The sources contain no __DATE__/__TIME__, so relaxing time macros is safe.
+if ! grep -q '^sloppiness' "$CCACHE_CONFIGPATH"; then
+	printf 'sloppiness = include_file_mtime,time_macros\n' >>"$CCACHE_CONFIGPATH"
+fi
 
 exec ccache "$@"
