@@ -582,7 +582,8 @@ tags` (tags.db + Hydrus namespaces + manual overrides, no network) and
 editor per file, with `Save all remaining automatically`). `Media folder`
 and `Database` override `<data>/genai` and `<data>/genai.db`. The note
 lists the readers (PNG/JPEG/WebP EXIF/text) and parsers (A1111 family,
-NovelAI, ComfyUI); GenAI media never enters favourites, downloads or the
+NovelAI, ComfyUI, HuggingFace Space); GenAI media never enters favourites,
+downloads or the
 Hydrus library.
 
 ## 15-prefs-tags - Preferences → Taxonomies

@@ -102,7 +102,8 @@
   `src/library/genaistore.h`, `src/ui/mainwindow_genai.cpp`): its own
   `genai.db` + `<data>/genai/` media folder, SHA-256 names, imported copies,
   `<sha256>.json` sidecars, parsed embedded generation metadata (A1111,
-  NovelAI, ComfyUI), prompt tags and manual overrides. No network,
+  NovelAI, ComfyUI, HuggingFace Space), prompt tags and manual overrides.
+  No network,
   favourites, downloads, comments or Hydrus concepts. `MODEL`/`LORA`
   groups are its special categories; `manual_override` protects tags from
   `Refresh AI metadata`. `No metadata` = rows whose parse did not recognise

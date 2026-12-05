@@ -99,9 +99,9 @@ the dialog, scans exact copies, and exercises archive + Hydrus deletion
 ## GenAI metadata + tags
 
 - `test_genaimetadata` builds synthetic PNG tEXt/zTXt/iTXt, JPEG
-  COM/EXIF and WebP EXIF files in memory and checks A1111, NovelAI and
-  ComfyUI parsing, dimensions, LoRAs, character prompts, empty/unrecognised
-  and corrupt inputs.
+  COM/EXIF and WebP EXIF files in memory and checks A1111, NovelAI,
+  ComfyUI and HuggingFace Space parsing, dimensions, LoRAs, upscalers,
+  character prompts, empty/unrecognised and corrupt inputs.
 - `test_genaitags` covers attention/weight stripping, explicit
   `artist:`/`character:` namespaces, multiword vocabulary matching,
   model/lora tokens, negative-prompt exclusion, dedupe and search-only

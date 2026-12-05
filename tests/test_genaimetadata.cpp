@@ -220,6 +220,39 @@ const QByteArray kA1111 =
     "Seed: 1234567890123, Size: 832x1216, Model: ponyDiffusionV6XL, "
     "Model hash: abc12345, Clip skip: 2, Version: v1.10.1";
 
+const QByteArray kHfSpace = R"({
+  "prompt": "masterpiece, best quality, amazing quality, izumi_konata, suzumiya_haruhi, hirasawa_yui",
+  "negative_prompt": "sensitive, nsfw, explicit, bad quality, worst quality, worst detail, sketch, censor",
+  "resolution": "1248 x 1824",
+  "guidance_scale": 7,
+  "num_inference_steps": 28,
+  "seed": 476833141,
+  "sampler": "Euler a",
+  "Model": "WAI NSFW illustrious SDXL v17",
+  "Model hash": "BDB59BAC77D94AE7A55FF893170F9554C3F349E48A1B73C0C17C0B7C6F4D41A2",
+  "use_upscaler": null
+})";
+
+const QByteArray kHfSpaceUpscaler = R"({
+  "prompt": "1girl, izumi_konata",
+  "negative_prompt": "lowres",
+  "resolution": "1024 x 1024",
+  "guidance_scale": 5.5,
+  "num_inference_steps": 30,
+  "style_preset": "anime",
+  "seed": "123456789",
+  "sampler": "DPM++ 2M",
+  "Model": "Animagine XL 4.0",
+  "Model hash": "ABCD1234",
+  "use_upscaler": {
+    "upscale_method": "nearest-exact",
+    "upscaler_strength": 0.35,
+    "upscale_by": 1.5,
+    "upscale_steps": 10,
+    "new_resolution": "1536 x 1536"
+  }
+})";
+
 const QByteArray kNovelAi = R"({
   "prompt": "1girl, konata",
   "uc": "lowres",
@@ -325,6 +358,9 @@ private slots:
     void pngNovelAi();
     void pngComfyUi();
     void pngZtxtAndItxt();
+    void pngHfSpace();
+    void hfSpaceUpscaler();
+    void jpegComHfSpace();
     void jpegExifA1111();
     void jpegComA1111();
     void webpExifA1111();
@@ -425,6 +461,64 @@ void TestGenAiMetadata::pngZtxtAndItxt() {
     r = GenAi::parseBytes(itxtPlain);
     QCOMPARE(r.status, GenAi::Status::Success);
     QCOMPARE(r.metadata.cfg, 7.0);
+}
+
+void TestGenAiMetadata::pngHfSpace() {
+    const QByteArray png =
+        pngWithText({{"tEXt", textChunk("parameters", kHfSpace)}});
+    const GenAi::Result r = GenAi::parseBytes(png);
+    QCOMPARE(r.status, GenAi::Status::Success);
+    QCOMPARE(r.metadata.software, QStringLiteral("hf-space"));
+    QCOMPARE(r.metadata.prompt,
+             QStringLiteral("masterpiece, best quality, amazing quality, "
+                            "izumi_konata, suzumiya_haruhi, hirasawa_yui"));
+    QCOMPARE(r.metadata.negativePrompt,
+             QStringLiteral("sensitive, nsfw, explicit, bad quality, worst "
+                            "quality, worst detail, sketch, censor"));
+    QCOMPARE(r.metadata.width, 1248);
+    QCOMPARE(r.metadata.height, 1824);
+    QCOMPARE(r.metadata.cfg, 7.0);
+    QCOMPARE(r.metadata.steps, 28);
+    QCOMPARE(r.metadata.seed, QStringLiteral("476833141"));
+    QCOMPARE(r.metadata.sampler, QStringLiteral("Euler a"));
+    QCOMPARE(r.metadata.modelName,
+             QStringLiteral("WAI NSFW illustrious SDXL v17"));
+    QCOMPARE(r.metadata.modelHash,
+             QStringLiteral("BDB59BAC77D94AE7A55FF893170F9554C3F349E48A1B73C0"
+                            "C17C0B7C6F4D41A2"));
+    QCOMPARE(r.metadata.hiresScale, 0.0);
+    QCOMPARE(GenAi::softwareLabel(r.metadata.software),
+             QStringLiteral("HuggingFace Space"));
+}
+
+void TestGenAiMetadata::hfSpaceUpscaler() {
+    const QByteArray png =
+        pngWithText({{"tEXt", textChunk("parameters", kHfSpaceUpscaler)}});
+    const GenAi::Result r = GenAi::parseBytes(png);
+    QCOMPARE(r.status, GenAi::Status::Success);
+    QCOMPARE(r.metadata.width, 1024);
+    QCOMPARE(r.metadata.height, 1024);
+    QCOMPARE(r.metadata.cfg, 5.5);
+    QCOMPARE(r.metadata.steps, 30);
+    QCOMPARE(r.metadata.seed, QStringLiteral("123456789"));
+    QCOMPARE(r.metadata.upscaler, QStringLiteral("nearest-exact"));
+    QCOMPARE(r.metadata.denoise, 0.35);
+    QCOMPARE(r.metadata.hiresScale, 1.5);
+    QCOMPARE(r.metadata.hiresSteps, 10);
+    QCOMPARE(r.metadata.extraSettings.value(QStringLiteral("style_preset")),
+             QStringLiteral("anime"));
+    QCOMPARE(r.metadata.extraSettings.value(QStringLiteral("new_resolution")),
+             QStringLiteral("1536 x 1536"));
+}
+
+void TestGenAiMetadata::jpegComHfSpace() {
+    const QByteArray jpeg = jpegWithSegments({{0xFE, kHfSpace}});
+    const GenAi::Result r = GenAi::parseBytes(jpeg);
+    QCOMPARE(r.status, GenAi::Status::Success);
+    QCOMPARE(r.metadata.software, QStringLiteral("hf-space"));
+    QCOMPARE(r.metadata.steps, 28);
+    QCOMPARE(r.metadata.width, 1248);
+    QCOMPARE(r.metadata.height, 1824);
 }
 
 void TestGenAiMetadata::jpegExifA1111() {

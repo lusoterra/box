@@ -912,6 +912,72 @@ Result parseNovelAI(const EntryMap &e) {
     return r;
 }
 
+QString seedString(const QJsonValue &v) {
+    if (v.isDouble()) {
+        const double d = v.toDouble();
+        if (std::floor(d) == d && std::abs(d) < 9.0e15)
+            return QString::number(static_cast<qint64>(d));
+        return QString::number(d, 'g', 17);
+    }
+    if (v.isString())
+        return v.toString();
+    return {};
+}
+
+// ── HuggingFace Space ────────────────────────────────────────────────
+
+Result parseHfSpace(const EntryMap &e, const QString &text) {
+    Result r;
+    QJsonParseError err{};
+    const QJsonDocument doc = QJsonDocument::fromJson(text.toUtf8(), &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject()) {
+        r.status = Status::Unrecognized;
+        r.message = QStringLiteral("Invalid HuggingFace Space JSON");
+        r.raw.insert(QStringLiteral("format"), e.format);
+        r.raw.insert(QStringLiteral("text"), text);
+        return r;
+    }
+    const QJsonObject root = doc.object();
+    Metadata &m = r.metadata;
+    m.software = QStringLiteral("hf-space");
+    m.prompt = root.value(QStringLiteral("prompt")).toString();
+    m.negativePrompt = root.value(QStringLiteral("negative_prompt")).toString();
+    parseSize(root.value(QStringLiteral("resolution")).toString(), m.width,
+              m.height);
+    m.modelName = root.value(QStringLiteral("Model")).toString();
+    m.modelHash = root.value(QStringLiteral("Model hash")).toString();
+    m.sampler = root.value(QStringLiteral("sampler")).toString();
+    m.steps = static_cast<int>(
+        root.value(QStringLiteral("num_inference_steps")).toDouble());
+    m.cfg = root.value(QStringLiteral("guidance_scale")).toDouble();
+    m.seed = seedString(root.value(QStringLiteral("seed")));
+
+    // Optional upscale pass. `use_upscaler` is null when it was skipped.
+    const QJsonValue upscaler = root.value(QStringLiteral("use_upscaler"));
+    if (upscaler.isObject()) {
+        const QJsonObject u = upscaler.toObject();
+        m.upscaler = u.value(QStringLiteral("upscale_method")).toString();
+        m.denoise = u.value(QStringLiteral("upscaler_strength")).toDouble();
+        m.hiresScale = u.value(QStringLiteral("upscale_by")).toDouble();
+        m.hiresSteps =
+            static_cast<int>(u.value(QStringLiteral("upscale_steps")).toDouble());
+        const QString newResolution =
+            u.value(QStringLiteral("new_resolution")).toString();
+        if (!newResolution.isEmpty())
+            m.extraSettings.insert(QStringLiteral("new_resolution"),
+                                   newResolution);
+    }
+    const QString style = root.value(QStringLiteral("style_preset")).toString();
+    if (!style.isEmpty())
+        m.extraSettings.insert(QStringLiteral("style_preset"), style);
+
+    QJsonObject raw = root;
+    raw.insert(QStringLiteral("format"), e.format);
+    r.raw = raw;
+    r.status = Status::Success;
+    return r;
+}
+
 // ── ComfyUI ──────────────────────────────────────────────────────────
 
 QString resolveString(const QJsonObject &nodes, const QJsonValue &v,
@@ -1000,18 +1066,6 @@ QStringList textFromConditioning(const QJsonObject &nodes,
         QSet<QString> local = seen;
         return textFromNode(nodes, id, depth + 1, local);
     }
-    return {};
-}
-
-QString seedString(const QJsonValue &v) {
-    if (v.isDouble()) {
-        const double d = v.toDouble();
-        if (std::floor(d) == d && std::abs(d) < 9.0e15)
-            return QString::number(static_cast<qint64>(d));
-        return QString::number(d, 'g', 17);
-    }
-    if (v.isString())
-        return v.toString();
     return {};
 }
 
@@ -1203,6 +1257,14 @@ bool looksLikeA1111(const QString &text) {
            text.contains(QStringLiteral("Sampler:"));
 }
 
+// HuggingFace Spaces built on Gradio + Diffusers write a JSON object to the
+// `parameters` text chunk (or UserComment after a JPEG/WebP conversion).
+// The capitalised `Model` key next to `resolution` is the discriminator.
+bool looksLikeHfSpace(const QString &text) {
+    return text.contains(QStringLiteral("\"Model\"")) &&
+           text.contains(QStringLiteral("\"resolution\""));
+}
+
 Result parseEntries(const EntryMap &e) {
     Result r;
     r.raw.insert(QStringLiteral("format"), e.format);
@@ -1242,6 +1304,8 @@ Result parseEntries(const EntryMap &e) {
             text.contains(QStringLiteral("noise_schedule")) ||
             text.contains(QStringLiteral("\"Software\":\"NovelAI\"")))
             return parseNovelAI(e);
+        if (looksLikeHfSpace(text))
+            return parseHfSpace(e, text);
         if (text.contains(QStringLiteral("class_type")))
             return parseComfyUI(e);
     }
@@ -1327,6 +1391,8 @@ QString softwareLabel(const QString &key) {
         return QStringLiteral("NovelAI");
     if (k == QStringLiteral("comfyui"))
         return QStringLiteral("ComfyUI");
+    if (k == QStringLiteral("hf-space"))
+        return QStringLiteral("HuggingFace Space");
     return key;
 }
 
