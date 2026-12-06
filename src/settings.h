@@ -262,7 +262,10 @@ struct AppSettings {
     bool blurMature = false;
     bool blurExplicit = true;
     bool blurSensitive = false;
-    int blurStrength = 60;
+    int blurStrength = 60; // blur radius 0-100
+    int blurDim = 40;      // dim opacity 0-100
+    bool blurAnimate = true;
+    bool blurSingleReveal = true; // revealing one grid card blurs the previous
     QString blurGridMode = QStringLiteral("click"); // click | hover
     // Hide the left global tag sidebar while a post is open, leaving only
     // the viewer's right-hand post metadata. Default on.
@@ -536,6 +539,9 @@ inline bool operator==(const AppSettings &a, const AppSettings &b) {
            a.blurExplicit == b.blurExplicit &&
            a.blurSensitive == b.blurSensitive &&
            a.blurStrength == b.blurStrength &&
+           a.blurDim == b.blurDim &&
+           a.blurAnimate == b.blurAnimate &&
+           a.blurSingleReveal == b.blurSingleReveal &&
            a.blurGridMode == b.blurGridMode &&
            a.hideSidebarInViewer == b.hideSidebarInViewer &&
            a.gridScrollRows == b.gridScrollRows &&

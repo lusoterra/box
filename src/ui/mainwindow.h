@@ -13,6 +13,7 @@
 #include "tagcountcache.h"
 #include "tagsuggest.h"
 
+#include <QElapsedTimer>
 #include <QFutureWatcher>
 #include <QHash>
 #include <QImage>
@@ -164,13 +165,10 @@ public:
     // Mature-content spoiler. `revealed` is owned by MainWindow and keyed
     // by the model's stable card key (UserRole+4).
     void setSpoiler(bool enabled, bool explicitOn, bool sensitiveOn,
-                    int strength, const QSet<QString> *revealed) {
-        m_blurEnabled = enabled;
-        m_blurExplicit = explicitOn;
-        m_blurSensitive = sensitiveOn;
-        m_blurStrength = qBound(0, strength, 100);
-        m_revealed = revealed;
-    }
+                    int blur, int dim, bool animate,
+                    const QSet<QString> *revealed);
+    void startSpoilerAnimation(const QString &key, bool blurred);
+    void clearSpoilerAnimation();
     // Geometry of the filename line under the info card, in viewport
     // coordinates for one item (same math as paint; used for the hover
     // tooltip that shows the untruncated name).
@@ -181,7 +179,16 @@ public:
     QSize sizeHint(const QStyleOptionViewItem &option,
                    const QModelIndex &index) const override;
 
+signals:
+    void spoilerRepaintRequested();
+
 private:
+    struct SpoilerAnim {
+        qreal from = 0;
+        qreal to = 0;
+        QElapsedTimer clock;
+    };
+    void tickSpoiler();
     int m_num = 1;
     int m_den = 1;
     int m_boxW = 184; // default grid width (kBoxW in mainwindow.cpp)
@@ -192,7 +199,13 @@ private:
     bool m_blurExplicit = true;
     bool m_blurSensitive = false;
     int m_blurStrength = 60;
+    int m_blurDim = 40;
+    bool m_blurAnimate = true;
     const QSet<QString> *m_revealed = nullptr;
+    QHash<QString, qreal> m_blurProgress; // 1 = fully blurred
+    QHash<QString, SpoilerAnim> m_blurAnims;
+    mutable QHash<QString, QPixmap> m_blurCache;
+    QTimer *m_spoilerTimer = nullptr;
 };
 
 // Grid with drag-out: drag thumbnails to other applications as file URLs.

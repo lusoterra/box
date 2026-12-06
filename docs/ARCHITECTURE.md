@@ -727,13 +727,15 @@ instead of just exiting).
     genai.db; the embedded metadata inside the image is never rewritten.
     `No metadata` filters rows without a successful parse. Delete removes
     only Box's copy, sidecar and DB row.
-- Mature-content spoiler (`blur/*` settings, Preferences → Content):
-  `GalleryDelegate` blurs/dims Explicit/Sensitive cards with a cheap
-  down/up-scale blur + overlay until their stable card key is revealed
-  (click or hover, `MainWindow::m_spoilerRevealed`). `ViewerPage` applies
-  a `QGraphicsBlurEffect` + dim foreground to the current media item;
-  opening a post reveals it, `step()` blurs the next mature post, and a
-  click on the media reveals it. Display-only, never writes files.
+- Mature-content spoiler (`blur/*` settings, Preferences → General):
+  `GalleryDelegate` renders a cached true Gaussian blur
+  (`QGraphicsBlurEffect`) plus a separate dim overlay on
+  Explicit/Sensitive cards until their key is revealed (click/hover,
+  optional single-reveal, animated progress). `ViewerPage` applies a
+  `QGraphicsBlurEffect` + dim foreground to the current media item with a
+  160 ms `QVariantAnimation`; opening a post reveals it, `step()` blurs
+  the next mature post, and a click on the media reveals it. Display-only,
+  never writes files.
 - LAN sharing (`mainwindow_share.cpp`, `shareserver.cpp`):
   - Sources: Hydrus tab rows, the downloads folder, favourites, and/or
     any number of read-only local archive folders. They merge into one

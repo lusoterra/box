@@ -87,6 +87,8 @@
 #include <QTemporaryFile>
 #include <QHeaderView>
 #include <QHelpEvent>
+#include <QGraphicsBlurEffect>
+#include <QGraphicsScene>
 #include <QTimer>
 #include <QToolTip>
 #include <QUrl>
@@ -97,6 +99,7 @@
 #include <functional>
 #include <utility>
 #include <algorithm>
+#include <cmath>
 
 // ── rating colors ────────────────────────────────────────────────
 
@@ -321,7 +324,99 @@ QStringList realBooruSites(const QStringList &sites) {
 
 // ── GalleryDelegate ──────────────────────────────────────────────
 
+namespace {
+// True Gaussian blur via QGraphicsBlurEffect, rendered once per card and
+// cached by the delegate. Cached pixels are the same scaled size, so a
+// window resize naturally misses and rebuilds.
+QPixmap gaussianBlurPixmap(const QPixmap &src, qreal radius) {
+    if (src.isNull() || radius < 0.5)
+        return src;
+    QGraphicsScene scene;
+    auto *item = scene.addPixmap(src);
+    auto *effect = new QGraphicsBlurEffect;
+    effect->setBlurRadius(radius);
+    effect->setBlurHints(QGraphicsBlurEffect::QualityHint);
+    item->setGraphicsEffect(effect);
+    const int pad = static_cast<int>(std::ceil(radius * 2.0));
+    const QRectF render(-pad, -pad, src.width() + pad * 2,
+                        src.height() + pad * 2);
+    scene.setSceneRect(render);
+    QImage out(render.size().toSize(), QImage::Format_ARGB32_Premultiplied);
+    out.fill(Qt::transparent);
+    QPainter p(&out);
+    scene.render(&p, QRectF(QPointF(0, 0), render.size()), render);
+    return QPixmap::fromImage(out);
+}
+} // namespace
+
 GalleryDelegate::GalleryDelegate(QObject *parent) : QStyledItemDelegate(parent) {}
+
+void GalleryDelegate::setSpoiler(bool enabled, bool explicitOn, bool sensitiveOn,
+                                 int blur, int dim, bool animate,
+                                 const QSet<QString> *revealed) {
+    m_blurEnabled = enabled;
+    m_blurExplicit = explicitOn;
+    m_blurSensitive = sensitiveOn;
+    m_blurStrength = qBound(0, blur, 100);
+    m_blurDim = qBound(0, dim, 100);
+    m_blurAnimate = animate;
+    m_revealed = revealed;
+    clearSpoilerAnimation();
+}
+
+void GalleryDelegate::clearSpoilerAnimation() {
+    m_blurAnims.clear();
+    m_blurProgress.clear();
+    m_blurCache.clear();
+    if (m_spoilerTimer)
+        m_spoilerTimer->stop();
+}
+
+void GalleryDelegate::startSpoilerAnimation(const QString &key, bool blurred) {
+    if (key.isEmpty())
+        return;
+    const qreal target = blurred ? 1.0 : 0.0;
+    const qreal currentDefault =
+        (m_revealed && m_revealed->contains(key)) ? 0.0 : 1.0;
+    const qreal from = m_blurProgress.value(key, currentDefault);
+    if (!m_blurAnimate || qFuzzyCompare(from + 1.0, target + 1.0)) {
+        m_blurProgress.insert(key, target);
+        emit spoilerRepaintRequested();
+        return;
+    }
+    SpoilerAnim anim;
+    anim.from = from;
+    anim.to = target;
+    anim.clock.start();
+    m_blurAnims.insert(key, anim);
+    if (!m_spoilerTimer) {
+        m_spoilerTimer = new QTimer(this);
+        m_spoilerTimer->setInterval(16);
+        connect(m_spoilerTimer, &QTimer::timeout, this,
+                &GalleryDelegate::tickSpoiler);
+    }
+    if (!m_spoilerTimer->isActive())
+        m_spoilerTimer->start();
+}
+
+void GalleryDelegate::tickSpoiler() {
+    bool active = false;
+    for (auto it = m_blurAnims.begin(); it != m_blurAnims.end();) {
+        const qreal t = qMin<qreal>(1.0, it->clock.elapsed() / 160.0);
+        const qreal eased = 1.0 - std::pow(1.0 - t, 3.0);
+        m_blurProgress.insert(it.key(),
+                              it->from + (it->to - it->from) * eased);
+        if (t >= 1.0)
+            it = m_blurAnims.erase(it);
+        else {
+            active = true;
+            ++it;
+        }
+    }
+    emit spoilerRepaintRequested();
+    if (!active && m_spoilerTimer)
+        m_spoilerTimer->stop();
+}
 
 void GalleryDelegate::setAspect(int num, int den) {
     m_num = qMax(1, num);
@@ -387,28 +482,40 @@ void GalleryDelegate::paint(QPainter *painter, const QStyleOptionViewItem &optio
             pm.scaled(imgR.size(), Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
         const QString rating = index.data(Qt::UserRole + 1).toString().toLower();
         const QString key = index.data(Qt::UserRole + 4).toString();
-        const bool wantBlur =
-            m_blurEnabled && m_blurStrength > 0 &&
+        const bool eligible =
+            m_blurEnabled && (m_blurStrength > 0 || m_blurDim > 0) &&
             ((rating == QStringLiteral("explicit") && m_blurExplicit) ||
-             (rating == QStringLiteral("sensitive") && m_blurSensitive)) &&
-            !(m_revealed && m_revealed->contains(key));
-        if (wantBlur) {
-            // Cheap grid blur: shrink/expand with smooth scaling. A real
-            // blur effect per card is too costly while scrolling.
-            const int factor = 1 + m_blurStrength / 8;
-            if (factor > 1) {
-                scaled = scaled.scaled(qMax(1, scaled.width() / factor),
-                                       qMax(1, scaled.height() / factor),
-                                       Qt::IgnoreAspectRatio,
-                                       Qt::SmoothTransformation)
-                             .scaled(scaled.size(), Qt::IgnoreAspectRatio,
-                                     Qt::SmoothTransformation);
+             (rating == QStringLiteral("sensitive") && m_blurSensitive));
+        qreal mix = 0.0;
+        if (eligible) {
+            const bool revealed =
+                m_revealed && m_revealed->contains(key);
+            mix = m_blurProgress.value(key, revealed ? 0.0 : 1.0);
+        }
+        const int radius =
+            qRound(static_cast<qreal>(m_blurStrength) * mix * 0.24);
+        const int dimAlpha =
+            qRound(static_cast<qreal>(m_blurDim) * mix * 2.55);
+        if (mix > 0.001 && (radius > 0 || dimAlpha > 0)) {
+            if (radius > 0) {
+                const QString cacheKey =
+                    key + u'|' + QString::number(scaled.width()) + u'x' +
+                    QString::number(scaled.height()) + u'|' +
+                    QString::number(radius);
+                QPixmap blurred = m_blurCache.value(cacheKey);
+                if (blurred.isNull()) {
+                    blurred = gaussianBlurPixmap(scaled, radius);
+                    if (m_blurCache.size() > 384)
+                        m_blurCache.clear();
+                    m_blurCache.insert(cacheKey, blurred);
+                }
+                scaled = blurred;
             }
             painter->drawPixmap(imgR.center().x() - scaled.width() / 2,
                                 imgR.center().y() - scaled.height() / 2,
                                 scaled);
-            painter->fillRect(imgR, QColor(0, 0, 0,
-                                           (m_blurStrength * 160) / 100));
+            if (dimAlpha > 0)
+                painter->fillRect(imgR, QColor(0, 0, 0, dimAlpha));
         } else {
             painter->drawPixmap(imgR.center().x() - scaled.width() / 2,
                                 imgR.center().y() - scaled.height() / 2,
@@ -1508,6 +1615,11 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
     m_grid->setUniformItemSizes(true);
     m_delegate = new GalleryDelegate(this);
     m_grid->setItemDelegate(m_delegate);
+    connect(m_delegate, &GalleryDelegate::spoilerRepaintRequested, this,
+            [this] {
+                if (m_grid)
+                    m_grid->viewport()->update();
+            });
     m_model = new QStandardItemModel(this);
     m_grid->setModel(m_model);
     // Tab-activation veil: painted over the (empty) grid the moment a tab

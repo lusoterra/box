@@ -238,6 +238,9 @@ QJsonObject exportJson(const AppSettings &s, const QVector<Post> &favs) {
     blur[QStringLiteral("explicit")] = s.blurExplicit;
     blur[QStringLiteral("sensitive")] = s.blurSensitive;
     blur[QStringLiteral("strength")] = s.blurStrength;
+    blur[QStringLiteral("dim")] = s.blurDim;
+    blur[QStringLiteral("animate")] = s.blurAnimate;
+    blur[QStringLiteral("singleReveal")] = s.blurSingleReveal;
     blur[QStringLiteral("gridMode")] = s.blurGridMode;
     o[QStringLiteral("blur")] = blur;
     o[QStringLiteral("language")] = s.language;
@@ -451,6 +454,13 @@ bool importJson(const QJsonObject &o, AppSettings *s, QVector<Post> *favs,
     if (blur.contains(QStringLiteral("strength")))
         s->blurStrength =
             qBound(0, blur.value(QStringLiteral("strength")).toInt(60), 100);
+    if (blur.contains(QStringLiteral("dim")))
+        s->blurDim = qBound(0, blur.value(QStringLiteral("dim")).toInt(40), 100);
+    if (blur.contains(QStringLiteral("animate")))
+        s->blurAnimate = blur.value(QStringLiteral("animate")).toBool();
+    if (blur.contains(QStringLiteral("singleReveal")))
+        s->blurSingleReveal =
+            blur.value(QStringLiteral("singleReveal")).toBool();
     const QString mode = blur.value(QStringLiteral("gridMode")).toString();
     if (mode == QStringLiteral("click") || mode == QStringLiteral("hover"))
         s->blurGridMode = mode;

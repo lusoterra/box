@@ -187,8 +187,6 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
         makePage(tr("Hydrus"), QStringLiteral("hydrus"));
     QVBoxLayout *genaiPage =
         makePage(tr("GenAI Tab"), QStringLiteral("gpu"));
-    QVBoxLayout *contentPage =
-        makePage(tr("Content"), QStringLiteral("eye-off"));
     QVBoxLayout *tagsPage = makePage(tr("Taxonomies"), QStringLiteral("tag"));
     QVBoxLayout *lookPage = makePage(tr("Appearance"), QStringLiteral("image"));
 
@@ -1751,7 +1749,7 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
     blurLay->addLayout(ratingsRow);
 
     auto *strengthRow = new QHBoxLayout();
-    strengthRow->addWidget(new QLabel(tr("Strength:"), this));
+    strengthRow->addWidget(new QLabel(tr("Blur:"), this));
     m_blurStrength = new QSlider(Qt::Horizontal, this);
     m_blurStrength->setRange(0, 100);
     m_blurStrength->setValue(qBound(0, current.blurStrength, 100));
@@ -1761,6 +1759,36 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
     strengthRow->addWidget(m_blurStrength, 1);
     strengthRow->addWidget(m_blurStrengthValue);
     blurLay->addLayout(strengthRow);
+
+    auto *dimRow = new QHBoxLayout();
+    dimRow->addWidget(new QLabel(tr("Dim:"), this));
+    m_blurDim = new QSlider(Qt::Horizontal, this);
+    m_blurDim->setRange(0, 100);
+    m_blurDim->setValue(qBound(0, current.blurDim, 100));
+    m_blurDim->setTickPosition(QSlider::TicksBelow);
+    m_blurDim->setTickInterval(20);
+    m_blurDimValue = new QLabel(this);
+    dimRow->addWidget(m_blurDim, 1);
+    dimRow->addWidget(m_blurDimValue);
+    blurLay->addLayout(dimRow);
+
+    m_blurSingleReveal = new QCheckBox(
+        tr("Unblurring another card blurs the previous one"), this);
+    m_blurSingleReveal->setChecked(current.blurSingleReveal);
+    m_blurSingleReveal->setToolTip(
+        tr("Only one grid card stays revealed at a time. The post view "
+           "always does this when stepping between posts."));
+    connect(m_blurSingleReveal, &QCheckBox::toggled, this,
+            &PrefsDialog::updateApplyState);
+    blurLay->addWidget(m_blurSingleReveal);
+    m_blurAnimate = new QCheckBox(tr("Animate blur and reveal"), this);
+    m_blurAnimate->setChecked(current.blurAnimate);
+    m_blurAnimate->setToolTip(
+        tr("Fade the blur/dim over a short interval. Off makes reveal "
+           "instant."));
+    connect(m_blurAnimate, &QCheckBox::toggled, this,
+            &PrefsDialog::updateApplyState);
+    blurLay->addWidget(m_blurAnimate);
 
     auto *modeRow = new QHBoxLayout();
     modeRow->addWidget(new QLabel(tr("Reveal in grid:"), this));
@@ -1791,16 +1819,28 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
             m_blurSensitive->setEnabled(on);
         if (m_blurStrength)
             m_blurStrength->setEnabled(on);
+        if (m_blurDim)
+            m_blurDim->setEnabled(on);
+        if (m_blurSingleReveal)
+            m_blurSingleReveal->setEnabled(on);
+        if (m_blurAnimate)
+            m_blurAnimate->setEnabled(on);
         if (m_blurClick)
             m_blurClick->setEnabled(on);
         if (m_blurHover)
             m_blurHover->setEnabled(on);
         m_blurStrengthValue->setText(
             tr("%1%").arg(m_blurStrength->value()));
+        if (m_blurDimValue && m_blurDim)
+            m_blurDimValue->setText(tr("%1%").arg(m_blurDim->value()));
     };
     connect(m_blurStrength, &QSlider::valueChanged, this,
             [syncBlurUi](int) { syncBlurUi(); });
     connect(m_blurStrength, &QSlider::valueChanged, this,
+            &PrefsDialog::updateApplyState);
+    connect(m_blurDim, &QSlider::valueChanged, this,
+            [syncBlurUi](int) { syncBlurUi(); });
+    connect(m_blurDim, &QSlider::valueChanged, this,
             &PrefsDialog::updateApplyState);
     connect(m_blurMature, &QCheckBox::toggled, this,
             [syncBlurUi](bool) { syncBlurUi(); });
@@ -1810,8 +1850,7 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
         "mature post reveals it, stepping to another mature post blurs it "
         "again, and clicking the media reveals it. Only the display changes; "
         "files and metadata are untouched.")));
-    contentPage->addWidget(blur);
-    contentPage->addStretch(1);
+    lay->addWidget(blur);
 
     // ── Booru manager: presets + user-added instances ──
     auto *acc = new QGroupBox(tr("Booru manager"), this);

@@ -250,6 +250,9 @@ private slots:
         s.blurExplicit = false;
         s.blurSensitive = true;
         s.blurStrength = 35;
+        s.blurDim = 20;
+        s.blurAnimate = false;
+        s.blurSingleReveal = false;
         s.blurGridMode = QStringLiteral("hover");
         s.hideSidebarInViewer = false;
         s.viewerPanelSplitter = QByteArray("\x01\x02panel");
@@ -259,6 +262,9 @@ private slots:
         QVERIFY(!back.blurExplicit);
         QVERIFY(back.blurSensitive);
         QCOMPARE(back.blurStrength, 35);
+        QCOMPARE(back.blurDim, 20);
+        QVERIFY(!back.blurAnimate);
+        QVERIFY(!back.blurSingleReveal);
         QCOMPARE(back.blurGridMode, QStringLiteral("hover"));
         QVERIFY(!back.hideSidebarInViewer);
         QCOMPARE(back.viewerPanelSplitter, s.viewerPanelSplitter);

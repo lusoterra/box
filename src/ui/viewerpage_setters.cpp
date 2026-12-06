@@ -8,15 +8,18 @@
 #include <QAbstractItemModel>
 #include <QLayout>
 #include <QPixmap>
+#include <QEasingCurve>
 #include <QSet>
 #include <QSplitter>
+#include <QVariantAnimation>
 
 void ViewerPage::setPosts(QVector<Post> posts) {
     m_posts = std::move(posts);
 }
 
 bool ViewerPage::spoilerRating(const QString &rating) const {
-    if (!m_spoilerEnabled || m_spoilerStrength <= 0)
+    if (!m_spoilerEnabled ||
+        (m_spoilerStrength <= 0 && m_spoilerDim <= 0))
         return false;
     const QString r = rating.toLower();
     if (r == QStringLiteral("explicit"))
@@ -26,14 +29,46 @@ bool ViewerPage::spoilerRating(const QString &rating) const {
     return false;
 }
 
+void ViewerPage::updateSpoilerMix(qreal mix) {
+    m_spoilerMix = qBound<qreal>(0.0, mix, 1.0);
+    const bool on = m_spoilerMix > 0.001;
+    const int blur =
+        qRound(static_cast<qreal>(m_spoilerStrength) * m_spoilerMix);
+    const int dim = qRound(static_cast<qreal>(m_spoilerDim) * m_spoilerMix);
+    m_image->setSpoiler(on, blur, dim);
+    m_gif->setSpoiler(on, blur, dim);
+    m_video->setSpoiler(on, blur, dim);
+}
+
+void ViewerPage::animateSpoilerMix(qreal target) {
+    target = qBound<qreal>(0.0, target, 1.0);
+    if (!m_spoilerAnimate ||
+        qFuzzyCompare(m_spoilerMix + 1.0, target + 1.0)) {
+        if (m_spoilerAnim)
+            m_spoilerAnim->stop();
+        updateSpoilerMix(target);
+        return;
+    }
+    if (!m_spoilerAnim) {
+        m_spoilerAnim = new QVariantAnimation(this);
+        m_spoilerAnim->setDuration(160);
+        m_spoilerAnim->setEasingCurve(QEasingCurve::OutCubic);
+        connect(m_spoilerAnim, &QVariantAnimation::valueChanged, this,
+                [this](const QVariant &value) {
+                    updateSpoilerMix(value.toReal());
+                });
+    }
+    m_spoilerAnim->stop();
+    m_spoilerAnim->setStartValue(m_spoilerMix);
+    m_spoilerAnim->setEndValue(target);
+    m_spoilerAnim->start();
+}
+
 void ViewerPage::applySpoilerToMedia() {
     const bool blur =
         m_spoilerEnabled && !m_spoilerRevealed && hasCurrent() &&
         spoilerRating(m_posts.at(m_row).rating);
-    const int strength = blur ? m_spoilerStrength : 0;
-    m_image->setSpoiler(blur, strength);
-    m_gif->setSpoiler(blur, strength);
-    m_video->setSpoiler(blur, strength);
+    animateSpoilerMix(blur ? 1.0 : 0.0);
 }
 
 void ViewerPage::revealCurrentSpoiler() {
@@ -44,11 +79,13 @@ void ViewerPage::revealCurrentSpoiler() {
 }
 
 void ViewerPage::setSpoiler(bool enabled, bool explicitOn, bool sensitiveOn,
-                            int strength) {
+                            int blur, int dim, bool animate) {
     m_spoilerEnabled = enabled;
     m_spoilerExplicit = explicitOn;
     m_spoilerSensitive = sensitiveOn;
-    m_spoilerStrength = qBound(0, strength, 100);
+    m_spoilerStrength = qBound(0, blur, 100);
+    m_spoilerDim = qBound(0, dim, 100);
+    m_spoilerAnimate = animate;
     // A settings change while viewing must not slap a blur over what the
     // user is already looking at; the next navigation uses the new rule.
     m_spoilerRevealed = true;

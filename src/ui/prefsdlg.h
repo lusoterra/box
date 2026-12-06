@@ -118,6 +118,10 @@ private:
     QCheckBox *m_hideSidebarInViewer = nullptr;
     QSlider *m_blurStrength = nullptr;
     QLabel *m_blurStrengthValue = nullptr;
+    QSlider *m_blurDim = nullptr;
+    QLabel *m_blurDimValue = nullptr;
+    QCheckBox *m_blurSingleReveal = nullptr;
+    QCheckBox *m_blurAnimate = nullptr;
     QRadioButton *m_blurClick = nullptr;
     QRadioButton *m_blurHover = nullptr;
     QComboBox *m_defaultSource = nullptr;

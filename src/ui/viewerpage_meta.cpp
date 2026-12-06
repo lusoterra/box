@@ -323,9 +323,20 @@ void ViewerPage::refetchMeta(const Post &p) {
     // then persists the notes so the next open is offline. Favourites rows
     // linked to a local copy resolve through the shell's path index.
     const bool hasLocalCopy = !localPathForPost(p).isEmpty();
+    // The grid already knows whether the post has notes/comments. Do not
+    // hit three endpoints for posts that have neither.
+    const bool wantsComments = p.hasComments || p.commentCount > 0;
+    if (!p.hasNotes && !wantsComments)
+        return;
     int parts = AllParts;
+    if (!p.hasNotes)
+        parts &= ~NotesPart;
+    if (!wantsComments)
+        parts &= ~CommentsPart;
     if (p.notesCached && hasLocalCopy)
-        parts = CommentsPart;
+        parts &= ~NotesPart;
+    if (parts == 0)
+        return;
     if ((parts & NotesPart) && (hasLocalCopy || !p.isRemote))
         m_metaNotesRequested.insert(metaKey());
     m_metaInFlight.insert(metaKey());

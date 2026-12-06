@@ -757,6 +757,12 @@ void PrefsDialog::harvestInto(AppSettings &out) {
         out.hideSidebarInViewer = m_hideSidebarInViewer->isChecked();
     if (m_blurStrength)
         out.blurStrength = qBound(0, m_blurStrength->value(), 100);
+    if (m_blurDim)
+        out.blurDim = qBound(0, m_blurDim->value(), 100);
+    if (m_blurAnimate)
+        out.blurAnimate = m_blurAnimate->isChecked();
+    if (m_blurSingleReveal)
+        out.blurSingleReveal = m_blurSingleReveal->isChecked();
     if (m_blurHover && m_blurHover->isChecked())
         out.blurGridMode = QStringLiteral("hover");
     else if (m_blurClick && m_blurClick->isChecked())

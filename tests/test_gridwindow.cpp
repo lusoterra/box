@@ -1445,14 +1445,14 @@ private slots:
         };
 
         QSet<QString> revealed;
-        delegate.setSpoiler(false, true, false, 60, &revealed);
+        delegate.setSpoiler(false, true, false, 60, 40, true, &revealed);
         const QImage normal = render();
-        delegate.setSpoiler(true, true, false, 60, &revealed);
+        delegate.setSpoiler(true, true, false, 60, 40, true, &revealed);
         const QImage blurred = render();
         QVERIFY(blurred != normal);
 
         revealed.insert(QStringLiteral("key1"));
-        delegate.setSpoiler(true, true, false, 60, &revealed);
+        delegate.setSpoiler(true, true, false, 60, 40, true, &revealed);
         QCOMPARE(render(), normal);
     }
 
@@ -1512,11 +1512,11 @@ private slots:
         view.setImage(img);
         auto render = [&] { return view.grab().toImage(); };
         const QImage normal = render();
-        view.setSpoiler(true, 60);
+        view.setSpoiler(true, 60, 40);
         QTest::qWait(20);
         const QImage blurred = render();
         QVERIFY(blurred != normal);
-        view.setSpoiler(false, 0);
+        view.setSpoiler(false, 0, 0);
         QTest::qWait(20);
         QCOMPARE(render(), normal);
     }

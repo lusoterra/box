@@ -53,6 +53,9 @@ AppSettings sampleSettings() {
     s.blurExplicit = false;
     s.blurSensitive = true;
     s.blurStrength = 42;
+    s.blurDim = 17;
+    s.blurAnimate = false;
+    s.blurSingleReveal = false;
     s.blurGridMode = QStringLiteral("hover");
     s.hideSidebarInViewer = false;
     return s;
@@ -120,6 +123,9 @@ private slots:
         QVERIFY(!back.blurExplicit);
         QVERIFY(back.blurSensitive);
         QCOMPARE(back.blurStrength, 42);
+        QCOMPARE(back.blurDim, 17);
+        QVERIFY(!back.blurAnimate);
+        QVERIFY(!back.blurSingleReveal);
         QCOMPARE(back.blurGridMode, QStringLiteral("hover"));
         QVERIFY(!back.hideSidebarInViewer);
         QCOMPARE(favs.size(), 1);

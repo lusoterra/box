@@ -497,6 +497,12 @@ AppSettings loadSettings() {
     s.blurStrength =
         qBound(0, c.value(QStringLiteral("blur/strength"), s.blurStrength).toInt(),
                100);
+    s.blurDim =
+        qBound(0, c.value(QStringLiteral("blur/dim"), s.blurDim).toInt(), 100);
+    s.blurAnimate =
+        c.value(QStringLiteral("blur/animate"), s.blurAnimate).toBool();
+    s.blurSingleReveal =
+        c.value(QStringLiteral("blur/singleReveal"), s.blurSingleReveal).toBool();
     s.blurGridMode =
         c.value(QStringLiteral("blur/gridMode"), s.blurGridMode).toString();
     if (s.blurGridMode != QStringLiteral("hover"))
@@ -737,6 +743,9 @@ void writeSettingsTo(QSettings &c, const AppSettings &s) {
     c.setValue(QStringLiteral("blur/explicit"), s.blurExplicit);
     c.setValue(QStringLiteral("blur/sensitive"), s.blurSensitive);
     c.setValue(QStringLiteral("blur/strength"), s.blurStrength);
+    c.setValue(QStringLiteral("blur/dim"), s.blurDim);
+    c.setValue(QStringLiteral("blur/animate"), s.blurAnimate);
+    c.setValue(QStringLiteral("blur/singleReveal"), s.blurSingleReveal);
     c.setValue(QStringLiteral("blur/gridMode"), s.blurGridMode);
     c.setValue(QStringLiteral("viewer/hideSidebar"), s.hideSidebarInViewer);
     c.setValue(QStringLiteral("grid/scrollRows"), s.gridScrollRows);

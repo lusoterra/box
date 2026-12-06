@@ -35,6 +35,7 @@ class QCheckBox;
 class QFrame;
 class QSplitter;
 class QTimer;
+class QVariantAnimation;
 
 class ImageCache;
 class PostMetaFetcher;
@@ -56,7 +57,7 @@ public:
     void setNotes(const QVector<PostNote> &notes, const QSize &refSize);
     void setNotesVisible(bool visible);
     void setDragUrl(const QString &url) { m_dragUrl = url; }
-    void setSpoiler(bool on, int strength);
+    void setSpoiler(bool on, int blur, int dim);
     QPixmap currentPixmap() const; // displayed frame (placeholder across reloads)
     double zoomFactor() const { return m_zoom; }
 
@@ -81,7 +82,8 @@ private:
     void applySpoiler();
     QString m_dragUrl;
     bool m_spoiler = false;
-    int m_spoilerStrength = 0;
+    int m_spoilerBlur = 0;
+    int m_spoilerDim = 0;
     QPoint m_dragPress;
     bool m_dragMaybe = false;
     void applyPendingNotes();
@@ -111,7 +113,7 @@ public:
     QPixmap currentPixmap() const; // displayed frame (placeholder across reloads)
     void clear();
     void setDragUrl(const QString &url) { m_dragUrl = url; }
-    void setSpoiler(bool on, int strength);
+    void setSpoiler(bool on, int blur, int dim);
     void fit();
     void zoom100();
     double zoomFactor() const { return m_zoom; }
@@ -139,7 +141,8 @@ private:
     void stopUgoira();
     QString m_dragUrl;
     bool m_spoiler = false;
-    int m_spoilerStrength = 0;
+    int m_spoilerBlur = 0;
+    int m_spoilerDim = 0;
     QPoint m_dragPress;
     bool m_dragMaybe = false;
     QGraphicsScene *m_scene;
@@ -190,8 +193,8 @@ public:
     // the previous video's geometry (small/corner/big flashes).
     void resetSize();
     void setDragUrl(const QString &url) { m_dragUrl = url; }
-    void setSpoiler(bool on, int strength);
-    bool spoilerActive() const { return m_spoiler && m_spoilerStrength > 0; }
+    void setSpoiler(bool on, int blur, int dim);
+    bool spoilerActive() const { return m_spoiler && (m_spoilerBlur > 0 || m_spoilerDim > 0); }
     void fit();
     void zoom100();
     double zoomFactor() const { return m_zoom; }
@@ -216,7 +219,8 @@ private:
     void applySpoiler();
     QString m_dragUrl;
     bool m_spoiler = false;
-    int m_spoilerStrength = 0;
+    int m_spoilerBlur = 0;
+    int m_spoilerDim = 0;
     QPoint m_dragPress;
     bool m_dragMaybe = false;
     QGraphicsScene *m_scene;
@@ -245,7 +249,7 @@ public:
     void setDefaults(bool muted, bool loop, int volume, bool pitch = true);
     // Playback rate for the session (sticks across videos until changed).
     void setRate(double rate);
-    void setSpoiler(bool on, int strength);
+    void setSpoiler(bool on, int blur, int dim);
     void setDragUrl(const QString &url) {
         if (m_view)
             m_view->setDragUrl(url);
@@ -401,8 +405,8 @@ public:
     // toolbar concepts, so hide those buttons entirely.
     void setHydrusMode(bool on);
     // Mature-content spoiler: navigation blurs; opening or clicking reveals.
-    void setSpoiler(bool enabled, bool explicitOn, bool sensitiveOn,
-                    int strength);
+    void setSpoiler(bool enabled, bool explicitOn, bool sensitiveOn, int blur,
+                    int dim, bool animate);
     void setGenAiMode(bool on);
     void setDownloaded(bool downloaded); // green toggle when on disk
     // Status marks next to the title: AI-generated / favourited /
@@ -544,6 +548,8 @@ private:
                      const QString &color);
     bool spoilerRating(const QString &rating) const;
     void applySpoilerToMedia();
+    void animateSpoilerMix(qreal target);
+    void updateSpoilerMix(qreal mix);
     void revealCurrentSpoiler();
 
     QVector<Post> m_posts;
@@ -551,6 +557,10 @@ private:
     bool m_spoilerExplicit = true;
     bool m_spoilerSensitive = false;
     int m_spoilerStrength = 60;
+    int m_spoilerDim = 40;
+    bool m_spoilerAnimate = true;
+    qreal m_spoilerMix = 0.0;
+    QVariantAnimation *m_spoilerAnim = nullptr;
     bool m_spoilerRevealed = true;
     QList<TagCategoryMerge> m_categoryMerges;
     QMap<QString, QString> m_customTagCategories;

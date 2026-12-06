@@ -133,7 +133,8 @@ void MainWindow::refreshFavicons() {
 }
 
 bool MainWindow::spoilerRating(const QString &rating) const {
-    if (!m_settings.blurMature || m_settings.blurStrength <= 0)
+    if (!m_settings.blurMature ||
+        (m_settings.blurStrength <= 0 && m_settings.blurDim <= 0))
         return false;
     const QString r = rating.toLower();
     if (r == QStringLiteral("explicit"))
@@ -144,24 +145,33 @@ bool MainWindow::spoilerRating(const QString &rating) const {
 }
 
 void MainWindow::revealGridSpoiler(const QModelIndex &index) {
-    if (!index.isValid() || !m_grid || !spoilerRating(
-                                   index.data(Qt::UserRole + 1).toString()))
+    if (!index.isValid() || !m_grid || !m_delegate ||
+        !spoilerRating(index.data(Qt::UserRole + 1).toString()))
         return;
     const QString key = index.data(Qt::UserRole + 4).toString();
     if (key.isEmpty() || m_spoilerRevealed.contains(key))
         return;
+    if (m_settings.blurSingleReveal) {
+        for (const QString &old : std::as_const(m_spoilerRevealed))
+            m_delegate->startSpoilerAnimation(old, true);
+        m_spoilerRevealed.clear();
+    }
+    // Start before inserting: the delegate uses the revealed set to know
+    // whether the pre-animation state is 0 (clear) or 1 (blurred).
+    m_delegate->startSpoilerAnimation(key, false);
     m_spoilerRevealed.insert(key);
-    m_grid->viewport()->update(m_grid->visualRect(index));
 }
 
 void MainWindow::applySpoilerSettings() {
     if (m_delegate)
         m_delegate->setSpoiler(m_settings.blurMature, m_settings.blurExplicit,
                                m_settings.blurSensitive, m_settings.blurStrength,
+                               m_settings.blurDim, m_settings.blurAnimate,
                                &m_spoilerRevealed);
     if (m_viewer)
         m_viewer->setSpoiler(m_settings.blurMature, m_settings.blurExplicit,
-                             m_settings.blurSensitive, m_settings.blurStrength);
+                             m_settings.blurSensitive, m_settings.blurStrength,
+                             m_settings.blurDim, m_settings.blurAnimate);
     if (m_grid)
         m_grid->viewport()->update();
 }
