@@ -737,8 +737,9 @@ instead of just exiting).
   at once. Card corners follow `grid/cardRadius` (0 = square).
   `ViewerPage` applies a `QGraphicsBlurEffect` + dim foreground to the
   current media item with a 160 ms `QVariantAnimation`; opening a post
-  reveals it, `step()` blurs the next mature post, and a click on the
-  media reveals it. Display-only, never writes files.
+  reveals it, `step()` blurs the next mature post instantly, and a click
+  on the media reveals it with the fade. Display-only, never writes
+  files.
 - LAN sharing (`mainwindow_share.cpp`, `shareserver.cpp`):
   - Sources: Hydrus tab rows, the downloads folder, favourites, and/or
     any number of read-only local archive folders. They merge into one

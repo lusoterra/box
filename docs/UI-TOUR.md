@@ -490,9 +490,9 @@ pixels, `Dim` as native 0-255 alpha, `Re-blur delay` in ms,
 reveal`, and grid reveal `Click the card`/`Hover`. Hovering away starts
 the re-blur delay; clicking an empty grid area or a normal card blurs
 everything immediately. Opening a mature post in the viewer reveals it;
-stepping to another mature post blurs it again, and a click on the media
-reveals it. Only the display changes; files, sidecars and embedded
-metadata are untouched. Bottom: `Defaults` (reset page), `OK` / `Apply`
+stepping to another mature post blurs it instantly (no fade), and a
+click on the media reveals it with the normal fade. Only the display
+changes; files, sidecars and embedded metadata are untouched. Bottom: `Defaults` (reset page), `OK` / `Apply`
 (greys out when clean - `updateApplyState`) / `Cancel`.
 
 ## 13-prefs-library - Preferences → Library

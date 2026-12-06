@@ -547,7 +547,7 @@ private:
     void addTagGroup(QBoxLayout *lay, const QString &name, const QString &tags,
                      const QString &color);
     bool spoilerRating(const QString &rating) const;
-    void applySpoilerToMedia();
+    void applySpoilerToMedia(bool instant = false);
     void animateSpoilerMix(qreal target);
     void updateSpoilerMix(qreal mix);
     void revealCurrentSpoiler();

@@ -48,10 +48,11 @@ void ViewerPage::showRow(int row, bool fromNavigation) {
     showNote({});
     m_row = row;
     // Opening a post is the reveal gesture; stepping to another mature
-    // post blurs it again until it is clicked.
+    // post blurs it again until it is clicked. Navigation is instant:
+    // animating a blur over a post you just landed on only hides it late.
     m_spoilerRevealed =
         !(fromNavigation && spoilerRating(m_posts.at(row).rating));
-    applySpoilerToMedia();
+    applySpoilerToMedia(true);
     // Downloaded copy (absFile or the shell's DB index): its sidecar may
     // carry the notes, so local/db-linked rows open offline-first.
     loadSidecarNotes();

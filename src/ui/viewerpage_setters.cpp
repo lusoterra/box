@@ -63,18 +63,25 @@ void ViewerPage::animateSpoilerMix(qreal target) {
     m_spoilerAnim->start();
 }
 
-void ViewerPage::applySpoilerToMedia() {
+void ViewerPage::applySpoilerToMedia(bool instant) {
     const bool blur =
         m_spoilerEnabled && !m_spoilerRevealed && hasCurrent() &&
         spoilerRating(m_posts.at(m_row).rating);
-    animateSpoilerMix(blur ? 1.0 : 0.0);
+    const qreal target = blur ? 1.0 : 0.0;
+    if (instant) {
+        if (m_spoilerAnim)
+            m_spoilerAnim->stop();
+        updateSpoilerMix(target);
+        return;
+    }
+    animateSpoilerMix(target);
 }
 
 void ViewerPage::revealCurrentSpoiler() {
     if (m_spoilerRevealed)
         return;
     m_spoilerRevealed = true;
-    applySpoilerToMedia();
+    applySpoilerToMedia(); // click-reveal keeps the fade
 }
 
 void ViewerPage::setSpoiler(bool enabled, bool explicitOn, bool sensitiveOn,
@@ -88,7 +95,7 @@ void ViewerPage::setSpoiler(bool enabled, bool explicitOn, bool sensitiveOn,
     // A settings change while viewing must not slap a blur over what the
     // user is already looking at; the next navigation uses the new rule.
     m_spoilerRevealed = true;
-    applySpoilerToMedia();
+    applySpoilerToMedia(true);
 }
 
 void ViewerPage::setPlaybackDefaults(bool muted, bool loop, int volume,
