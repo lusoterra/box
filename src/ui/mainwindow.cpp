@@ -1429,6 +1429,7 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
 
     // ── Sidebar: the one tag menu, booru order, mouse-resizable sections ──
     auto *side = new QWidget(this);
+    side->setObjectName(QStringLiteral("tag-sidebar"));
     m_sideBar = side;
     auto *sideLay = new QVBoxLayout(side);
     sideLay->setContentsMargins(4, 4, 4, 4);

@@ -380,6 +380,7 @@ private slots:
     QString describeLastPlace() const; // short label for the resume button
     void updateHomeButtons(); // home quick actions follow Preferences
     void applySpoilerSettings();
+    void applyViewerSidebarVisibility();
     bool spoilerRating(const QString &rating) const;
     void revealGridSpoiler(const QModelIndex &index);
     void refreshFavTabs(); // re-list the DB into every open fav tab

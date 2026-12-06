@@ -99,6 +99,7 @@ void MainWindow::backToGrid(bool keepViewerState) {
     if (m_viewer)
         m_viewer->stopPlayback();
     m_pages->setCurrentIndex(0);
+    applyViewerSidebarVisibility();
     if (m_omniBar)
         m_omniBar->setVisible(true);
     if (m_pillBar)

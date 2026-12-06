@@ -2382,6 +2382,16 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
         tr("Default: each category scrolls on its own. On: the whole "
            "sidebar scrolls together with one scrollbar."));
     appLay->addRow(QString(), m_sidebarSingleScroll);
+    m_hideSidebarInViewer = new QCheckBox(
+        tr("Hide the global tag sidebar inside a post"), this);
+    m_hideSidebarInViewer->setChecked(current.hideSidebarInViewer);
+    m_hideSidebarInViewer->setToolTip(
+        tr("When a post is open, collapse the left tag sidebar so the "
+           "viewer's right-hand post metadata gets the space. On by "
+           "default; the grid gets it back on Back."));
+    connect(m_hideSidebarInViewer, &QCheckBox::toggled, this,
+            &PrefsDialog::updateApplyState);
+    appLay->addRow(QString(), m_hideSidebarInViewer);
     m_plusLocalFolder = new QCheckBox(
         tr("Show local folder browser in the quick + menu"), this);
     m_plusLocalFolder->setChecked(current.showLocalFolderInPlusMenu);

@@ -636,7 +636,9 @@ browse rows, favourites, GenAI and Hydrus.
 `Theme` (file-based; Box dark, KeePassXC dark/light, Light, Nord,
 Catppuccin Latte/Frappé/Macchiato/Mocha, Dracula, Atom One Dark, Tokyo
 Night, Steam Classic, System native), `Accent`, `Custom .qss`, `Sidebar: one scrollbar for all
-tag categories` (default off), `Show local folder browser in the quick +
+tag categories` (default off), `Hide the global tag sidebar inside a post`
+(default on: the viewer keeps only its right-hand post metadata; Back
+restores the left tag sections), `Show local folder browser in the quick +
 menu` (default off), `Home mascot` Browse/Remove/Reset-to-default +
 opacity slider + margin, `Grid` ratio (1:1, 5:4, 4:3, 3:2, 16:9, 21:9,
 4:5, 2:3, 3:4, 9:16 or Custom)/scroll, `Snap grid post size to fill the window` (on by

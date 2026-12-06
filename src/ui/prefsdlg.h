@@ -115,6 +115,7 @@ private:
     QCheckBox *m_blurMature = nullptr;
     QCheckBox *m_blurExplicit = nullptr;
     QCheckBox *m_blurSensitive = nullptr;
+    QCheckBox *m_hideSidebarInViewer = nullptr;
     QSlider *m_blurStrength = nullptr;
     QLabel *m_blurStrengthValue = nullptr;
     QRadioButton *m_blurClick = nullptr;

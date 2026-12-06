@@ -499,6 +499,9 @@ AppSettings loadSettings() {
         c.value(QStringLiteral("blur/gridMode"), s.blurGridMode).toString();
     if (s.blurGridMode != QStringLiteral("hover"))
         s.blurGridMode = QStringLiteral("click");
+    s.hideSidebarInViewer =
+        c.value(QStringLiteral("viewer/hideSidebar"), s.hideSidebarInViewer)
+            .toBool();
     s.gridScrollRows = qBound(
         0.1, c.value(QStringLiteral("grid/scrollRows"), s.gridScrollRows).toDouble(),
         3.0);
@@ -732,6 +735,7 @@ void writeSettingsTo(QSettings &c, const AppSettings &s) {
     c.setValue(QStringLiteral("blur/sensitive"), s.blurSensitive);
     c.setValue(QStringLiteral("blur/strength"), s.blurStrength);
     c.setValue(QStringLiteral("blur/gridMode"), s.blurGridMode);
+    c.setValue(QStringLiteral("viewer/hideSidebar"), s.hideSidebarInViewer);
     c.setValue(QStringLiteral("grid/scrollRows"), s.gridScrollRows);
     c.setValue(QStringLiteral("viewer/muted"), s.videoMuted);
     c.setValue(QStringLiteral("viewer/loop"), s.videoLoop);

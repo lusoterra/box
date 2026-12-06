@@ -54,6 +54,7 @@ AppSettings sampleSettings() {
     s.blurSensitive = true;
     s.blurStrength = 42;
     s.blurGridMode = QStringLiteral("hover");
+    s.hideSidebarInViewer = false;
     return s;
 }
 Post sampleFav() {
@@ -120,6 +121,7 @@ private slots:
         QVERIFY(back.blurSensitive);
         QCOMPARE(back.blurStrength, 42);
         QCOMPARE(back.blurGridMode, QStringLiteral("hover"));
+        QVERIFY(!back.hideSidebarInViewer);
         QCOMPARE(favs.size(), 1);
         QCOMPARE(favs.first().id, 4242LL);
         QCOMPARE(favs.first().siteName, QStringLiteral("Danbooru"));

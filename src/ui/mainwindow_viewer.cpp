@@ -137,6 +137,15 @@ void MainWindow::showViewer(int row) {
     if (m_pillBar)
         m_pillBar->setVisible(false);
     m_pages->setCurrentIndex(1);
+    applyViewerSidebarVisibility();
+}
+
+void MainWindow::applyViewerSidebarVisibility() {
+    if (!m_sideBar)
+        return;
+    const bool viewerOpen = m_pages && m_pages->currentIndex() == 1;
+    m_sideBar->setVisible(!m_viewerFullscreen &&
+                          !(viewerOpen && m_settings.hideSidebarInViewer));
 }
 
 void MainWindow::toggleViewerFullscreen() {
@@ -179,8 +188,7 @@ void MainWindow::setViewerFullscreen(bool on) {
     const bool onGrid = m_pages && m_pages->currentIndex() == 0;
     if (m_omniBar)
         m_omniBar->setVisible(!on && onGrid);
-    if (m_sideBar)
-        m_sideBar->setVisible(!on);
+    applyViewerSidebarVisibility();
     if (m_pillBar)
         m_pillBar->setVisible(!on && onGrid && m_pills &&
                                m_pills->count() > 0);

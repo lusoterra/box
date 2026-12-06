@@ -753,6 +753,8 @@ void PrefsDialog::harvestInto(AppSettings &out) {
         out.blurExplicit = m_blurExplicit->isChecked();
     if (m_blurSensitive)
         out.blurSensitive = m_blurSensitive->isChecked();
+    if (m_hideSidebarInViewer)
+        out.hideSidebarInViewer = m_hideSidebarInViewer->isChecked();
     if (m_blurStrength)
         out.blurStrength = qBound(0, m_blurStrength->value(), 100);
     if (m_blurHover && m_blurHover->isChecked())

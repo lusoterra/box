@@ -264,6 +264,9 @@ struct AppSettings {
     bool blurSensitive = false;
     int blurStrength = 60;
     QString blurGridMode = QStringLiteral("click"); // click | hover
+    // Hide the left global tag sidebar while a post is open, leaving only
+    // the viewer's right-hand post metadata. Default on.
+    bool hideSidebarInViewer = true;
     // Grid rows per wheel notch (scroll-speed setting, 0.5-3.0).
     // Fractional ticks accumulate, so high-res wheels stay smooth.
     double gridScrollRows = 0.5;
@@ -533,6 +536,7 @@ inline bool operator==(const AppSettings &a, const AppSettings &b) {
            a.blurSensitive == b.blurSensitive &&
            a.blurStrength == b.blurStrength &&
            a.blurGridMode == b.blurGridMode &&
+           a.hideSidebarInViewer == b.hideSidebarInViewer &&
            a.gridScrollRows == b.gridScrollRows &&
            a.videoMuted == b.videoMuted &&
            a.videoLoop == b.videoLoop && a.videoPitch == b.videoPitch &&

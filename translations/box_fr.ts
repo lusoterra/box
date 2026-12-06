@@ -1961,7 +1961,7 @@ Seules les entrées favorites sont retirées ; les fichiers téléchargés reste
     <message>
         <location filename="../src/ui/mainwindow.cpp" line="1794"/>
         <location filename="../src/ui/mainwindow_downloads.cpp" line="465"/>
-        <location filename="../src/ui/mainwindow_viewer.cpp" line="364"/>
+        <location filename="../src/ui/mainwindow_viewer.cpp" line="372"/>
         <source>Deleted %1</source>
         <translation>%1 supprimé</translation>
     </message>
@@ -3097,7 +3097,7 @@ Continuer reprend la file (les fichiers déjà terminés sont ignorés). Supprim
     </message>
     <message>
         <location filename="../src/ui/mainwindow_gridmenu.cpp" line="239"/>
-        <location filename="../src/ui/mainwindow_viewer.cpp" line="374"/>
+        <location filename="../src/ui/mainwindow_viewer.cpp" line="382"/>
         <source>Unfavourite</source>
         <translation>Retirer des favoris</translation>
     </message>
@@ -3127,7 +3127,7 @@ Vos paramètres suppriment aussi leurs fichiers téléchargés.</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_gridmenu.cpp" line="306"/>
-        <location filename="../src/ui/mainwindow_viewer.cpp" line="374"/>
+        <location filename="../src/ui/mainwindow_viewer.cpp" line="382"/>
         <source>Favourite</source>
         <translation>Ajouter aux favoris</translation>
     </message>
@@ -3138,13 +3138,13 @@ Vos paramètres suppriment aussi leurs fichiers téléchargés.</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_gridmenu.cpp" line="333"/>
-        <location filename="../src/ui/mainwindow_viewer.cpp" line="345"/>
+        <location filename="../src/ui/mainwindow_viewer.cpp" line="353"/>
         <source>Download</source>
         <translation>Télécharger</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_gridmenu.cpp" line="366"/>
-        <location filename="../src/ui/mainwindow_viewer.cpp" line="266"/>
+        <location filename="../src/ui/mainwindow_viewer.cpp" line="274"/>
         <source>Copy post link</source>
         <translation>Copier le lien du post</translation>
     </message>
@@ -3155,7 +3155,7 @@ Vos paramètres suppriment aussi leurs fichiers téléchargés.</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_gridmenu.cpp" line="376"/>
-        <location filename="../src/ui/mainwindow_viewer.cpp" line="274"/>
+        <location filename="../src/ui/mainwindow_viewer.cpp" line="282"/>
         <source>Copy media link</source>
         <translation>Copier le lien du média</translation>
     </message>
@@ -3170,7 +3170,7 @@ Vos paramètres suppriment aussi leurs fichiers téléchargés.</translation>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1448"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1373"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1442"/>
-        <location filename="../src/ui/mainwindow_viewer.cpp" line="286"/>
+        <location filename="../src/ui/mainwindow_viewer.cpp" line="294"/>
         <source>Copy file path</source>
         <translation>Copier le chemin du fichier</translation>
     </message>
@@ -3180,7 +3180,7 @@ Vos paramètres suppriment aussi leurs fichiers téléchargés.</translation>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1453"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1386"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1447"/>
-        <location filename="../src/ui/mainwindow_viewer.cpp" line="295"/>
+        <location filename="../src/ui/mainwindow_viewer.cpp" line="303"/>
         <source>Copy file (clipboard)</source>
         <translation>Copier le fichier (presse-papiers)</translation>
     </message>
@@ -3191,19 +3191,19 @@ Vos paramètres suppriment aussi leurs fichiers téléchargés.</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_gridmenu.cpp" line="415"/>
-        <location filename="../src/ui/mainwindow_viewer.cpp" line="312"/>
+        <location filename="../src/ui/mainwindow_viewer.cpp" line="320"/>
         <source>View metadata…</source>
         <translation>Voir les métadonnées…</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_gridmenu.cpp" line="422"/>
-        <location filename="../src/ui/mainwindow_viewer.cpp" line="317"/>
+        <location filename="../src/ui/mainwindow_viewer.cpp" line="325"/>
         <source>Hydrus tags…</source>
         <translation>Tags Hydrus…</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_gridmenu.cpp" line="424"/>
-        <location filename="../src/ui/mainwindow_viewer.cpp" line="319"/>
+        <location filename="../src/ui/mainwindow_viewer.cpp" line="327"/>
         <source>Read-only: look this file up in Hydrus by content hash</source>
         <translation>Lecture seule : rechercher ce fichier dans Hydrus par hash de contenu</translation>
     </message>
@@ -3213,7 +3213,7 @@ Vos paramètres suppriment aussi leurs fichiers téléchargés.</translation>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1443"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1368"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1437"/>
-        <location filename="../src/ui/mainwindow_viewer.cpp" line="334"/>
+        <location filename="../src/ui/mainwindow_viewer.cpp" line="342"/>
         <source>Show in folder</source>
         <translation>Afficher dans le dossier</translation>
     </message>
@@ -3248,7 +3248,7 @@ Vos paramètres suppriment aussi leurs fichiers téléchargés.</translation>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1431"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1356"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1425"/>
-        <location filename="../src/ui/mainwindow_viewer.cpp" line="345"/>
+        <location filename="../src/ui/mainwindow_viewer.cpp" line="353"/>
         <source>Delete from disk…</source>
         <translation>Supprimer du disque…</translation>
     </message>
@@ -3527,19 +3527,19 @@ Vos paramètres suppriment aussi leurs fichiers téléchargés.</translation>
     <message>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1410"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1398"/>
-        <location filename="../src/ui/mainwindow_viewer.cpp" line="247"/>
+        <location filename="../src/ui/mainwindow_viewer.cpp" line="255"/>
         <source>Exit fullscreen</source>
         <translation>Quitter le plein écran</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1410"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1398"/>
-        <location filename="../src/ui/mainwindow_viewer.cpp" line="247"/>
+        <location filename="../src/ui/mainwindow_viewer.cpp" line="255"/>
         <source>Fullscreen</source>
         <translation>Plein écran</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_viewer.cpp" line="261"/>
+        <location filename="../src/ui/mainwindow_viewer.cpp" line="269"/>
         <source>Open post page</source>
         <translation>Ouvrir la page du post</translation>
     </message>
@@ -3548,12 +3548,12 @@ Vos paramètres suppriment aussi leurs fichiers téléchargés.</translation>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1458"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1379"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1452"/>
-        <location filename="../src/ui/mainwindow_viewer.cpp" line="300"/>
+        <location filename="../src/ui/mainwindow_viewer.cpp" line="308"/>
         <source>Open file</source>
         <translation>Ouvrir le fichier</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_viewer.cpp" line="327"/>
+        <location filename="../src/ui/mainwindow_viewer.cpp" line="335"/>
         <source>Refresh notes</source>
         <translation>Actualiser les notes</translation>
     </message>
@@ -4664,7 +4664,7 @@ Ouvrir %1 avec l&apos;application par défaut du système ?</translation>
         <location filename="../src/ui/prefsdlg.cpp" line="1684"/>
         <location filename="../src/ui/prefsdlg.cpp" line="1704"/>
         <location filename="../src/ui/prefsdlg.cpp" line="2344"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="2398"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2408"/>
         <source>Browse…</source>
         <translation>Parcourir…</translation>
     </message>
@@ -4817,7 +4817,7 @@ Ouvrir %1 avec l&apos;application par défaut du système ?</translation>
         <location filename="../src/ui/prefsdlg.cpp" line="1099"/>
         <location filename="../src/ui/prefsdlg.cpp" line="1211"/>
         <location filename="../src/ui/prefsdlg.cpp" line="1833"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="2416"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2426"/>
         <source>Remove</source>
         <translation>Retirer</translation>
     </message>
@@ -6334,214 +6334,224 @@ Continuer ?</translation>
     </message>
     <message>
         <location filename="../src/ui/prefsdlg.cpp" line="2386"/>
+        <source>Hide the global tag sidebar inside a post</source>
+        <translation>Masquer la barre latérale globale des étiquettes dans une publication</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/prefsdlg.cpp" line="2389"/>
+        <source>When a post is open, collapse the left tag sidebar so the viewer&apos;s right-hand post metadata gets the space. On by default; the grid gets it back on Back.</source>
+        <translation>Quand une publication est ouverte, replie la barre latérale gauche pour que les métadonnées de la publication à droite disposent de l&apos;espace. Activé par défaut ; la grille la retrouve au retour.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/prefsdlg.cpp" line="2396"/>
         <source>Show local folder browser in the quick + menu</source>
         <translation>Afficher le navigateur de dossiers locaux dans le menu + rapide</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2389"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2399"/>
         <source>Adds an &quot;Open folder…&quot; entry next to Home/Favourites/Downloads in the tab-bar + menu.</source>
         <translation>Ajoute une entrée « Ouvrir le dossier… » à côté de Accueil/Favoris/Téléchargements dans le menu + de la barre d&apos;onglets.</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2397"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2407"/>
         <source>Default: マニフェスト.jpg (pick a file to override)</source>
         <translation>Par défaut : マニフェスト.jpg (choisissez un fichier pour remplacer)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2401"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="2407"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2411"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2417"/>
         <source>Home mascot</source>
         <translation>Mascotte d&apos;accueil</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2402"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2412"/>
         <source>Images (*.png *.jpg *.jpeg *.webp *.gif);;All files (*)</source>
         <translation>Images (*.png *.jpg *.jpeg *.webp *.gif);;Tous les fichiers (*)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2408"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2418"/>
         <source>Only pictures can be used as the home mascot (still or animated, no videos).</source>
         <translation>Seules des images peuvent servir de mascotte d&apos;accueil (fixes ou animées, pas de vidéos).</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2417"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2427"/>
         <source>Hide the mascot, including the default</source>
         <translation>Masquer la mascotte, y compris celle par défaut</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2423"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2433"/>
         <source>Reset to default</source>
         <translation>Réinitialiser aux valeurs par défaut</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2424"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2434"/>
         <source>Use the shipped マニフェスト.jpg again</source>
         <translation>Réutiliser le マニフェスト.jpg d&apos;origine</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2435"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2445"/>
         <source>Home mascot:</source>
         <translation>Mascotte d&apos;accueil :</translation>
     </message>
     <message>
         <location filename="../src/ui/prefsdlg.cpp" line="1799"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="2445"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2455"/>
         <source>%1%</source>
         <translation>%1 %</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2451"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2461"/>
         <source>Mascot opacity:</source>
         <translation>Opacité de la mascotte :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2454"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2464"/>
         <source> px</source>
         <translation> px</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2457"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2467"/>
         <source>Padding between the mascot and the window corner</source>
         <translation>Espacement entre la mascotte et le coin de la fenêtre</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2460"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2470"/>
         <source>Mascot margin:</source>
         <translation>Marge de la mascotte :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2464"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2474"/>
         <source>Grid</source>
         <translation>Grille</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2468"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2478"/>
         <source>Square 1:1</source>
         <translation>Carré 1:1</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2469"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2479"/>
         <source>Classic 5:4</source>
         <translation>Classique 5:4</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2470"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2480"/>
         <source>Standard 4:3</source>
         <translation>Standard 4:3</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2471"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2481"/>
         <source>Photo 3:2</source>
         <translation>Photo 3:2</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2472"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2482"/>
         <source>Wide 16:9</source>
         <translation>Large 16:9</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2473"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2483"/>
         <source>Ultrawide 21:9</source>
         <translation>Ultralarge 21:9</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2474"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2484"/>
         <source>Portrait 4:5</source>
         <translation>Portrait 4:5</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2475"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2485"/>
         <source>Portrait 2:3</source>
         <translation>Portrait 2:3</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2476"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2486"/>
         <source>Portrait 3:4</source>
         <translation>Portrait 3:4</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2477"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2487"/>
         <source>Tall 9:16</source>
         <translation>Vertical 9:16</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2490"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2500"/>
         <source>Custom %1:%2</source>
         <translation>Personnalisé %1:%2</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2495"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2505"/>
         <source>Thumbnail ratio:</source>
         <translation>Ratio des miniatures :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2581"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2591"/>
         <source>Apply the current changes</source>
         <translation>Appliquer les modifications en cours</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2507"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2517"/>
         <source>Explicit detection</source>
         <translation>Détection explicite</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2509"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2519"/>
         <source>Non-explicit posts carrying any of these tags are shown as explicit (in memory only, files untouched).</source>
         <translation>Les posts non explicites portant l&apos;un de ces tags sont affichés comme explicites (en mémoire uniquement, fichiers intacts).</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2521"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2531"/>
         <source>Restore defaults</source>
         <translation>Restaurer les défauts</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2532"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2542"/>
         <source>%1 tags (one per line)</source>
         <translation>%1 tags (un par ligne)</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2539"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2549"/>
         <source>Video playback</source>
         <translation>Lecture vidéo</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2541"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2551"/>
         <source>Mute videos by default</source>
         <translation>Couper le son des vidéos par défaut</translation>
     </message>
     <message>
         <location filename="../src/ui/prefsdlg.cpp" line="371"/>
-        <location filename="../src/ui/prefsdlg.cpp" line="2542"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2552"/>
         <source>Loop videos</source>
         <translation>Lire les vidéos en boucle</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2500"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2510"/>
         <source> rows</source>
         <translation> lignes</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2502"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2512"/>
         <source>Grid rows per mouse-wheel notch</source>
         <translation>Lignes de grille par clic de molette</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2503"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2513"/>
         <source>Scroll speed:</source>
         <translation>Vitesse de défilement :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2546"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2556"/>
         <source>Default volume:</source>
         <translation>Volume par défaut :</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2557"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2567"/>
         <source>Viewer</source>
         <translation>Visionneuse</translation>
     </message>
     <message>
-        <location filename="../src/ui/prefsdlg.cpp" line="2561"/>
+        <location filename="../src/ui/prefsdlg.cpp" line="2571"/>
         <source>%1 px longest side</source>
         <translation>%1 px côté le plus long</translation>
     </message>
@@ -6793,17 +6803,17 @@ Cookies envoyés : %1</translation>
         <translation>Impossible de déplacer la copie à destination</translation>
     </message>
     <message>
-        <location filename="../src/library/settingsexport.cpp" line="312"/>
+        <location filename="../src/library/settingsexport.cpp" line="313"/>
         <source>Not a box settings backup</source>
         <translation>Ce n&apos;est pas une sauvegarde des paramètres de box</translation>
     </message>
     <message>
-        <location filename="../src/library/settingsexport.cpp" line="314"/>
+        <location filename="../src/library/settingsexport.cpp" line="315"/>
         <source>Unsupported backup format</source>
         <translation>Format de sauvegarde non pris en charge</translation>
     </message>
     <message>
-        <location filename="../src/library/settingsexport.cpp" line="316"/>
+        <location filename="../src/library/settingsexport.cpp" line="317"/>
         <source>Internal error</source>
         <translation>Erreur interne</translation>
     </message>
@@ -7983,7 +7993,7 @@ Analysé en lecture seule ; rien n&apos;est écrit.</translation>
     </message>
     <message>
         <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1144"/>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1629"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1631"/>
         <source>Cannot play this video</source>
         <translation>Impossible de lire cette vidéo</translation>
     </message>
@@ -7998,43 +8008,43 @@ Analysé en lecture seule ; rien n&apos;est écrit.</translation>
         <translation>Échec du média</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1473"/>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1565"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1475"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1567"/>
         <source>downloading video…</source>
         <translation>téléchargement de la vidéo…</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1545"/>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1739"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1547"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1741"/>
         <source>downloading video… %1 / %2 (%3%)</source>
         <translation>téléchargement de la vidéo… %1 / %2 (%3%)</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1548"/>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1742"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1550"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1744"/>
         <source>downloading video… %1</source>
         <translation>téléchargement de la vidéo… %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1602"/>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1606"/>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1809"/>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1812"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1604"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1608"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1811"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1814"/>
         <source>video unavailable</source>
         <translation>vidéo indisponible</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1629"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1631"/>
         <source>Video error: %1</source>
         <translation>Erreur vidéo : %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1754"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1756"/>
         <source>streaming while downloading… %1 / %2 (%3%)</source>
         <translation>streaming pendant le téléchargement… %1 / %2 (%3%)</translation>
     </message>
     <message>
-        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1757"/>
+        <location filename="../src/ui/viewerpage_mediaviews.cpp" line="1759"/>
         <source>streaming while downloading… %1</source>
         <translation>streaming pendant le téléchargement… %1</translation>
     </message>

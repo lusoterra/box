@@ -1455,6 +1455,42 @@ private slots:
         QCOMPARE(render(), normal);
     }
 
+    // The default Appearance switch hides the global tag sidebar on the
+    // viewer page and restores it on Back to grid.
+    void viewerHidesGlobalSidebar() {
+        QTemporaryDir xdg;
+        QVERIFY(xdg.isValid());
+        qputenv("XDG_CONFIG_HOME", xdg.filePath("config").toUtf8());
+        qputenv("XDG_DATA_HOME", xdg.filePath("data").toUtf8());
+        qputenv("XDG_CACHE_HOME", xdg.filePath("cache").toUtf8());
+        bool ok = false;
+        const QString root = makeArchive(1, ok);
+        QVERIFY(ok);
+        MainWindow w(root, true);
+        w.show();
+        GridView *grid = w.findChild<GridView *>();
+        auto *viewer = w.findChild<ViewerPage *>();
+        auto *sidebar = w.findChild<QWidget *>(QStringLiteral("tag-sidebar"));
+        QVERIFY(grid);
+        QVERIFY(viewer);
+        QVERIFY(sidebar);
+        bool filled = false;
+        for (int i = 0; i < 200 && !filled; ++i) {
+            QTest::qWait(20);
+            filled = rowCount(grid) >= 1;
+        }
+        QVERIFY(filled);
+        QVERIFY(sidebar->isVisible());
+        QVERIFY(QMetaObject::invokeMethod(
+            &w, "onGridActivated", Qt::DirectConnection,
+            Q_ARG(QModelIndex, grid->model()->index(0, 0))));
+        QTRY_VERIFY(viewer->isVisible());
+        QVERIFY(!sidebar->isVisible());
+        QVERIFY(QMetaObject::invokeMethod(&w, "backToGrid",
+                                          Qt::DirectConnection));
+        QTRY_VERIFY(sidebar->isVisible());
+    }
+
     void viewerSpoilerBlur() {
         ImageView view;
         view.resize(220, 220);

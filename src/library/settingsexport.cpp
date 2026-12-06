@@ -232,6 +232,7 @@ QJsonObject exportJson(const AppSettings &s, const QVector<Post> &favs) {
     o[QStringLiteral("cache")] = cache;
     o[QStringLiteral("tabsDefault")] = s.tabsDefault;
     o[QStringLiteral("homeHiddenButtons")] = strList(s.homeHiddenButtons);
+    o[QStringLiteral("hideSidebarInViewer")] = s.hideSidebarInViewer;
     QJsonObject blur;
     blur[QStringLiteral("enabled")] = s.blurMature;
     blur[QStringLiteral("explicit")] = s.blurExplicit;
@@ -437,6 +438,9 @@ bool importJson(const QJsonObject &o, AppSettings *s, QVector<Post> *favs,
     if (o.contains(QStringLiteral("homeHiddenButtons")))
         s->homeHiddenButtons =
             strList(o.value(QStringLiteral("homeHiddenButtons")));
+    if (o.contains(QStringLiteral("hideSidebarInViewer")))
+        s->hideSidebarInViewer =
+            o.value(QStringLiteral("hideSidebarInViewer")).toBool();
     const QJsonObject blur = o.value(QStringLiteral("blur")).toObject();
     if (blur.contains(QStringLiteral("enabled")))
         s->blurMature = blur.value(QStringLiteral("enabled")).toBool();
