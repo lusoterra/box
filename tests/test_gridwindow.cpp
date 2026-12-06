@@ -1410,6 +1410,73 @@ private slots:
         QVERIFY(genaiHome->isHidden());
     }
 
+    // The grid spoiler actually changes the painted card, and revealing
+    // the card's key restores the original paint.
+    void gallerySpoilerPaint() {
+        QStandardItemModel model;
+        auto *item = new QStandardItem(QStringLiteral("post.png"));
+        QImage thumb(64, 64, QImage::Format_RGB32);
+        for (int y = 0; y < 64; ++y) {
+            for (int x = 0; x < 64; ++x)
+                thumb.setPixelColor(x, y, (x / 8 + y / 8) % 2
+                                               ? QColor(230, 80, 80)
+                                               : QColor(80, 120, 230));
+        }
+        item->setData(QPixmap::fromImage(thumb), Qt::DecorationRole);
+        item->setData(QStringLiteral("explicit"), Qt::UserRole + 1);
+        item->setData(QStringLiteral("key1"), Qt::UserRole + 4);
+        item->setData(QStringLiteral("+1"), Qt::UserRole + 3);
+        item->setData(QStringLiteral("#1"), Qt::UserRole + 6);
+        model.appendRow(item);
+        const QModelIndex idx = model.index(0, 0);
+
+        GalleryDelegate delegate;
+        QStyleOptionViewItem opt;
+        opt.rect = QRect(0, 0, 210, 210);
+        opt.state = QStyle::State_Enabled;
+        auto render = [&] {
+            QImage out(220, 220, QImage::Format_ARGB32_Premultiplied);
+            out.fill(Qt::transparent);
+            QPainter p(&out);
+            delegate.paint(&p, opt, idx);
+            p.end();
+            return out;
+        };
+
+        QSet<QString> revealed;
+        delegate.setSpoiler(false, true, false, 60, &revealed);
+        const QImage normal = render();
+        delegate.setSpoiler(true, true, false, 60, &revealed);
+        const QImage blurred = render();
+        QVERIFY(blurred != normal);
+
+        revealed.insert(QStringLiteral("key1"));
+        delegate.setSpoiler(true, true, false, 60, &revealed);
+        QCOMPARE(render(), normal);
+    }
+
+    void viewerSpoilerBlur() {
+        ImageView view;
+        view.resize(220, 220);
+        QImage img(80, 80, QImage::Format_RGB32);
+        for (int y = 0; y < 80; ++y) {
+            for (int x = 0; x < 80; ++x)
+                img.setPixelColor(x, y, (x / 10 + y / 10) % 2
+                                            ? QColor(230, 80, 80)
+                                            : QColor(80, 120, 230));
+        }
+        view.setImage(img);
+        auto render = [&] { return view.grab().toImage(); };
+        const QImage normal = render();
+        view.setSpoiler(true, 60);
+        QTest::qWait(20);
+        const QImage blurred = render();
+        QVERIFY(blurred != normal);
+        view.setSpoiler(false, 0);
+        QTest::qWait(20);
+        QCOMPARE(render(), normal);
+    }
+
     // GenAI import pipeline: parse -> auto-approve (review off) -> copy
     // into <data>/genai/<sha>.png + sidecar -> genai.db row -> grid.
     void genaiImportCopiesApprovedFile() {

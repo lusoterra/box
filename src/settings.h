@@ -257,6 +257,13 @@ struct AppSettings {
     // Brick/staggered grid rows (odd columns shifted down half a card).
     // Off by default.
     bool gridStaggered = false;
+    // Mature-content spoiler: blur + dim explicit/sensitive posts until
+    // revealed. Strength 0-100 drives blur radius and dim alpha.
+    bool blurMature = false;
+    bool blurExplicit = true;
+    bool blurSensitive = false;
+    int blurStrength = 60;
+    QString blurGridMode = QStringLiteral("click"); // click | hover
     // Grid rows per wheel notch (scroll-speed setting, 0.5-3.0).
     // Fractional ticks accumulate, so high-res wheels stay smooth.
     double gridScrollRows = 0.5;
@@ -521,6 +528,11 @@ inline bool operator==(const AppSettings &a, const AppSettings &b) {
            a.aspectNum == b.aspectNum && a.aspectDen == b.aspectDen &&
            a.gridBoxW == b.gridBoxW && a.gridSnap == b.gridSnap &&
            a.gridStaggered == b.gridStaggered &&
+           a.blurMature == b.blurMature &&
+           a.blurExplicit == b.blurExplicit &&
+           a.blurSensitive == b.blurSensitive &&
+           a.blurStrength == b.blurStrength &&
+           a.blurGridMode == b.blurGridMode &&
            a.gridScrollRows == b.gridScrollRows &&
            a.videoMuted == b.videoMuted &&
            a.videoLoop == b.videoLoop && a.videoPitch == b.videoPitch &&

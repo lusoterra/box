@@ -22,10 +22,10 @@ void ViewerPage::step(int d) {
             emit pastEnd(); // infinite scroll may have more
         return;
     }
-    showRow(n);
+    showRow(n, true);
 }
 
-void ViewerPage::showRow(int row) {
+void ViewerPage::showRow(int row, bool fromNavigation) {
     if (row < 0 || row >= m_posts.size() || m_posts.isEmpty())
         return;
     // Stop previous media + drop any in-flight remote fetch. The player
@@ -47,6 +47,11 @@ void ViewerPage::showRow(int row) {
         m_metaBusy->setVisible(false);
     showNote({});
     m_row = row;
+    // Opening a post is the reveal gesture; stepping to another mature
+    // post blurs it again until it is clicked.
+    m_spoilerRevealed =
+        !(fromNavigation && spoilerRating(m_posts.at(row).rating));
+    applySpoilerToMedia();
     // Downloaded copy (absFile or the shell's DB index): its sidecar may
     // carry the notes, so local/db-linked rows open offline-first.
     loadSidecarNotes();

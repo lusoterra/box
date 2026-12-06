@@ -16,6 +16,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QFrame>
+#include <QGraphicsBlurEffect>
 #include <QGraphicsEllipseItem>
 #include <QGraphicsRectItem>
 #include <QGraphicsScene>
@@ -156,9 +157,41 @@ void ImageView::setImage(const QImage &img, bool applyNotes) {
         return;
     m_item = m_scene->addPixmap(QPixmap::fromImage(img));
     m_scene->setSceneRect(m_item->boundingRect());
+    applySpoiler();
     if (applyNotes)
         applyPendingNotes();
     fit();
+}
+
+void ImageView::setSpoiler(bool on, int strength) {
+    m_spoiler = on;
+    m_spoilerStrength = qBound(0, strength, 100);
+    applySpoiler();
+}
+
+void ImageView::applySpoiler() {
+    const bool blur = m_spoiler && m_spoilerStrength > 0;
+    if (m_item) {
+        if (blur) {
+            auto *effect =
+                qobject_cast<QGraphicsBlurEffect *>(m_item->graphicsEffect());
+            if (!effect) {
+                effect = new QGraphicsBlurEffect();
+                m_item->setGraphicsEffect(effect);
+            }
+            effect->setBlurHints(QGraphicsBlurEffect::PerformanceHint);
+            effect->setBlurRadius(2.0 + m_spoilerStrength * 0.22);
+        } else if (m_item->graphicsEffect()) {
+            m_item->setGraphicsEffect(nullptr); // deletes the effect
+        }
+    }
+    setForegroundBrush(blur ? QBrush(QColor(0, 0, 0,
+                                            (m_spoilerStrength * 160) / 100))
+                            : QBrush());
+    for (QGraphicsRectItem *box : m_noteBoxes)
+        box->setVisible(!blur && m_notesVisible);
+    if (!blur)
+        applyPendingNotes();
 }
 
 QPixmap ImageView::currentPixmap() const {
@@ -176,7 +209,7 @@ void ImageView::setNotesVisible(bool visible) {
     if (m_notesVisible == visible)
         return;
     m_notesVisible = visible;
-    if (visible) {
+    if (visible && !m_spoiler) {
         applyPendingNotes(); // rebuilds from the stored notes
         return;
     }
@@ -187,7 +220,7 @@ void ImageView::setNotesVisible(bool visible) {
 void ImageView::applyPendingNotes() {
     qDeleteAll(m_noteBoxes);
     m_noteBoxes.clear();
-    if (!m_item || !m_notesVisible || m_notes.isEmpty() ||
+    if (!m_item || !m_notesVisible || m_spoiler || m_notes.isEmpty() ||
         !m_refSize.isValid() || m_refSize.width() <= 0 ||
         m_refSize.height() <= 0)
         return;
@@ -280,6 +313,12 @@ void ImageView::contextMenuEvent(QContextMenuEvent *e) {
 }
 
 void ImageView::mousePressEvent(QMouseEvent *e) {
+    if (e->button() == Qt::LeftButton && m_spoiler &&
+        m_spoilerStrength > 0) {
+        emit spoilerRevealRequested();
+        e->accept();
+        return;
+    }
     if (e->button() == Qt::LeftButton) {
         const QPointF scenePos = mapToScene(e->pos());
         // itemAt may land on the hover dot (child of a box); walk up to the
@@ -387,12 +426,40 @@ void GifView::setFile(const QString &path) {
     m_movie->start();
 }
 
+void GifView::setSpoiler(bool on, int strength) {
+    m_spoiler = on;
+    m_spoilerStrength = qBound(0, strength, 100);
+    applySpoiler();
+}
+
+void GifView::applySpoiler() {
+    const bool blur = m_spoiler && m_spoilerStrength > 0;
+    if (m_item) {
+        if (blur) {
+            auto *effect =
+                qobject_cast<QGraphicsBlurEffect *>(m_item->graphicsEffect());
+            if (!effect) {
+                effect = new QGraphicsBlurEffect();
+                m_item->setGraphicsEffect(effect);
+            }
+            effect->setBlurHints(QGraphicsBlurEffect::PerformanceHint);
+            effect->setBlurRadius(2.0 + m_spoilerStrength * 0.22);
+        } else if (m_item->graphicsEffect()) {
+            m_item->setGraphicsEffect(nullptr);
+        }
+    }
+    setForegroundBrush(blur ? QBrush(QColor(0, 0, 0,
+                                            (m_spoilerStrength * 160) / 100))
+                            : QBrush());
+}
+
 void GifView::applyFrame(const QPixmap &pm) {
     if (pm.isNull())
         return;
     if (!m_item) {
         m_item = m_scene->addPixmap(pm);
         m_scene->setSceneRect(m_item->boundingRect());
+        applySpoiler();
         fit();
         return;
     }
@@ -483,6 +550,7 @@ void GifView::setPlaceholder(const QPixmap &pm) {
         return;
     m_item = m_scene->addPixmap(pm);
     m_scene->setSceneRect(m_item->boundingRect());
+    applySpoiler();
     fit();
 }
 
@@ -566,6 +634,12 @@ void GifView::contextMenuEvent(QContextMenuEvent *e) {
 }
 
 void GifView::mousePressEvent(QMouseEvent *e) {
+    if (e->button() == Qt::LeftButton && m_spoiler &&
+        m_spoilerStrength > 0) {
+        emit spoilerRevealRequested();
+        e->accept();
+        return;
+    }
     if (e->button() == Qt::LeftButton && m_fitted && !m_dragUrl.isEmpty() &&
         (QApplication::keyboardModifiers() & Qt::ShiftModifier)) {
         m_dragPress = e->pos();
@@ -760,7 +834,40 @@ void VideoView::contextMenuEvent(QContextMenuEvent *e) {
     e->accept();
 }
 
+void VideoView::setSpoiler(bool on, int strength) {
+    m_spoiler = on;
+    m_spoilerStrength = qBound(0, strength, 100);
+    applySpoiler();
+}
+
+void VideoView::applySpoiler() {
+    const bool blur = m_spoiler && m_spoilerStrength > 0;
+    if (m_item) {
+        if (blur) {
+            auto *effect =
+                qobject_cast<QGraphicsBlurEffect *>(m_item->graphicsEffect());
+            if (!effect) {
+                effect = new QGraphicsBlurEffect();
+                m_item->setGraphicsEffect(effect);
+            }
+            effect->setBlurHints(QGraphicsBlurEffect::PerformanceHint);
+            effect->setBlurRadius(2.0 + m_spoilerStrength * 0.22);
+        } else if (m_item->graphicsEffect()) {
+            m_item->setGraphicsEffect(nullptr);
+        }
+    }
+    setForegroundBrush(blur ? QBrush(QColor(0, 0, 0,
+                                            (m_spoilerStrength * 160) / 100))
+                            : QBrush());
+}
+
 void VideoView::mousePressEvent(QMouseEvent *e) {
+    if (e->button() == Qt::LeftButton && m_spoiler &&
+        m_spoilerStrength > 0) {
+        emit spoilerRevealRequested();
+        e->accept();
+        return;
+    }
     if (e->button() == Qt::LeftButton && m_fitted && !m_dragUrl.isEmpty() &&
         (QApplication::keyboardModifiers() & Qt::ShiftModifier)) {
         m_dragPress = e->pos();
@@ -848,6 +955,8 @@ VideoPane::VideoPane(QWidget *parent) : QWidget(parent) {
     connect(m_view, &VideoView::contextMenuRequested, this,
             &VideoPane::contextMenuRequested);
     connect(m_view, &VideoView::zoomChanged, this, &VideoPane::zoomChanged);
+    connect(m_view, &VideoView::spoilerRevealRequested, this,
+            &VideoPane::spoilerRevealRequested);
     lay->addWidget(m_view, 1);
     m_player = new QMediaPlayer(this);
     m_audio = new QAudioOutput(this);
@@ -1216,6 +1325,8 @@ bool VideoPane::eventFilter(QObject *watched, QEvent *e) {
     if (watched == m_view->viewport() &&
         e->type() == QEvent::MouseButtonPress &&
         static_cast<QMouseEvent *>(e)->button() == Qt::LeftButton) {
+        if (m_view->spoilerActive())
+            return false; // the media view consumes it to reveal
         m_pressPos = static_cast<QMouseEvent *>(e)->position().toPoint();
         m_pressed = true;
         return false; // let ScrollHandDrag see it too
@@ -1250,6 +1361,11 @@ void VideoPane::setDefaults(bool muted, bool loop, int volume, bool pitch) {
 
 void VideoPane::restoreLoopSetting() {
     m_player->setLoops(m_loop ? QMediaPlayer::Infinite : 1);
+}
+
+void VideoPane::setSpoiler(bool on, int strength) {
+    if (m_view)
+        m_view->setSpoiler(on, strength);
 }
 
 void VideoPane::setRate(double rate) {

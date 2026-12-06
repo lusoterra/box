@@ -132,6 +132,40 @@ void MainWindow::refreshFavicons() {
     statusBar()->showMessage(tr("Refreshing favicons…"), 4000);
 }
 
+bool MainWindow::spoilerRating(const QString &rating) const {
+    if (!m_settings.blurMature || m_settings.blurStrength <= 0)
+        return false;
+    const QString r = rating.toLower();
+    if (r == QStringLiteral("explicit"))
+        return m_settings.blurExplicit;
+    if (r == QStringLiteral("sensitive"))
+        return m_settings.blurSensitive;
+    return false;
+}
+
+void MainWindow::revealGridSpoiler(const QModelIndex &index) {
+    if (!index.isValid() || !m_grid || !spoilerRating(
+                                   index.data(Qt::UserRole + 1).toString()))
+        return;
+    const QString key = index.data(Qt::UserRole + 4).toString();
+    if (key.isEmpty() || m_spoilerRevealed.contains(key))
+        return;
+    m_spoilerRevealed.insert(key);
+    m_grid->viewport()->update(m_grid->visualRect(index));
+}
+
+void MainWindow::applySpoilerSettings() {
+    if (m_delegate)
+        m_delegate->setSpoiler(m_settings.blurMature, m_settings.blurExplicit,
+                               m_settings.blurSensitive, m_settings.blurStrength,
+                               &m_spoilerRevealed);
+    if (m_viewer)
+        m_viewer->setSpoiler(m_settings.blurMature, m_settings.blurExplicit,
+                             m_settings.blurSensitive, m_settings.blurStrength);
+    if (m_grid)
+        m_grid->viewport()->update();
+}
+
 void MainWindow::updateHomeButtons() {
     if (!m_welcome)
         return;

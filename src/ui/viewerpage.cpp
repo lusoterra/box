@@ -56,6 +56,12 @@ ViewerPage::ViewerPage(QWidget *parent) : QWidget(parent) {
     m_video = new VideoPane(this);
     connect(m_video, &VideoPane::mediaFailed, this,
             &ViewerPage::mediaFailed); // straight relay to the shell
+    connect(m_image, &ImageView::spoilerRevealRequested, this,
+            &ViewerPage::revealCurrentSpoiler);
+    connect(m_gif, &GifView::spoilerRevealRequested, this,
+            &ViewerPage::revealCurrentSpoiler);
+    connect(m_video, &VideoPane::spoilerRevealRequested, this,
+            &ViewerPage::revealCurrentSpoiler);
     connect(m_image, &ImageView::fullscreenToggleRequested, this,
             &ViewerPage::fullscreenToggleRequested);
     connect(m_gif, &GifView::fullscreenToggleRequested, this,

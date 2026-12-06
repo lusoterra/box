@@ -49,6 +49,11 @@ AppSettings sampleSettings() {
     s.genaiReviewImport = false;
     s.homeHiddenButtons = {QStringLiteral("downloads"),
                            QStringLiteral("statistics")};
+    s.blurMature = true;
+    s.blurExplicit = false;
+    s.blurSensitive = true;
+    s.blurStrength = 42;
+    s.blurGridMode = QStringLiteral("hover");
     return s;
 }
 Post sampleFav() {
@@ -110,6 +115,11 @@ private slots:
         QVERIFY(!back.genaiUseVocabulary);
         QVERIFY(!back.genaiReviewImport);
         QCOMPARE(back.homeHiddenButtons, sampleSettings().homeHiddenButtons);
+        QVERIFY(back.blurMature);
+        QVERIFY(!back.blurExplicit);
+        QVERIFY(back.blurSensitive);
+        QCOMPARE(back.blurStrength, 42);
+        QCOMPARE(back.blurGridMode, QStringLiteral("hover"));
         QCOMPARE(favs.size(), 1);
         QCOMPARE(favs.first().id, 4242LL);
         QCOMPARE(favs.first().siteName, QStringLiteral("Danbooru"));

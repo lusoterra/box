@@ -244,6 +244,30 @@ private slots:
         QCOMPARE(back.lastPlace.sort, QStringLiteral("score-desc"));
     }
 
+    void blurSpoilerRoundTrip() {
+        AppSettings s = loadSettings();
+        s.blurMature = true;
+        s.blurExplicit = false;
+        s.blurSensitive = true;
+        s.blurStrength = 35;
+        s.blurGridMode = QStringLiteral("hover");
+        saveSettings(s);
+        const AppSettings back = loadSettings();
+        QVERIFY(back.blurMature);
+        QVERIFY(!back.blurExplicit);
+        QVERIFY(back.blurSensitive);
+        QCOMPARE(back.blurStrength, 35);
+        QCOMPARE(back.blurGridMode, QStringLiteral("hover"));
+
+        QSettings c(settingsFilePath(), QSettings::IniFormat);
+        c.setValue(QStringLiteral("blur/gridMode"), QStringLiteral("nonsense"));
+        c.setValue(QStringLiteral("blur/strength"), 500);
+        c.sync();
+        const AppSettings clamped = loadSettings();
+        QCOMPARE(clamped.blurGridMode, QStringLiteral("click"));
+        QCOMPARE(clamped.blurStrength, 100);
+    }
+
     void legacyShareFolderMigrates() {
         QSettings c(settingsFilePath(), QSettings::IniFormat);
         c.remove(QStringLiteral("share/folders"));

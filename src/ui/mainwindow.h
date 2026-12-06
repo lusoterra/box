@@ -161,6 +161,16 @@ public:
         m_loadStates = states;
     }
     void setSpinAngle(int deg) { m_spinAngle = deg; }
+    // Mature-content spoiler. `revealed` is owned by MainWindow and keyed
+    // by the model's stable card key (UserRole+4).
+    void setSpoiler(bool enabled, bool explicitOn, bool sensitiveOn,
+                    int strength, const QSet<QString> *revealed) {
+        m_blurEnabled = enabled;
+        m_blurExplicit = explicitOn;
+        m_blurSensitive = sensitiveOn;
+        m_blurStrength = qBound(0, strength, 100);
+        m_revealed = revealed;
+    }
     // Geometry of the filename line under the info card, in viewport
     // coordinates for one item (same math as paint; used for the hover
     // tooltip that shows the untruncated name).
@@ -178,6 +188,11 @@ private:
     bool m_staggered = false;
     const QHash<QString, ThumbLoadState> *m_loadStates = nullptr;
     int m_spinAngle = 0;
+    bool m_blurEnabled = false;
+    bool m_blurExplicit = true;
+    bool m_blurSensitive = false;
+    int m_blurStrength = 60;
+    const QSet<QString> *m_revealed = nullptr;
 };
 
 // Grid with drag-out: drag thumbnails to other applications as file URLs.
@@ -198,9 +213,14 @@ signals:
     // keeps the model size stable, so the scrollbar value cannot change).
     void scrolledPastTop();
     void scrolledPastBottom();
+    // Spoiler interaction: hover reveals in hover mode; the click guard
+    // lets MainWindow consume the first click when click-to-reveal is on.
+    void spoilerHovered(const QModelIndex &index);
+    void spoilerClicked(const QModelIndex &index, bool *consumed);
 
 protected:
     void startDrag(Qt::DropActions supportedActions) override;
+    void mousePressEvent(QMouseEvent *e) override;
     bool viewportEvent(QEvent *e) override;
     void wheelEvent(QWheelEvent *e) override;
     void resizeEvent(QResizeEvent *e) override;
@@ -359,6 +379,9 @@ private slots:
     void startFreshSession(); // close every tab, forget the session, go home
     QString describeLastPlace() const; // short label for the resume button
     void updateHomeButtons(); // home quick actions follow Preferences
+    void applySpoilerSettings();
+    bool spoilerRating(const QString &rating) const;
+    void revealGridSpoiler(const QModelIndex &index);
     void refreshFavTabs(); // re-list the DB into every open fav tab
     // In-place unfavourite: drop these DB identities from every open
     // favourites tab and remove the visible rows without a grid refill.
@@ -812,6 +835,7 @@ private:
     GridView *m_grid = nullptr;
     ViewerPage *m_viewer = nullptr;
     GalleryDelegate *m_delegate = nullptr;
+    QSet<QString> m_spoilerRevealed; // grid card keys revealed this session
     QStandardItemModel *m_model = nullptr;
     ThumbLoader *m_thumbs = nullptr;
     VideoThumbGrabber *m_videoThumbs = nullptr;

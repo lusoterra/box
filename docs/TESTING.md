@@ -118,6 +118,10 @@ the dialog, scans exact copies, and exercises archive + Hydrus deletion
   metadata filter and that no favourite row is created.
   `genaiImportCopiesApprovedFile` imports a synthetic A1111 PNG with
   review off, then checks the copied media, sidecar, DB metadata and tags.
+  `gallerySpoilerPaint` and `viewerSpoilerBlur` prove the blur/dim paint
+  differs from the normal render and that revealing restores it.
+  `homeButtonsAppliedAtBoot` checks the welcome hidden-button list at
+  startup.
 
 ## Ugoira originals
 - `test_ugoira` covers detection, `animation.json` delays, eager unzip

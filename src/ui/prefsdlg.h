@@ -112,6 +112,13 @@ private:
     QCheckBox *m_genaiReviewImport = nullptr;
     QLineEdit *m_genaiDir = nullptr;
     QLineEdit *m_genaiDb = nullptr;
+    QCheckBox *m_blurMature = nullptr;
+    QCheckBox *m_blurExplicit = nullptr;
+    QCheckBox *m_blurSensitive = nullptr;
+    QSlider *m_blurStrength = nullptr;
+    QLabel *m_blurStrengthValue = nullptr;
+    QRadioButton *m_blurClick = nullptr;
+    QRadioButton *m_blurHover = nullptr;
     QComboBox *m_defaultSource = nullptr;
     QLineEdit *m_defaultLocalRoot = nullptr;
     QStackedWidget *m_defaultSourceStack = nullptr;

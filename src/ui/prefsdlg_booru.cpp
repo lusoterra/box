@@ -747,6 +747,18 @@ void PrefsDialog::harvestInto(AppSettings &out) {
         out.genaiDir = m_genaiDir->text().trimmed();
     if (m_genaiDb)
         out.genaiDb = m_genaiDb->text().trimmed();
+    if (m_blurMature)
+        out.blurMature = m_blurMature->isChecked();
+    if (m_blurExplicit)
+        out.blurExplicit = m_blurExplicit->isChecked();
+    if (m_blurSensitive)
+        out.blurSensitive = m_blurSensitive->isChecked();
+    if (m_blurStrength)
+        out.blurStrength = qBound(0, m_blurStrength->value(), 100);
+    if (m_blurHover && m_blurHover->isChecked())
+        out.blurGridMode = QStringLiteral("hover");
+    else if (m_blurClick && m_blurClick->isChecked())
+        out.blurGridMode = QStringLiteral("click");
     if (m_shareBind)
         out.shareBind = m_shareBind->text().trimmed().isEmpty()
                             ? QStringLiteral("0.0.0.0")

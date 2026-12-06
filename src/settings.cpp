@@ -486,6 +486,19 @@ AppSettings loadSettings() {
         c.value(QStringLiteral("grid/snap"), s.gridSnap).toBool();
     s.gridStaggered =
         c.value(QStringLiteral("grid/staggered"), s.gridStaggered).toBool();
+    s.blurMature =
+        c.value(QStringLiteral("blur/enabled"), s.blurMature).toBool();
+    s.blurExplicit =
+        c.value(QStringLiteral("blur/explicit"), s.blurExplicit).toBool();
+    s.blurSensitive =
+        c.value(QStringLiteral("blur/sensitive"), s.blurSensitive).toBool();
+    s.blurStrength =
+        qBound(0, c.value(QStringLiteral("blur/strength"), s.blurStrength).toInt(),
+               100);
+    s.blurGridMode =
+        c.value(QStringLiteral("blur/gridMode"), s.blurGridMode).toString();
+    if (s.blurGridMode != QStringLiteral("hover"))
+        s.blurGridMode = QStringLiteral("click");
     s.gridScrollRows = qBound(
         0.1, c.value(QStringLiteral("grid/scrollRows"), s.gridScrollRows).toDouble(),
         3.0);
@@ -714,6 +727,11 @@ void writeSettingsTo(QSettings &c, const AppSettings &s) {
     c.setValue(QStringLiteral("grid/boxW"), s.gridBoxW);
     c.setValue(QStringLiteral("grid/snap"), s.gridSnap);
     c.setValue(QStringLiteral("grid/staggered"), s.gridStaggered);
+    c.setValue(QStringLiteral("blur/enabled"), s.blurMature);
+    c.setValue(QStringLiteral("blur/explicit"), s.blurExplicit);
+    c.setValue(QStringLiteral("blur/sensitive"), s.blurSensitive);
+    c.setValue(QStringLiteral("blur/strength"), s.blurStrength);
+    c.setValue(QStringLiteral("blur/gridMode"), s.blurGridMode);
     c.setValue(QStringLiteral("grid/scrollRows"), s.gridScrollRows);
     c.setValue(QStringLiteral("viewer/muted"), s.videoMuted);
     c.setValue(QStringLiteral("viewer/loop"), s.videoLoop);

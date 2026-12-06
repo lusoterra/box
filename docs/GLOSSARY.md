@@ -19,6 +19,10 @@
   painted by `GalleryDelegate` (`src/ui/mainwindow.h:67`). Entering a query
   turns each token into a pill (`QueryOr::mergeActiveTokens`): a negated
   token replaces the matching positive pill, an existing pill is a no-op.
+- spoiler = mature-content blur/dim (`blur/*` settings, Preferences →
+  Content). Grid cards reveal on click or hover; viewer navigation blurs
+  a new mature post until it is clicked. It is display-only, never a
+  file/metadata change.
 - favourite tags = starred tags (`fav/tags`, managed in Preferences →
   General or by right-clicking any tag). They lead every suggestion list and
   fill the omnibar dropdown when the box is empty.

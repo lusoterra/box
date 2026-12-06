@@ -14,6 +14,46 @@ void ViewerPage::setPosts(QVector<Post> posts) {
     m_posts = std::move(posts);
 }
 
+bool ViewerPage::spoilerRating(const QString &rating) const {
+    if (!m_spoilerEnabled || m_spoilerStrength <= 0)
+        return false;
+    const QString r = rating.toLower();
+    if (r == QStringLiteral("explicit"))
+        return m_spoilerExplicit;
+    if (r == QStringLiteral("sensitive"))
+        return m_spoilerSensitive;
+    return false;
+}
+
+void ViewerPage::applySpoilerToMedia() {
+    const bool blur =
+        m_spoilerEnabled && !m_spoilerRevealed && hasCurrent() &&
+        spoilerRating(m_posts.at(m_row).rating);
+    const int strength = blur ? m_spoilerStrength : 0;
+    m_image->setSpoiler(blur, strength);
+    m_gif->setSpoiler(blur, strength);
+    m_video->setSpoiler(blur, strength);
+}
+
+void ViewerPage::revealCurrentSpoiler() {
+    if (m_spoilerRevealed)
+        return;
+    m_spoilerRevealed = true;
+    applySpoilerToMedia();
+}
+
+void ViewerPage::setSpoiler(bool enabled, bool explicitOn, bool sensitiveOn,
+                            int strength) {
+    m_spoilerEnabled = enabled;
+    m_spoilerExplicit = explicitOn;
+    m_spoilerSensitive = sensitiveOn;
+    m_spoilerStrength = qBound(0, strength, 100);
+    // A settings change while viewing must not slap a blur over what the
+    // user is already looking at; the next navigation uses the new rule.
+    m_spoilerRevealed = true;
+    applySpoilerToMedia();
+}
+
 void ViewerPage::setPlaybackDefaults(bool muted, bool loop, int volume,
                                      bool pitch) {
     m_video->setDefaults(muted, loop, volume, pitch);

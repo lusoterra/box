@@ -383,10 +383,37 @@ void GalleryDelegate::paint(QPainter *painter, const QStyleOptionViewItem &optio
     const QRect imgR(r.left() + 5, r.top() + 5, r.width() - 10, boxH);
     painter->setClipRect(r);
     if (!pm.isNull()) {
-        const QPixmap scaled =
+        QPixmap scaled =
             pm.scaled(imgR.size(), Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
-        painter->drawPixmap(imgR.center().x() - scaled.width() / 2,
-                            imgR.center().y() - scaled.height() / 2, scaled);
+        const QString rating = index.data(Qt::UserRole + 1).toString().toLower();
+        const QString key = index.data(Qt::UserRole + 4).toString();
+        const bool wantBlur =
+            m_blurEnabled && m_blurStrength > 0 &&
+            ((rating == QStringLiteral("explicit") && m_blurExplicit) ||
+             (rating == QStringLiteral("sensitive") && m_blurSensitive)) &&
+            !(m_revealed && m_revealed->contains(key));
+        if (wantBlur) {
+            // Cheap grid blur: shrink/expand with smooth scaling. A real
+            // blur effect per card is too costly while scrolling.
+            const int factor = 1 + m_blurStrength / 8;
+            if (factor > 1) {
+                scaled = scaled.scaled(qMax(1, scaled.width() / factor),
+                                       qMax(1, scaled.height() / factor),
+                                       Qt::IgnoreAspectRatio,
+                                       Qt::SmoothTransformation)
+                             .scaled(scaled.size(), Qt::IgnoreAspectRatio,
+                                     Qt::SmoothTransformation);
+            }
+            painter->drawPixmap(imgR.center().x() - scaled.width() / 2,
+                                imgR.center().y() - scaled.height() / 2,
+                                scaled);
+            painter->fillRect(imgR, QColor(0, 0, 0,
+                                           (m_blurStrength * 160) / 100));
+        } else {
+            painter->drawPixmap(imgR.center().x() - scaled.width() / 2,
+                                imgR.center().y() - scaled.height() / 2,
+                                scaled);
+        }
     } else {
         painter->fillRect(imgR, cardAlt);
     }
@@ -662,6 +689,7 @@ public:
 GridView::GridView(QWidget *parent) : QListView(parent) {
     setDragEnabled(true);
     setAcceptDrops(true);
+    setMouseTracking(true); // spoiler hover reveal
     setDragDropMode(QAbstractItemView::DragDrop);
     setDefaultDropAction(Qt::CopyAction);
     setSelectionMode(QAbstractItemView::ExtendedSelection);
@@ -744,7 +772,26 @@ void GridView::keyPressEvent(QKeyEvent *e) {
     QListView::keyPressEvent(e);
 }
 
+void GridView::mousePressEvent(QMouseEvent *e) {
+    if (e->button() == Qt::LeftButton) {
+        const QModelIndex idx = indexAt(e->pos());
+        if (idx.isValid()) {
+            bool consumed = false;
+            emit spoilerClicked(idx, &consumed);
+            if (consumed) {
+                e->accept();
+                return;
+            }
+        }
+    }
+    QListView::mousePressEvent(e);
+}
+
 bool GridView::viewportEvent(QEvent *e) {
+    if (e->type() == QEvent::MouseMove) {
+        auto *me = static_cast<QMouseEvent *>(e);
+        emit spoilerHovered(indexAt(me->pos()));
+    }
     // Hovering the filename line shows the whole name: the card elides it
     // in the middle, which hides the part that matters on hashed names.
     if (e->type() == QEvent::ToolTip) {
@@ -1472,6 +1519,24 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
                     showViewer(i.row());
             });
     connect(m_grid, &QListView::activated, this, &MainWindow::onGridActivated);
+    connect(m_grid, &GridView::spoilerHovered, this,
+            [this](const QModelIndex &idx) {
+                if (m_settings.blurGridMode == QStringLiteral("hover"))
+                    revealGridSpoiler(idx);
+            });
+    connect(m_grid, &GridView::spoilerClicked, this,
+            [this](const QModelIndex &idx, bool *consumed) {
+                if (!consumed || m_settings.blurGridMode != QStringLiteral("click"))
+                    return;
+                if (!idx.isValid() ||
+                    !spoilerRating(idx.data(Qt::UserRole + 1).toString()))
+                    return;
+                const QString key = idx.data(Qt::UserRole + 4).toString();
+                if (m_spoilerRevealed.contains(key))
+                    return;
+                revealGridSpoiler(idx);
+                *consumed = true;
+            });
     connect(m_grid, &GridView::viewportResized, this, [this] {
         // Deferred: the viewport geometry settles after the view's own
         // resize handling, and snapping against the old width leaves a
@@ -1670,6 +1735,7 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
     m_viewer->setCustomTagCategories(m_settings.tagCustomCategories);
     m_viewer->setDragLinkMode(m_settings.dragLinkMode);
     m_viewer->setThumbModel(m_model);
+    applySpoilerSettings();
     connect(m_viewer, &ViewerPage::currentRowChanged, this, [this](int row) {
         if (row < 0 || row >= m_current.size())
             return;

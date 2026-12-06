@@ -462,8 +462,8 @@ threads collapse behind a show-all toggle).
 
 ## 12-prefs-general - Preferences → General
 Every page tab carries an icon: General (settings), Library (folder),
-Browse (globe), Hydrus (Hydrus mark), GenAI Tab (GPU), Taxonomies
-(tag) and Appearance (image).
+Browse (globe), Hydrus (Hydrus mark), GenAI Tab (GPU), Content (eye-off),
+Taxonomies (tag) and Appearance (image).
 `Default tab`, `Language` (`System default`, `English (US)`, `English (UK)`,
 `Français`, `Português (Brasil)`, `Português (Portugal)`; pinned as
 `app/language`, applies on next launch), `Always load last session on startup`,
@@ -595,6 +595,16 @@ NovelAI, ComfyUI, HuggingFace Space, InvokeAI, SwarmUI, TensorArt, Stability
 Matrix, Fooocus/Ruined Fooocus, Easy Diffusion, Draw Things, KusArt,
 Dezgo); GenAI media never enters favourites, downloads or the
 Hydrus library.
+
+## 15d-prefs-content - Preferences → Content (eye-off icon)
+`Blur explicit/sensitive posts until revealed` (off by default) turns
+Explicit and/or Sensitive cards into blurred, dimmed spoilers.
+`Strength` (0-100%) controls blur radius and dim opacity; 0 disables the
+effect. `Reveal in grid` is a radio pair: `Click the card` consumes the
+first click to reveal it, `Hover` reveals as the pointer enters. Opening
+a mature post in the viewer reveals it; stepping left/right to another
+mature post blurs it again, and a click on the media reveals it. Only the
+display changes; files, sidecars and embedded metadata are untouched.
 
 ## 15-prefs-tags - Preferences → Taxonomies
 `Automatic tag categorization`: backend combo (`Off (no requests)`,

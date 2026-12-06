@@ -232,6 +232,13 @@ QJsonObject exportJson(const AppSettings &s, const QVector<Post> &favs) {
     o[QStringLiteral("cache")] = cache;
     o[QStringLiteral("tabsDefault")] = s.tabsDefault;
     o[QStringLiteral("homeHiddenButtons")] = strList(s.homeHiddenButtons);
+    QJsonObject blur;
+    blur[QStringLiteral("enabled")] = s.blurMature;
+    blur[QStringLiteral("explicit")] = s.blurExplicit;
+    blur[QStringLiteral("sensitive")] = s.blurSensitive;
+    blur[QStringLiteral("strength")] = s.blurStrength;
+    blur[QStringLiteral("gridMode")] = s.blurGridMode;
+    o[QStringLiteral("blur")] = blur;
     o[QStringLiteral("language")] = s.language;
     o[QStringLiteral("autoFavicons")] = s.autoFavicons;
     QJsonObject video;
@@ -430,6 +437,19 @@ bool importJson(const QJsonObject &o, AppSettings *s, QVector<Post> *favs,
     if (o.contains(QStringLiteral("homeHiddenButtons")))
         s->homeHiddenButtons =
             strList(o.value(QStringLiteral("homeHiddenButtons")));
+    const QJsonObject blur = o.value(QStringLiteral("blur")).toObject();
+    if (blur.contains(QStringLiteral("enabled")))
+        s->blurMature = blur.value(QStringLiteral("enabled")).toBool();
+    if (blur.contains(QStringLiteral("explicit")))
+        s->blurExplicit = blur.value(QStringLiteral("explicit")).toBool();
+    if (blur.contains(QStringLiteral("sensitive")))
+        s->blurSensitive = blur.value(QStringLiteral("sensitive")).toBool();
+    if (blur.contains(QStringLiteral("strength")))
+        s->blurStrength =
+            qBound(0, blur.value(QStringLiteral("strength")).toInt(60), 100);
+    const QString mode = blur.value(QStringLiteral("gridMode")).toString();
+    if (mode == QStringLiteral("click") || mode == QStringLiteral("hover"))
+        s->blurGridMode = mode;
     const QJsonObject hydrus = o.value(QStringLiteral("hydrus")).toObject();
     // Older exports had a single "enabled" switch for both features.
     const bool legacyHydrus =

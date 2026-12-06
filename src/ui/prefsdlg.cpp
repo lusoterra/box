@@ -187,6 +187,8 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
         makePage(tr("Hydrus"), QStringLiteral("hydrus"));
     QVBoxLayout *genaiPage =
         makePage(tr("GenAI Tab"), QStringLiteral("gpu"));
+    QVBoxLayout *contentPage =
+        makePage(tr("Content"), QStringLiteral("eye-off"));
     QVBoxLayout *tagsPage = makePage(tr("Taxonomies"), QStringLiteral("tag"));
     QVBoxLayout *lookPage = makePage(tr("Appearance"), QStringLiteral("image"));
 
@@ -1721,6 +1723,95 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
         "downloads or the Hydrus library.")));
     genaiPage->addWidget(genai);
     genaiPage->addStretch(1);
+
+    // ── Mature content spoiler ──
+    auto *blur = new QGroupBox(tr("Mature content blur"), this);
+    auto *blurLay = new QVBoxLayout(blur);
+    m_blurMature = new QCheckBox(
+        tr("Blur explicit/sensitive posts until revealed"), this);
+    m_blurMature->setChecked(current.blurMature);
+    m_blurMature->setToolTip(
+        tr("Grid cards and the post view show a blurred, dimmed spoiler "
+           "until you reveal them. Nothing on disk is modified."));
+    connect(m_blurMature, &QCheckBox::toggled, this,
+            &PrefsDialog::updateApplyState);
+    blurLay->addWidget(m_blurMature);
+
+    auto *ratingsRow = new QHBoxLayout();
+    ratingsRow->addWidget(new QLabel(tr("Apply to:"), this));
+    m_blurExplicit = new QCheckBox(tr("Explicit"), this);
+    m_blurExplicit->setChecked(current.blurExplicit);
+    m_blurSensitive = new QCheckBox(tr("Sensitive"), this);
+    m_blurSensitive->setChecked(current.blurSensitive);
+    for (QCheckBox *cb : {m_blurExplicit, m_blurSensitive}) {
+        connect(cb, &QCheckBox::toggled, this, &PrefsDialog::updateApplyState);
+        ratingsRow->addWidget(cb);
+    }
+    ratingsRow->addStretch(1);
+    blurLay->addLayout(ratingsRow);
+
+    auto *strengthRow = new QHBoxLayout();
+    strengthRow->addWidget(new QLabel(tr("Strength:"), this));
+    m_blurStrength = new QSlider(Qt::Horizontal, this);
+    m_blurStrength->setRange(0, 100);
+    m_blurStrength->setValue(qBound(0, current.blurStrength, 100));
+    m_blurStrength->setTickPosition(QSlider::TicksBelow);
+    m_blurStrength->setTickInterval(20);
+    m_blurStrengthValue = new QLabel(this);
+    strengthRow->addWidget(m_blurStrength, 1);
+    strengthRow->addWidget(m_blurStrengthValue);
+    blurLay->addLayout(strengthRow);
+
+    auto *modeRow = new QHBoxLayout();
+    modeRow->addWidget(new QLabel(tr("Reveal in grid:"), this));
+    m_blurClick = new QRadioButton(tr("Click the card"), this);
+    m_blurHover = new QRadioButton(tr("Hover"), this);
+    auto *modeGroup = new QButtonGroup(this);
+    modeGroup->addButton(m_blurClick);
+    modeGroup->addButton(m_blurHover);
+    if (current.blurGridMode == QStringLiteral("hover"))
+        m_blurHover->setChecked(true);
+    else
+        m_blurClick->setChecked(true);
+    for (QRadioButton *rb : {m_blurClick, m_blurHover}) {
+        connect(rb, &QRadioButton::toggled, this,
+                &PrefsDialog::updateApplyState);
+        modeRow->addWidget(rb);
+    }
+    modeRow->addStretch(1);
+    blurLay->addLayout(modeRow);
+
+    auto syncBlurUi = [this] {
+        if (!m_blurMature || !m_blurStrength || !m_blurStrengthValue)
+            return;
+        const bool on = m_blurMature->isChecked();
+        if (m_blurExplicit)
+            m_blurExplicit->setEnabled(on);
+        if (m_blurSensitive)
+            m_blurSensitive->setEnabled(on);
+        if (m_blurStrength)
+            m_blurStrength->setEnabled(on);
+        if (m_blurClick)
+            m_blurClick->setEnabled(on);
+        if (m_blurHover)
+            m_blurHover->setEnabled(on);
+        m_blurStrengthValue->setText(
+            tr("%1%").arg(m_blurStrength->value()));
+    };
+    connect(m_blurStrength, &QSlider::valueChanged, this,
+            [syncBlurUi](int) { syncBlurUi(); });
+    connect(m_blurStrength, &QSlider::valueChanged, this,
+            &PrefsDialog::updateApplyState);
+    connect(m_blurMature, &QCheckBox::toggled, this,
+            [syncBlurUi](bool) { syncBlurUi(); });
+    syncBlurUi();
+    blurLay->addWidget(note(tr(
+        "Grid: click or hover reveals a spoiler. Post view: opening a "
+        "mature post reveals it, stepping to another mature post blurs it "
+        "again, and clicking the media reveals it. Only the display changes; "
+        "files and metadata are untouched.")));
+    contentPage->addWidget(blur);
+    contentPage->addStretch(1);
 
     // ── Booru manager: presets + user-added instances ──
     auto *acc = new QGroupBox(tr("Booru manager"), this);
