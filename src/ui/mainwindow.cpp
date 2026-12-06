@@ -500,8 +500,12 @@ void GalleryDelegate::paint(QPainter *painter, const QStyleOptionViewItem &optio
         const int dimAlpha = qRound(static_cast<qreal>(m_blurDim) * mix);
         if (mix > 0.001 && (radius > 0 || dimAlpha > 0)) {
             if (radius > 0) {
+                // Source identity matters: a card painted before its
+                // thumbnail lands blurs the shared placeholder, and the
+                // result must not be reused once the real pixmap arrives.
                 const QString cacheKey =
-                    key + u'|' + QString::number(scaled.width()) + u'x' +
+                    key + u'|' + QString::number(pm.cacheKey()) + u'|' +
+                    QString::number(scaled.width()) + u'x' +
                     QString::number(scaled.height()) + u'|' +
                     QString::number(radius);
                 QPixmap blurred = m_blurCache.value(cacheKey);

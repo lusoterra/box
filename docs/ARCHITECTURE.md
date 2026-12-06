@@ -731,7 +731,10 @@ instead of just exiting).
   `GalleryDelegate` renders a cached true Gaussian blur
   (`QGraphicsBlurEffect`) plus a separate dim overlay on
   Explicit/Sensitive cards until their key is revealed (click/hover,
-  optional single-reveal, animated progress). Blur is stored as the native
+  optional single-reveal, animated progress). The blur cache is keyed by
+  card key + source `QPixmap::cacheKey()` + size + radius, so a card
+  painted with the placeholder recomputes once its thumbnail lands. Blur
+  is stored as the native
   pixel radius and dim as native 0-255 alpha; leaving hover starts
   `blur/revealDelay`, and an empty/normal-card click re-blurs every card
   at once. Card corners follow `grid/cardRadius` (0 = square).

@@ -1491,6 +1491,47 @@ private slots:
         QCOMPARE(render(), normal);
     }
 
+    // A card painted before its thumbnail arrives blurs the placeholder.
+    // That result must not stay cached under the post key: once the real
+    // pixmap lands the card would otherwise keep looking unloaded.
+    void gallerySpoilerRefreshesWhenThumbArrives() {
+        QStandardItemModel model;
+        auto *item = new QStandardItem(QStringLiteral("post.png"));
+        QPixmap placeholder(64, 64);
+        placeholder.fill(QColor(0x1e, 0x21, 0x30));
+        item->setData(placeholder, Qt::DecorationRole);
+        item->setData(QStringLiteral("explicit"), Qt::UserRole + 1);
+        item->setData(QStringLiteral("late"), Qt::UserRole + 4);
+        item->setData(QStringLiteral("+1"), Qt::UserRole + 3);
+        item->setData(QStringLiteral("#1"), Qt::UserRole + 6);
+        model.appendRow(item);
+        const QModelIndex idx = model.index(0, 0);
+
+        GalleryDelegate delegate;
+        QStyleOptionViewItem opt;
+        opt.rect = QRect(0, 0, 210, 210);
+        opt.state = QStyle::State_Enabled;
+        auto render = [&] {
+            QImage out(220, 220, QImage::Format_ARGB32_Premultiplied);
+            out.fill(Qt::transparent);
+            QPainter p(&out);
+            delegate.paint(&p, opt, idx);
+            p.end();
+            return out;
+        };
+
+        QSet<QString> revealed;
+        delegate.setSpoiler(true, true, false, 14, 0, false, &revealed);
+        const QImage before = render();
+        QImage thumb(64, 64, QImage::Format_RGB32);
+        thumb.fill(QColor(235, 60, 60));
+        model.setData(idx, QPixmap::fromImage(thumb), Qt::DecorationRole);
+        const QImage after = render();
+        QVERIFY(after != before);
+        const QColor px = after.pixelColor(105, 101);
+        QVERIFY2(px.red() > 100, qPrintable(px.name()));
+    }
+
     void mediaPreviewLoadsStill() {
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
