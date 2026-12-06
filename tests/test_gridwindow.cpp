@@ -1335,6 +1335,10 @@ private slots:
 
         MainWindow w(xdg.filePath(QStringLiteral("empty")), true);
         w.resize(900, 620);
+        auto *genaiHome = w.findChild<QPushButton *>(
+            QStringLiteral("home-genai"));
+        QVERIFY(genaiHome);
+        QVERIFY(!genaiHome->isHidden()); // boot applied GenAI + home settings
         QVERIFY(QMetaObject::invokeMethod(&w, "openGenAiTab",
                                           Qt::DirectConnection));
         auto *grid = w.findChild<GridView *>();
@@ -1378,6 +1382,32 @@ private slots:
         FavDb favs;
         QVERIFY(favs.open(dataDir));
         QCOMPARE(favs.count(), 0);
+    }
+
+    // The welcome quick actions must honour home/buttons and the Hydrus/
+    // GenAI tab switches on the very first launch, not only after Apply.
+    void homeButtonsAppliedAtBoot() {
+        QTemporaryDir xdg;
+        QVERIFY(xdg.isValid());
+        qputenv("XDG_CONFIG_HOME", xdg.filePath(QStringLiteral("config")).toUtf8());
+        qputenv("XDG_DATA_HOME", xdg.filePath(QStringLiteral("data")).toUtf8());
+        qputenv("XDG_CACHE_HOME", xdg.filePath(QStringLiteral("cache")).toUtf8());
+        QVERIFY(QDir().mkpath(xdg.filePath(QStringLiteral("config/box"))));
+        {
+            QSettings c(xdg.filePath(QStringLiteral("config/box/settings.ini")),
+                        QSettings::IniFormat);
+            c.setValue(QStringLiteral("genai/tab"), true);
+            c.setValue(QStringLiteral("home/hiddenButtons"),
+                       QStringList{QStringLiteral("genai")});
+            c.setValue(QStringLiteral("startup/defaultTab"),
+                       QStringLiteral("welcome"));
+            c.sync();
+        }
+        MainWindow w(xdg.filePath(QStringLiteral("empty")), false);
+        auto *genaiHome = w.findChild<QPushButton *>(
+            QStringLiteral("home-genai"));
+        QVERIFY(genaiHome);
+        QVERIFY(genaiHome->isHidden());
     }
 
     // GenAI import pipeline: parse -> auto-approve (review off) -> copy

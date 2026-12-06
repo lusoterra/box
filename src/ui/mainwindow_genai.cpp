@@ -1102,8 +1102,10 @@ void MainWindow::editGenAiTags(const QVector<Post> &posts) {
         return;
     if (posts.size() > 1) {
         if (QMessageBox::question(
-                this, tr("Edit AI tags"),
-                tr("Edit tags for %1 posts? One editor opens per post.")
+                this, tr("Edit AI tags (sidecar)"),
+                tr("Edit tags for %1 posts? One editor opens per post. Only "
+                   "Box's sidecar and genai.db change; the images are never "
+                   "modified.")
                     .arg(posts.size())) != QMessageBox::Yes)
             return;
     }
@@ -1120,7 +1122,7 @@ void MainWindow::editGenAiTags(const QVector<Post> &posts) {
             genAiExtractTags(parsed.metadata, vocab);
         const QStringList autoFlat = autoTags.flatTags();
         GenAiTagDialog dlg(
-            tr("Edit AI tags"), rec.fileName,
+            tr("Edit AI tags (sidecar)"), rec.fileName,
             genAiSummary(parsed.metadata), parsed.metadata.prompt, autoFlat,
             rec.tags, false, this);
         if (dlg.exec() != QDialog::Accepted)
@@ -1333,7 +1335,10 @@ void MainWindow::showGenAiGridMenu(const QPoint &pos) {
                 [this, one = targets.first()] { showGenAiMetadata(one); });
     }
     QAction *edit = menu.addAction(
-        UiIcons::icon(QStringLiteral("tag")), tr("Edit AI tags…"));
+        UiIcons::icon(QStringLiteral("tag")), tr("Edit AI tags (sidecar)…"));
+    edit->setToolTip(
+        tr("Edits Box's sidecar and genai.db tags. The embedded metadata "
+           "inside the image is never rewritten."));
     connect(edit, &QAction::triggered, this,
             [this, targets] { editGenAiTags(targets); });
     menu.addSeparator();
@@ -1341,8 +1346,9 @@ void MainWindow::showGenAiGridMenu(const QPoint &pos) {
         UiIcons::icon(QStringLiteral("refresh-cw")),
         tr("Refresh AI metadata"));
     refresh->setToolTip(
-        tr("Re-read the embedded metadata and regenerate automatic tags; "
-           "manual tag edits are kept"));
+        tr("Re-read the embedded metadata and regenerate automatic tags in "
+           "Box's sidecar; the image is not modified and manual tag edits "
+           "are kept"));
     connect(refresh, &QAction::triggered, this,
             [this, targets] { refreshGenAiMetadata(targets); });
     menu.addSeparator();
@@ -1399,12 +1405,19 @@ void MainWindow::showGenAiViewerMenu(const Post &post,
     connect(meta, &QAction::triggered, this,
             [this, post] { showGenAiMetadata(post); });
     QAction *edit = menu.addAction(
-        UiIcons::icon(QStringLiteral("tag")), tr("Edit AI tags…"));
+        UiIcons::icon(QStringLiteral("tag")), tr("Edit AI tags (sidecar)…"));
+    edit->setToolTip(
+        tr("Edits Box's sidecar and genai.db tags. The embedded metadata "
+           "inside the image is never rewritten."));
     connect(edit, &QAction::triggered, this,
             [this, post] { editGenAiTags({post}); });
     QAction *refresh = menu.addAction(
         UiIcons::icon(QStringLiteral("refresh-cw")),
         tr("Refresh AI metadata"));
+    refresh->setToolTip(
+        tr("Re-read the embedded metadata and regenerate automatic tags in "
+           "Box's sidecar; the image is not modified and manual tag edits "
+           "are kept"));
     connect(refresh, &QAction::triggered, this,
             [this, post] { refreshGenAiMetadata({post}); });
     menu.addSeparator();

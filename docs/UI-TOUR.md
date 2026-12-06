@@ -799,18 +799,20 @@ new files`), `Refresh metadata` (selection, else the whole tab; manual tag
 edits survive), `No metadata` filter, sort box and post count. The
 rating/category/media pickers, `Boorus…`, download and AI buttons are
 hidden. Imports stage hash+parse first; every new file opens `Review AI
-tags` with the prompt preview, MODEL/LORA/ARTIST/CHARACTER/COPYRIGHT/
-GENERAL/META boxes, `Re-extract automatic tags`, `Save`, `Skip file`,
-`Cancel import` and `Save all remaining automatically`. Nothing is copied
-until approved. Approved files land as `<sha256>.<ext>` with a
-`<sha256>.json` sidecar. Sidebar sections are MODEL, LORA, ARTIST,
-CHARACTER, COPYRIGHT, GENERAL, META and any other prompt namespace.
-Right-click a card or the open post: `View AI metadata…` (summary,
-prompts with Copy, tags, raw JSON), `Edit AI tags…`, `Refresh AI
-metadata`, `Delete from disk…` (Box's copy + sidecar + row only), `Show in
-folder`, `Copy file path`, `Copy file (clipboard)`, `Open file`. The
-viewer hides favourite/download/comment/refresh actions and shows MODEL/
-LORA groups; no notes/comments are fetched.
+tags` with the prompt preview, MODEL/LORA/CHARACTER/COPYRIGHT/GENERAL/META
+boxes, `Re-extract automatic tags`, `Save`, `Skip file`, `Cancel import`
+and `Save all remaining automatically`. There is no ARTIST box; type
+`artist:foo` in General if you insist. Nothing is copied until approved.
+Approved files land as `<sha256>.<ext>` with a `<sha256>.json` sidecar.
+Sidebar sections are MODEL, LORA, CHARACTER, COPYRIGHT, GENERAL, META and
+any other prompt namespace. Right-click a card or the open post: `View AI
+metadata…` (summary, prompts with Copy, tags, raw JSON), `Edit AI tags
+(sidecar)…` (edits Box's sidecar + genai.db, never the image's embedded
+metadata), `Refresh AI metadata` (re-reads the image into the sidecar),
+`Delete from disk…` (Box's copy + sidecar + row only), `Show in folder`,
+`Copy file path`, `Copy file (clipboard)`, `Open file`. The viewer hides
+favourite/download/comment/refresh actions and shows MODEL/LORA groups; no
+notes/comments are fetched.
 
 ## 22-lan-sharing - Share library on LAN (`sharedialog`, `shareserver.cpp`)
 `Tools → Share library on LAN (API only)…` or `… (browser gallery +

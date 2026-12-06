@@ -2068,6 +2068,7 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
     m_stage->addWidget(m_welcome);
     m_stage->addWidget(split);
     setCentralWidget(m_stage);
+    updateHomeButtons(); // honour home/buttons + Hydrus/GenAI toggles at boot
     m_scanBar = new CenterProgressBar(this);
     m_scanBar->setFixedWidth(180);
     m_scanBar->setTextVisible(true);

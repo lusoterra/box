@@ -1920,13 +1920,13 @@ Apenas entradas favoritas são removidas; os arquivos baixados ficam no disco. I
         <translation>Classificando tags de prompts de IA… %1 / %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="2099"/>
+        <location filename="../src/ui/mainwindow.cpp" line="2100"/>
         <location filename="../src/ui/mainwindow_share.cpp" line="417"/>
         <source>LIVE</source>
         <translation>AO VIVO</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="2178"/>
+        <location filename="../src/ui/mainwindow.cpp" line="2179"/>
         <source>Download cancelled - quit cancelled.</source>
         <translation>Download cancelado - saída cancelada.</translation>
     </message>
@@ -2013,7 +2013,7 @@ Apenas entradas favoritas são removidas; os arquivos baixados ficam no disco. I
         <translation>Boas-vindas</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="2191"/>
+        <location filename="../src/ui/mainwindow.cpp" line="2192"/>
         <source>Ready</source>
         <translation>Pronto</translation>
     </message>
@@ -2116,7 +2116,7 @@ Apenas entradas favoritas são removidas; os arquivos baixados ficam no disco. I
         <translation>Favoritos</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="2081"/>
+        <location filename="../src/ui/mainwindow.cpp" line="2082"/>
         <location filename="../src/ui/mainwindow_tabs.cpp" line="349"/>
         <location filename="../src/ui/mainwindow_favtab.cpp" line="186"/>
         <location filename="../src/ui/mainwindow_favtab.cpp" line="199"/>
@@ -2140,12 +2140,12 @@ Apenas entradas favoritas são removidas; os arquivos baixados ficam no disco. I
         <translation>Adicionados recentemente</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="2135"/>
+        <location filename="../src/ui/mainwindow.cpp" line="2136"/>
         <source>Downloads finished: %1 ok, %2 failed</source>
         <translation>Downloads concluídos: %1 ok, %2 com falha</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="2139"/>
+        <location filename="../src/ui/mainwindow.cpp" line="2140"/>
         <source> (%1 already downloaded)</source>
         <translation> (%1 já baixados)</translation>
     </message>
@@ -2777,72 +2777,72 @@ Continuar retoma a fila (arquivos já concluídos são ignorados). Remover o his
         <translation>Tags atualizadas (%1 tags)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_scan.cpp" line="119"/>
+        <location filename="../src/ui/mainwindow_scan.cpp" line="120"/>
         <source>Open booru folder</source>
         <translation>Abrir pasta booru</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_scan.cpp" line="161"/>
+        <location filename="../src/ui/mainwindow_scan.cpp" line="162"/>
         <source>Load custom Qt stylesheet</source>
         <translation>Carregar folha de estilo Qt personalizada</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_scan.cpp" line="162"/>
+        <location filename="../src/ui/mainwindow_scan.cpp" line="163"/>
         <source>Stylesheets (*.qss);;All files (*)</source>
         <translation>Folhas de estilo (*.qss);;Todos os arquivos (*)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_scan.cpp" line="166"/>
+        <location filename="../src/ui/mainwindow_scan.cpp" line="167"/>
         <source>Stylesheet</source>
         <translation>Folha de estilo</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_scan.cpp" line="167"/>
+        <location filename="../src/ui/mainwindow_scan.cpp" line="168"/>
         <source>Could not read %1</source>
         <translation>Não foi possível ler %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_scan.cpp" line="192"/>
+        <location filename="../src/ui/mainwindow_scan.cpp" line="193"/>
         <source>Scanning %1 …</source>
         <translation>Escaneando %1 …</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_scan.cpp" line="225"/>
+        <location filename="../src/ui/mainwindow_scan.cpp" line="226"/>
         <source>Scanning… %1 / %2 files</source>
         <translation>Escaneando… %1 / %2 arquivos</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_scan.cpp" line="230"/>
+        <location filename="../src/ui/mainwindow_scan.cpp" line="231"/>
         <source>Index cache: %1 reused, %2 parsed</source>
         <translation>Cache de índice: %1 reutilizados, %2 analisados</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_scan.cpp" line="250"/>
+        <location filename="../src/ui/mainwindow_scan.cpp" line="251"/>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="299"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="309"/>
         <source>%1 posts</source>
         <translation>%1 posts</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_scan.cpp" line="253"/>
+        <location filename="../src/ui/mainwindow_scan.cpp" line="254"/>
         <source>Found %1 posts</source>
         <translation>%1 posts encontrados</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_classify.cpp" line="280"/>
-        <location filename="../src/ui/mainwindow_scan.cpp" line="323"/>
+        <location filename="../src/ui/mainwindow_scan.cpp" line="324"/>
         <source>Categorized %1 tags from Hydrus namespaces</source>
         <translation>%1 tags categorizadas a partir dos namespaces do Hydrus</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_classify.cpp" line="282"/>
-        <location filename="../src/ui/mainwindow_scan.cpp" line="325"/>
+        <location filename="../src/ui/mainwindow_scan.cpp" line="326"/>
         <source>Categorized %1 tags from cache</source>
         <translation>%1 tags categorizadas do cache</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_classify.cpp" line="293"/>
-        <location filename="../src/ui/mainwindow_scan.cpp" line="332"/>
+        <location filename="../src/ui/mainwindow_scan.cpp" line="333"/>
         <location filename="../src/ui/mainwindow_misc.cpp" line="350"/>
         <source>Classifying %1 untyped tags…</source>
         <translation>Classificando %1 tags sem tipo…</translation>
@@ -3168,8 +3168,8 @@ Suas configurações também excluem os arquivos baixados.</translation>
         <location filename="../src/ui/mainwindow_gridmenu.cpp" line="385"/>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1385"/>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1448"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1367"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1429"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1373"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1442"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="286"/>
         <source>Copy file path</source>
         <translation>Copiar caminho do arquivo</translation>
@@ -3178,8 +3178,8 @@ Suas configurações também excluem os arquivos baixados.</translation>
         <location filename="../src/ui/mainwindow_gridmenu.cpp" line="405"/>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1398"/>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1453"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1380"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1434"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1386"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1447"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="295"/>
         <source>Copy file (clipboard)</source>
         <translation>Copiar arquivo (área de transferência)</translation>
@@ -3211,8 +3211,8 @@ Suas configurações também excluem os arquivos baixados.</translation>
         <location filename="../src/ui/mainwindow_gridmenu.cpp" line="431"/>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1380"/>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1443"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1362"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1424"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1368"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1437"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="334"/>
         <source>Show in folder</source>
         <translation>Mostrar na pasta</translation>
@@ -3246,8 +3246,8 @@ Suas configurações também excluem os arquivos baixados.</translation>
         <location filename="../src/ui/mainwindow_gridmenu.cpp" line="523"/>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1368"/>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1431"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1350"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1412"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1356"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1425"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="345"/>
         <source>Delete from disk…</source>
         <translation>Excluir do disco…</translation>
@@ -3526,14 +3526,14 @@ Suas configurações também excluem os arquivos baixados.</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1410"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1392"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1398"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="247"/>
         <source>Exit fullscreen</source>
         <translation>Sair da tela cheia</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1410"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1392"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1398"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="247"/>
         <source>Fullscreen</source>
         <translation>Tela cheia</translation>
@@ -3546,8 +3546,8 @@ Suas configurações também excluem os arquivos baixados.</translation>
     <message>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1391"/>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1458"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1373"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1439"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1379"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1452"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="300"/>
         <source>Open file</source>
         <translation>Abrir arquivo</translation>
@@ -3888,7 +3888,6 @@ Janela
     </message>
     <message>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1181"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1106"/>
         <source>Edit tags for %1 posts? One editor opens per post.</source>
         <translation>Editar tags de %1 posts? Um editor abre para cada post.</translation>
     </message>
@@ -4231,32 +4230,59 @@ Todos os endereços:
     </message>
     <message>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1105"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1123"/>
-        <source>Edit AI tags</source>
-        <translation>Editar etiquetas de IA</translation>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1125"/>
+        <source>Edit AI tags (sidecar)</source>
+        <translation>Editar tags de IA (sidecar)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1135"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1106"/>
+        <source>Edit tags for %1 posts? One editor opens per post. Only Box&apos;s sidecar and genai.db change; the images are never modified.</source>
+        <translation>Editar tags de %1 posts? Um editor abre por post. Apenas o sidecar e o genai.db do Box mudam; as imagens nunca são modificadas.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1338"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1408"/>
+        <source>Edit AI tags (sidecar)…</source>
+        <translation>Editar tags de IA (sidecar)…</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1340"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1410"/>
+        <source>Edits Box&apos;s sidecar and genai.db tags. The embedded metadata inside the image is never rewritten.</source>
+        <translation>Edita o sidecar e as tags do genai.db do Box. Os metadados embutidos na imagem nunca são reescritos.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1349"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1418"/>
+        <source>Re-read the embedded metadata and regenerate automatic tags in Box&apos;s sidecar; the image is not modified and manual tag edits are kept</source>
+        <translation>Relê os metadados embutidos e regenera as tags automáticas no sidecar do Box; a imagem não é modificada e as edições manuais são mantidas</translation>
+    </message>
+    <message>
+        <source>Edit AI tags</source>
+        <translation type="vanished">Editar etiquetas de IA</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1137"/>
         <source>Saved GenAI tags for %1 post(s)</source>
         <translation>Etiquetas GenAI guardadas para %1 post(s)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1174"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1176"/>
         <source>Refreshed AI metadata for %1 post(s)</source>
         <translation>Metadados de IA atualizados para %1 post(s)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1176"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1178"/>
         <source>, %1 missing file(s)</source>
         <translation>, %1 arquivo(s) em falta</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1192"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1194"/>
         <source>Delete GenAI media</source>
         <translation>Excluir média GenAI</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1193"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1195"/>
         <source>Delete %1 file(s) from the GenAI tab?
 
 This removes Box&apos;s copy from the GenAI media folder, its sidecar and its genai.db row. The original source files are not modified.</source>
@@ -4265,46 +4291,43 @@ This removes Box&apos;s copy from the GenAI media folder, its sidecar and its ge
 Isto remove a cópia do Box da pasta de média GenAI, o respetivo sidecar e a linha em genai.db. Os arquivos de origem não são alterados.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1238"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1240"/>
         <source>Deleted %1 GenAI file(s); %2 failed</source>
         <translation>%1 arquivo(s) GenAI excluído(s); %2 falha(s)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1242"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1244"/>
         <source>Deleted %1 GenAI file(s)</source>
         <translation>%1 arquivo(s) GenAI excluído(s)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1299"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1301"/>
         <source>Recategorised %1 → %2 for %3 post(s)</source>
         <translation>%1 recategorizado → %2 para %3 post(s)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1331"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1398"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1333"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1404"/>
         <source>View AI metadata…</source>
         <translation>Ver metadados de IA…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1336"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1402"/>
         <source>Edit AI tags…</source>
-        <translation>Editar etiquetas de IA…</translation>
+        <translation type="vanished">Editar etiquetas de IA…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1342"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1407"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1347"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1416"/>
         <source>Refresh AI metadata</source>
         <translation>Atualizar metadados de IA</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1344"/>
         <source>Re-read the embedded metadata and regenerate automatic tags; manual tag edits are kept</source>
-        <translation>Reler os metadados incorporados e regenerar as etiquetas automáticas; as edições manuais são mantidas</translation>
+        <translation type="vanished">Reler os metadados incorporados e regenerar as etiquetas automáticas; as edições manuais são mantidas</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1352"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1414"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1358"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1427"/>
         <source>Removes Box&apos;s GenAI media copy, its sidecar and its genai.db row; the original source file is unchanged</source>
         <translation>Remove a cópia do Box nos média GenAI, o respetivo sidecar e a linha em genai.db; o ficheiro de origem não é alterado</translation>
     </message>

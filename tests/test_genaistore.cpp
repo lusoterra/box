@@ -76,6 +76,7 @@ private slots:
 void TestGenAiStore::toPostBuckets() {
     const GenAiStore::Record r = sampleRecord();
     const Post p = r.toPost(QStringLiteral("/media"));
+    QCOMPARE(p.sha256, r.sha256); // record lookup for View/Edit metadata
     QCOMPARE(p.file, r.fileName);
     QCOMPARE(p.absFile, QStringLiteral("/media/") + r.fileName);
     QCOMPARE(p.siteKey, QStringLiteral("genai"));

@@ -201,6 +201,8 @@ void TestWelcomePage::homeButtonsFollowSettings() {
         QStringLiteral("home-downloads"));
     QPushButton *hydrus = page.findChild<QPushButton *>(
         QStringLiteral("home-hydrus"));
+    QPushButton *genai = page.findChild<QPushButton *>(
+        QStringLiteral("home-genai"));
     QPushButton *archive = page.findChild<QPushButton *>(
         QStringLiteral("home-archive"));
     QPushButton *settings = page.findChild<QPushButton *>(
@@ -211,8 +213,8 @@ void TestWelcomePage::homeButtonsFollowSettings() {
         QStringLiteral("home-about"));
     QPushButton *resume = page.findChild<QPushButton *>(
         QStringLiteral("home-resume"));
-    QVERIFY(browse && fav && dl && hydrus && archive && settings && stats &&
-            about && resume);
+    QVERIFY(browse && fav && dl && hydrus && genai && archive && settings &&
+            stats && about && resume);
 
     // Defaults: everything but the session-gated resume button shows, and
     // Hydrus follows its own Preferences switch.
@@ -221,6 +223,7 @@ void TestWelcomePage::homeButtonsFollowSettings() {
     QVERIFY(fav->isVisibleTo(&page));
     QVERIFY(dl->isVisibleTo(&page));
     QVERIFY(!hydrus->isVisibleTo(&page));
+    QVERIFY(!genai->isVisibleTo(&page));
     QVERIFY(archive->isVisibleTo(&page));
     QVERIFY(settings->isVisibleTo(&page));
     QVERIFY(stats->isVisibleTo(&page));
@@ -229,24 +232,26 @@ void TestWelcomePage::homeButtonsFollowSettings() {
 
     page.setLastPlace(QStringLiteral("Browse: sky"));
     QVERIFY(resume->isVisibleTo(&page));
-    page.setHomeButtons({}, true);
+    page.setHomeButtons({}, true, true);
     QVERIFY(hydrus->isVisibleTo(&page));
+    QVERIFY(genai->isVisibleTo(&page));
 
     // Hidden ids disappear without touching the rest.
     page.setHomeButtons({QStringLiteral("downloads"),
                          QStringLiteral("statistics"),
                          QStringLiteral("resume")},
-                        true);
+                        true, true);
     QVERIFY(!dl->isVisibleTo(&page));
     QVERIFY(!stats->isVisibleTo(&page));
     QVERIFY(!resume->isVisibleTo(&page));
     QVERIFY(browse->isVisibleTo(&page));
     QVERIFY(hydrus->isVisibleTo(&page));
 
-    // Disabling the Hydrus tab hides its home button even when enabled in
-    // the home list.
-    page.setHomeButtons({}, false);
+    // Disabling the Hydrus/GenAI tabs hides their home buttons even when
+    // enabled in the home list.
+    page.setHomeButtons({}, false, false);
     QVERIFY(!hydrus->isVisibleTo(&page));
+    QVERIFY(!genai->isVisibleTo(&page));
 }
 
 QTEST_MAIN(TestWelcomePage)

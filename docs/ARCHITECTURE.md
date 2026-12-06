@@ -719,9 +719,10 @@ instead of just exiting).
   - `genai.db` rows drive the local-paged grid, MODEL/LORA/classic sidebar,
     suggestions and viewer groups. `Refresh AI metadata` re-reads the file
     and regenerates automatic tags but keeps `manual_override` tags.
-    `Edit AI tags…` writes manual tags + sidecar; `No metadata` filters
-    rows without a successful parse. Delete removes only Box's copy,
-    sidecar and DB row.
+    `Edit AI tags (sidecar)…` writes manual tags to the sidecar +
+    genai.db; the embedded metadata inside the image is never rewritten.
+    `No metadata` filters rows without a successful parse. Delete removes
+    only Box's copy, sidecar and DB row.
 - LAN sharing (`mainwindow_share.cpp`, `shareserver.cpp`):
   - Sources: Hydrus tab rows, the downloads folder, favourites, and/or
     any number of read-only local archive folders. They merge into one

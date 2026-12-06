@@ -165,6 +165,7 @@ Record fromParsed(const QString &sha256, const QString &fileName,
 
 Post Record::toPost(const QString &mediaDir) const {
     Post p;
+    p.sha256 = sha256; // genAiRecordFor() keys every action by this
     p.file = fileName;
     p.absFile = QDir(mediaDir).filePath(fileName);
     p.ext = ext;

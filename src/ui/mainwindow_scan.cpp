@@ -92,6 +92,7 @@ void MainWindow::openPath(const QString &path) {
 }
 
 void MainWindow::showWelcome() {
+    updateHomeButtons(); // settings may have changed since the last home view
         // Prune dead entries so the list never rots.
     QStringList kept;
     for (const QString &p : m_settings.history) {
