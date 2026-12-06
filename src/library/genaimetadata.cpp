@@ -102,11 +102,91 @@ struct EntryMap {
         }
         return {};
     }
+    QString get(const QString &key) const {
+        const auto it = text.constFind(key.toLower());
+        return it != text.constEnd() ? it.value() : QString();
+    }
     bool has(const char *key) const {
         const auto it = text.constFind(QString::fromLatin1(key));
         return it != text.constEnd() && !it.value().isEmpty();
     }
+    bool has(const QString &key) const {
+        const auto it = text.constFind(key.toLower());
+        return it != text.constEnd() && !it.value().isEmpty();
+    }
 };
+
+// ── XMP ──────────────────────────────────────────────────────────────
+
+QString decodeXmlEntities(QString text) {
+    static const QRegularExpression hex(
+        QStringLiteral("&#x([0-9a-fA-F]+);"));
+    static const QRegularExpression dec(QStringLiteral("&#(\\d+);"));
+    auto replaceCodepoints = [](QString &s, const QRegularExpression &re,
+                                int base) {
+        QString out;
+        int last = 0;
+        auto it = re.globalMatch(s);
+        while (it.hasNext()) {
+            const auto m = it.next();
+            out += s.mid(last, m.capturedStart() - last);
+            bool ok = false;
+            const char32_t cp =
+                static_cast<char32_t>(m.captured(1).toUInt(&ok, base));
+            out += ok ? QString::fromUcs4(&cp, 1) : m.captured(0);
+            last = m.capturedEnd();
+        }
+        out += s.mid(last);
+        s = out;
+    };
+    replaceCodepoints(text, hex, 16);
+    replaceCodepoints(text, dec, 10);
+    text.replace(QStringLiteral("&lt;"), QStringLiteral("<"));
+    text.replace(QStringLiteral("&gt;"), QStringLiteral(">"));
+    text.replace(QStringLiteral("&quot;"), QStringLiteral("\""));
+    text.replace(QStringLiteral("&apos;"), QStringLiteral("'"));
+    text.replace(QStringLiteral("&amp;"), QStringLiteral("&"));
+    return text;
+}
+
+QString xmpSimpleElement(const QString &xmp, const QString &ns,
+                         const QString &field) {
+    QRegularExpression pattern(
+        QStringLiteral("<%1:%2>([^<]*)</%1:%2>").arg(ns, field));
+    const auto m = pattern.match(xmp);
+    return m.hasMatch() ? decodeXmlEntities(m.captured(1)) : QString();
+}
+
+QString xmpAltElement(const QString &xmp, const QString &ns,
+                      const QString &field) {
+    QRegularExpression pattern(QStringLiteral(
+        "<%1:%2>[\\s\\S]*?<rdf:li[^>]*>([\\s\\S]*?)</rdf:li>")
+                                   .arg(ns, field));
+    const auto m = pattern.match(xmp);
+    return m.hasMatch() ? decodeXmlEntities(m.captured(1)) : QString();
+}
+
+// Expand an XMP packet into the same flat entries the native metadata
+// readers produce. Draw Things (and some converted JPEG/WebP files) keep
+// everything inside XMP: CreatorTool names the tool, exif:UserComment holds
+// the JSON and dc:description holds an A1111-like text fallback.
+void expandXmp(EntryMap &e) {
+    QString xmp = e.get(QStringLiteral("xmp"));
+    if (xmp.isEmpty())
+        xmp = e.get(QStringLiteral("xml:com.adobe.xmp"));
+    // Bound regex work on hostile packets, like sd-metadata.
+    if (xmp.isEmpty() || xmp.size() > 65535)
+        return;
+    const QString creator = xmpSimpleElement(xmp, "xmp", "CreatorTool");
+    if (!creator.isEmpty() && !e.has(QStringLiteral("creatortool")))
+        e.put(QStringLiteral("CreatorTool"), creator);
+    const QString comment = xmpAltElement(xmp, "exif", "UserComment");
+    if (!comment.isEmpty() && !e.has(QStringLiteral("usercomment")))
+        e.put(QStringLiteral("UserComment"), comment);
+    const QString description = xmpAltElement(xmp, "dc", "description");
+    if (!description.isEmpty() && !e.has(QStringLiteral("parameters")))
+        e.put(QStringLiteral("parameters"), description);
+}
 
 // ── EXIF / TIFF ─────────────────────────────────────────────────────
 
@@ -924,6 +1004,191 @@ QString seedString(const QJsonValue &v) {
     return {};
 }
 
+QJsonObject parseJsonObject(const QString &text, bool *ok = nullptr) {
+    QJsonParseError err{};
+    const QJsonDocument doc = QJsonDocument::fromJson(text.toUtf8(), &err);
+    const bool good = err.error == QJsonParseError::NoError && doc.isObject();
+    if (ok)
+        *ok = good;
+    return good ? doc.object() : QJsonObject();
+}
+
+QString jsonString(const QJsonValue &v) {
+    if (v.isString())
+        return v.toString();
+    if (v.isDouble()) {
+        const double d = v.toDouble();
+        if (std::floor(d) == d && std::abs(d) < 9.0e15)
+            return QString::number(static_cast<qint64>(d));
+        return QString::number(d, 'g', 17);
+    }
+    if (v.isBool())
+        return v.toBool() ? QStringLiteral("true") : QStringLiteral("false");
+    return {};
+}
+
+double jsonDouble(const QJsonValue &v, double def = 0) {
+    if (v.isDouble())
+        return v.toDouble();
+    if (v.isString()) {
+        bool ok = false;
+        const double d = v.toString().trimmed().toDouble(&ok);
+        return ok ? d : def;
+    }
+    return def;
+}
+
+int jsonInt(const QJsonValue &v, int def = 0) {
+    return static_cast<int>(jsonDouble(v, def));
+}
+
+QString compactJson(const QJsonValue &v) {
+    if (v.isObject())
+        return QString::fromUtf8(
+            QJsonDocument(v.toObject()).toJson(QJsonDocument::Compact));
+    if (v.isArray())
+        return QString::fromUtf8(
+            QJsonDocument(v.toArray()).toJson(QJsonDocument::Compact));
+    return {};
+}
+
+// Pull a field out of the UserComment/Comment JSON wrapper written by the
+// library's own JPEG/WebP converters (`{"generation_data": ..., ...}`).
+QString commentJsonText(const EntryMap &e, const QString &key) {
+    for (const char *entry : {"usercomment", "comment"}) {
+        const QString text = e.get(entry).trimmed();
+        if (!text.startsWith(u'{'))
+            continue;
+        bool ok = false;
+        const QJsonObject root = parseJsonObject(text, &ok);
+        if (!ok)
+            continue;
+        const auto it = root.constFind(key);
+        if (it == root.constEnd())
+            continue;
+        if (it->isString())
+            return it->toString();
+        return compactJson(*it);
+    }
+    return {};
+}
+
+bool commentJsonHas(const EntryMap &e, const char *key) {
+    for (const char *entry : {"usercomment", "comment"}) {
+        const QString text = e.get(entry).trimmed();
+        if (!text.startsWith(u'{'))
+            continue;
+        bool ok = false;
+        const QJsonObject root = parseJsonObject(text, &ok);
+        if (ok && root.contains(QLatin1String(key)))
+            return true;
+    }
+    return false;
+}
+
+// Parse the flat Python list repr Easy Diffusion writes into PNG chunks,
+// e.g. "['a', \"it's\", -0.72, None]".
+QStringList pythonListStrings(const QString &text) {
+    const QString body = text.trimmed();
+    if (!body.startsWith(u'[') || !body.endsWith(u']'))
+        return {};
+    QStringList out;
+    const int end = body.size() - 1;
+    int i = 1;
+    while (i < end) {
+        const QChar ch = body[i];
+        if (ch == u' ' || ch == u',') {
+            ++i;
+            continue;
+        }
+        if (ch == u'\'' || ch == u'"') {
+            const QChar quote = ch;
+            QString value;
+            ++i;
+            while (i < end && body[i] != quote) {
+                if (body[i] == u'\\' && i + 1 < end) {
+                    const QChar esc = body[i + 1];
+                    if (esc == u'n')
+                        value += u'\n';
+                    else if (esc == u't')
+                        value += u'\t';
+                    else if (esc == u'r')
+                        value += u'\r';
+                    else
+                        value += esc;
+                    i += 2;
+                } else {
+                    value += body[i++];
+                }
+            }
+            ++i; // closing quote
+            out << value;
+        } else {
+            const int comma = body.indexOf(u',', i);
+            const int next = (comma < 0 || comma > end) ? end : comma;
+            out << body.mid(i, next - i).trimmed();
+            i = next;
+        }
+    }
+    return out;
+}
+
+bool isUnsetValue(const QJsonValue &v) {
+    if (v.isNull() || v.isUndefined())
+        return true;
+    if (v.isString()) {
+        const QString s = v.toString().trimmed();
+        return s.isEmpty() || s == QStringLiteral("None") ||
+               s == QStringLiteral("null");
+    }
+    return false;
+}
+
+QStringList jsonListStrings(const QJsonValue &v) {
+    if (v.isArray()) {
+        QStringList out;
+        for (const QJsonValue &item : v.toArray()) {
+            if (isUnsetValue(item))
+                continue;
+            const QString s = jsonString(item);
+            if (!s.isEmpty())
+                out << s;
+        }
+        return out;
+    }
+    if (v.isString()) {
+        if (isUnsetValue(v))
+            return {};
+        if (v.toString().trimmed().startsWith(u'['))
+            return pythonListStrings(v.toString());
+    }
+    if (isUnsetValue(v))
+        return {};
+    return {jsonString(v)};
+}
+
+// Single-precision value widened to a double by the writer: recover the
+// shortest decimal that round-trips through float32 (1.3999999761581421
+// becomes 1.4).
+double fromFloat32(double value) {
+    if (!std::isfinite(value) ||
+        static_cast<double>(static_cast<float>(value)) != value)
+        return value;
+    for (int digits = 1; digits <= 9; ++digits) {
+        const double rounded = QString::number(value, 'g', digits).toDouble();
+        if (static_cast<double>(static_cast<float>(rounded)) == value)
+            return rounded;
+    }
+    return value;
+}
+
+QString baseNameOfPath(QString path) {
+    path = path.trimmed();
+    path.replace(u'\\', u'/');
+    const qsizetype slash = path.lastIndexOf(u'/');
+    return slash >= 0 ? path.mid(slash + 1) : path;
+}
+
 // ── HuggingFace Space ────────────────────────────────────────────────
 
 Result parseHfSpace(const EntryMap &e, const QString &text) {
@@ -1153,10 +1418,13 @@ void latentSize(const QJsonObject &nodes, const QJsonValue &v, int depth,
     }
 }
 
-Result parseComfyUI(const EntryMap &e) {
+Result parseComfyUIGraph(const EntryMap &e, const QString &graphText,
+                         const QString &software) {
     Result r;
     r.raw.insert(QStringLiteral("format"), e.format);
-    QString promptText = e.get({"prompt"});
+    QString promptText = graphText;
+    if (promptText.isEmpty())
+        promptText = e.get({"prompt"});
     // A ComfyUI WebP stores the graph under "Make"/"Model" labels; the EXIF
     // reader copies labelled JSON to the label key, so `prompt` is already
     // populated above. Fall back to `workflow` only when it is the API graph.
@@ -1172,7 +1440,7 @@ Result parseComfyUI(const EntryMap &e) {
     }
     const QJsonObject nodes = doc.object();
     Metadata &m = r.metadata;
-    m.software = QStringLiteral("comfyui");
+    m.software = software;
 
     QString samplerId;
     QJsonObject sampler;
@@ -1249,6 +1517,731 @@ Result parseComfyUI(const EntryMap &e) {
     return r;
 }
 
+Result parseComfyUI(const EntryMap &e) {
+    return parseComfyUIGraph(e, QString(), QStringLiteral("comfyui"));
+}
+
+// ── InvokeAI ─────────────────────────────────────────────────────────
+
+Result parseInvokeAI(const EntryMap &e, const QString &text) {
+    Result r;
+    r.raw.insert(QStringLiteral("format"), e.format);
+    bool ok = false;
+    const QJsonObject root = parseJsonObject(text, &ok);
+    if (!ok) {
+        r.status = Status::Unrecognized;
+        r.message = QStringLiteral("Invalid InvokeAI JSON");
+        r.raw.insert(QStringLiteral("text"), text);
+        return r;
+    }
+    Metadata &m = r.metadata;
+    m.software = QStringLiteral("invokeai");
+    m.prompt = root.value(QStringLiteral("positive_prompt")).toString();
+    m.negativePrompt = root.value(QStringLiteral("negative_prompt")).toString();
+    m.width = jsonInt(root.value(QStringLiteral("width")));
+    m.height = jsonInt(root.value(QStringLiteral("height")));
+    m.seed = seedString(root.value(QStringLiteral("seed")));
+    m.steps = jsonInt(root.value(QStringLiteral("steps")));
+    m.cfg = jsonDouble(root.value(QStringLiteral("cfg_scale")));
+    m.sampler = root.value(QStringLiteral("scheduler")).toString();
+
+    const QJsonObject model = root.value(QStringLiteral("model")).toObject();
+    m.modelName = model.value(QStringLiteral("name")).toString();
+    m.modelHash = model.value(QStringLiteral("hash")).toString();
+
+    for (const QJsonValue &v : root.value(QStringLiteral("loras")).toArray()) {
+        const QJsonObject lo = v.toObject();
+        const QJsonObject lm = lo.value(QStringLiteral("model")).toObject();
+        const QString name = lm.value(QStringLiteral("name")).toString();
+        if (name.isEmpty())
+            continue;
+        Lora l;
+        l.name = name;
+        l.hash = lm.value(QStringLiteral("hash")).toString();
+        const QJsonValue w = lo.value(QStringLiteral("weight"));
+        if (w.isDouble() || (w.isString() && !w.toString().trimmed().isEmpty())) {
+            l.weight = jsonDouble(w);
+            l.hasWeight = true;
+        }
+        m.loras.append(l);
+    }
+
+    const QJsonObject upscaleModel =
+        root.value(QStringLiteral("upscale_model")).toObject();
+    const QString upscaler = upscaleModel.value(QStringLiteral("name")).toString();
+    const double scale = jsonDouble(root.value(QStringLiteral("upscale_scale")));
+    if (!upscaler.isEmpty())
+        m.extraSettings.insert(QStringLiteral("upscale_model"), upscaler);
+    if (scale > 0)
+        m.extraSettings.insert(QStringLiteral("upscale_scale"),
+                               QString::number(scale, 'g', 8));
+
+    r.raw = root;
+    r.raw.insert(QStringLiteral("format"), e.format);
+    r.status = Status::Success;
+    return r;
+}
+
+// ── SwarmUI ──────────────────────────────────────────────────────────
+
+QString stripExtension(QString name) {
+    const qsizetype dot = name.lastIndexOf(u'.');
+    return dot > 0 ? name.left(dot) : name;
+}
+
+Result parseSwarmUI(const EntryMap &e, const QString &text) {
+    Result r;
+    r.raw.insert(QStringLiteral("format"), e.format);
+    bool ok = false;
+    QJsonObject root = parseJsonObject(text, &ok);
+    if (!ok) {
+        r.status = Status::Unrecognized;
+        r.message = QStringLiteral("Invalid SwarmUI JSON");
+        r.raw.insert(QStringLiteral("text"), text);
+        return r;
+    }
+    QJsonObject params = root.value(QStringLiteral("sui_image_params")).toObject();
+    if (params.isEmpty() && root.contains(QStringLiteral("prompt")))
+        params = root;
+    if (params.isEmpty()) {
+        r.status = Status::Unrecognized;
+        r.message = QStringLiteral("No SwarmUI parameters");
+        return r;
+    }
+    Metadata &m = r.metadata;
+    m.software = QStringLiteral("swarmui");
+    m.prompt = params.value(QStringLiteral("prompt")).toString();
+    m.negativePrompt = params.value(QStringLiteral("negativeprompt")).toString();
+    m.width = jsonInt(params.value(QStringLiteral("width")));
+    m.height = jsonInt(params.value(QStringLiteral("height")));
+    m.modelName = params.value(QStringLiteral("model")).toString();
+    m.seed = seedString(params.value(QStringLiteral("seed")));
+    m.steps = jsonInt(params.value(QStringLiteral("steps")));
+    m.cfg = jsonDouble(params.value(QStringLiteral("cfgscale")));
+    m.sampler = params.value(QStringLiteral("sampler")).toString();
+    m.scheduler = params.value(QStringLiteral("scheduler")).toString();
+    m.hiresScale = jsonDouble(params.value(QStringLiteral("refinerupscale")));
+    m.upscaler =
+        params.value(QStringLiteral("refinerupscalemethod")).toString();
+    m.denoise =
+        jsonDouble(params.value(QStringLiteral("refinercontrolpercentage")));
+
+    // loras[i] and loraweights[i] are parallel; sui_models carries the hash
+    // under param "loras", named with its extension.
+    QMap<QString, QString> hashes;
+    for (const QJsonValue &v : root.value(QStringLiteral("sui_models")).toArray()) {
+        const QJsonObject model = v.toObject();
+        if (model.value(QStringLiteral("param")).toString() !=
+            QStringLiteral("loras"))
+            continue;
+        const QString name = model.value(QStringLiteral("name")).toString();
+        const QString hash = model.value(QStringLiteral("hash")).toString();
+        if (!name.isEmpty() && !hash.isEmpty())
+            hashes.insert(stripExtension(name), hash);
+    }
+    const QJsonArray names = params.value(QStringLiteral("loras")).toArray();
+    const QJsonArray weights =
+        params.value(QStringLiteral("loraweights")).toArray();
+    for (qsizetype i = 0; i < names.size(); ++i) {
+        const QString name = names.at(i).toString();
+        if (name.isEmpty())
+            continue;
+        Lora l;
+        l.name = name;
+        if (weights.size() > i) {
+            l.weight = jsonDouble(weights.at(i));
+            l.hasWeight = true;
+        }
+        l.hash = hashes.value(name);
+        m.loras.append(l);
+    }
+
+    r.raw = root;
+    r.raw.insert(QStringLiteral("format"), e.format);
+    r.status = Status::Success;
+    return r;
+}
+
+// ── TensorArt ────────────────────────────────────────────────────────
+
+Result parseTensorArt(const EntryMap &e, const QString &dataText,
+                      const QString &graphText) {
+    Result r;
+    r.raw.insert(QStringLiteral("format"), e.format);
+    bool ok = false;
+    const QJsonObject data = parseJsonObject(dataText, &ok);
+    if (!ok) {
+        r.status = Status::Unrecognized;
+        r.message = QStringLiteral("Invalid TensorArt JSON");
+        r.raw.insert(QStringLiteral("text"), dataText);
+        return r;
+    }
+    Result comfy;
+    if (!graphText.trimmed().isEmpty())
+        comfy = parseComfyUIGraph(e, graphText, QStringLiteral("comfyui"));
+    Metadata &m = r.metadata;
+    m = comfy.metadata;
+    m.software = QStringLiteral("tensorart");
+    m.prompt = data.value(QStringLiteral("prompt")).toString();
+    if (m.prompt.isEmpty())
+        m.prompt = comfy.metadata.prompt;
+    m.negativePrompt = data.value(QStringLiteral("negativePrompt")).toString();
+    if (m.negativePrompt.isEmpty())
+        m.negativePrompt = comfy.metadata.negativePrompt;
+    const QJsonObject baseModel =
+        data.value(QStringLiteral("baseModel")).toObject();
+    m.modelName =
+        baseModel.value(QStringLiteral("modelFileName")).toString();
+    m.modelHash = baseModel.value(QStringLiteral("hash")).toString();
+    if (m.width == 0)
+        m.width = jsonInt(data.value(QStringLiteral("width")));
+    if (m.height == 0)
+        m.height = jsonInt(data.value(QStringLiteral("height")));
+    if (m.steps == 0)
+        m.steps = jsonInt(data.value(QStringLiteral("steps")));
+    if (m.cfg == 0)
+        m.cfg = jsonDouble(data.value(QStringLiteral("cfgScale")));
+    if (m.seed.isEmpty() || m.seed == QStringLiteral("-1"))
+        m.seed = seedString(data.value(QStringLiteral("seed")));
+    if (m.sampler.isEmpty())
+        m.sampler = data.value(QStringLiteral("ksamplerName")).toString();
+    if (m.scheduler.isEmpty())
+        m.scheduler = data.value(QStringLiteral("schedule")).toString();
+
+    m.loras.clear();
+    for (const QJsonValue &v : data.value(QStringLiteral("models")).toArray()) {
+        const QJsonObject lo = v.toObject();
+        if (lo.value(QStringLiteral("type")).toString().compare(
+                QStringLiteral("LORA"), Qt::CaseInsensitive) != 0)
+            continue;
+        const QString name =
+            lo.value(QStringLiteral("modelFileName")).toString();
+        if (name.isEmpty())
+            continue;
+        Lora l;
+        l.name = name;
+        l.hash = lo.value(QStringLiteral("hash")).toString();
+        const QJsonValue w = lo.value(QStringLiteral("weight"));
+        if (w.isDouble() || w.isString()) {
+            l.weight = jsonDouble(w);
+            l.hasWeight = true;
+        }
+        m.loras.append(l);
+    }
+    if (m.loras.isEmpty())
+        m.loras = comfy.metadata.loras;
+
+    r.raw = data;
+    r.raw.insert(QStringLiteral("format"), e.format);
+    if (comfy.raw.contains(QStringLiteral("prompt")))
+        r.raw.insert(QStringLiteral("prompt"),
+                     comfy.raw.value(QStringLiteral("prompt")));
+    r.status = Status::Success;
+    return r;
+}
+
+// ── Stability Matrix ─────────────────────────────────────────────────
+
+Result parseStabilityMatrix(const EntryMap &e) {
+    QString graphText = e.get({"prompt"});
+    if (graphText.isEmpty())
+        graphText = commentJsonText(e, QStringLiteral("prompt"));
+    Result r = parseComfyUIGraph(e, graphText, QStringLiteral("comfyui"));
+    r.metadata.software = QStringLiteral("stability-matrix");
+    const QString jsonText = !e.get(QStringLiteral("parameters-json")).isEmpty()
+                                 ? e.get(QStringLiteral("parameters-json"))
+                                 : commentJsonText(e, QStringLiteral("parameters-json"));
+    bool ok = false;
+    const QJsonObject data = parseJsonObject(jsonText, &ok);
+    if (ok) {
+        Metadata &m = r.metadata;
+        const QString prompt =
+            data.value(QStringLiteral("PositivePrompt")).toString();
+        const QString negative =
+            data.value(QStringLiteral("NegativePrompt")).toString();
+        if (!prompt.isEmpty())
+            m.prompt = prompt;
+        if (!negative.isEmpty())
+            m.negativePrompt = negative;
+        const QString modelName =
+            data.value(QStringLiteral("ModelName")).toString();
+        const QString modelHash =
+            data.value(QStringLiteral("ModelHash")).toString();
+        if (!modelName.isEmpty())
+            m.modelName = modelName;
+        if (!modelHash.isEmpty())
+            m.modelHash = modelHash;
+        if (m.width == 0)
+            m.width = jsonInt(data.value(QStringLiteral("Width")));
+        if (m.height == 0)
+            m.height = jsonInt(data.value(QStringLiteral("Height")));
+        if (m.steps == 0)
+            m.steps = jsonInt(data.value(QStringLiteral("Steps")));
+        if (m.cfg == 0)
+            m.cfg = jsonDouble(data.value(QStringLiteral("CfgScale")));
+        if (m.seed.isEmpty())
+            m.seed = seedString(data.value(QStringLiteral("Seed")));
+        if (m.sampler.isEmpty())
+            m.sampler = data.value(QStringLiteral("Sampler")).toString();
+        r.raw.insert(QStringLiteral("parameters-json"), data);
+    }
+    if (r.status != Status::Success)
+        r.status = Status::Success;
+    return r;
+}
+
+// ── Fooocus ──────────────────────────────────────────────────────────
+
+QString joinPromptParts(const QJsonValue &v) {
+    if (!v.isArray())
+        return {};
+    QStringList parts;
+    for (const QJsonValue &item : v.toArray()) {
+        if (!item.isString())
+            continue;
+        const QString text = item.toString().trimmed();
+        if (!text.isEmpty())
+            parts << text;
+    }
+    return parts.join(QStringLiteral(", "));
+}
+
+Result parseFooocus(const EntryMap &e, const QString &text) {
+    Result r;
+    r.raw.insert(QStringLiteral("format"), e.format);
+    bool ok = false;
+    const QJsonObject root = parseJsonObject(text, &ok);
+    if (!ok) {
+        r.status = Status::Unrecognized;
+        r.message = QStringLiteral("Invalid Fooocus JSON");
+        r.raw.insert(QStringLiteral("text"), text);
+        return r;
+    }
+    Metadata &m = r.metadata;
+    m.software = QStringLiteral("fooocus");
+    m.prompt = joinPromptParts(root.value(QStringLiteral("full_prompt")));
+    if (m.prompt.isEmpty())
+        m.prompt = root.value(QStringLiteral("prompt")).toString().trimmed();
+    m.negativePrompt =
+        joinPromptParts(root.value(QStringLiteral("full_negative_prompt")));
+    if (m.negativePrompt.isEmpty())
+        m.negativePrompt =
+            root.value(QStringLiteral("negative_prompt")).toString().trimmed();
+
+    static const QRegularExpression resolution(
+        QStringLiteral("\\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*\\)"));
+    const auto rm =
+        resolution.match(root.value(QStringLiteral("resolution")).toString());
+    if (rm.hasMatch()) {
+        m.width = rm.captured(1).toInt();
+        m.height = rm.captured(2).toInt();
+    }
+    m.modelName = root.value(QStringLiteral("base_model")).toString();
+    m.modelHash = root.value(QStringLiteral("base_model_hash")).toString();
+    m.sampler = root.value(QStringLiteral("sampler")).toString();
+    m.scheduler = root.value(QStringLiteral("scheduler")).toString();
+    m.steps = jsonInt(root.value(QStringLiteral("steps")));
+    m.cfg = jsonDouble(root.value(QStringLiteral("guidance_scale")));
+    m.seed = seedString(root.value(QStringLiteral("seed")));
+    m.clipSkip = jsonDouble(root.value(QStringLiteral("clip_skip")));
+    const QString vae = root.value(QStringLiteral("vae")).toString();
+    if (!vae.isEmpty())
+        m.extraSettings.insert(QStringLiteral("vae"), vae);
+
+    for (const QJsonValue &v : root.value(QStringLiteral("loras")).toArray()) {
+        const QJsonArray lo = v.toArray();
+        if (lo.isEmpty())
+            continue;
+        const QString name = lo.at(0).toString();
+        if (name.isEmpty() || name == QStringLiteral("None"))
+            continue;
+        Lora l;
+        l.name = name;
+        if (lo.size() > 1 && !lo.at(1).isNull()) {
+            l.weight = jsonDouble(lo.at(1));
+            l.hasWeight = true;
+        }
+        if (lo.size() > 2 && lo.at(2).isString())
+            l.hash = lo.at(2).toString();
+        m.loras.append(l);
+    }
+
+    r.raw = root;
+    r.raw.insert(QStringLiteral("format"), e.format);
+    r.status = Status::Success;
+    return r;
+}
+
+// ── Easy Diffusion ───────────────────────────────────────────────────
+
+Result parseEasyDiffusion(const EntryMap &e, const QString &jsonText) {
+    Result r;
+    r.raw.insert(QStringLiteral("format"), e.format);
+    bool ok = true;
+    QJsonObject data;
+    if (jsonText.trimmed().startsWith(u'{')) {
+        data = parseJsonObject(jsonText, &ok);
+    } else {
+        for (auto it = e.text.begin(); it != e.text.end(); ++it)
+            data.insert(it.key(), it.value());
+    }
+    if (!ok) {
+        r.status = Status::Unrecognized;
+        r.message = QStringLiteral("Invalid Easy Diffusion JSON");
+        r.raw.insert(QStringLiteral("text"), jsonText);
+        return r;
+    }
+
+    auto str = [&data](const char *key) {
+        return data.value(QLatin1String(key)).toString();
+    };
+    auto opt = [&data](const char *key) {
+        const QJsonValue v = data.value(QLatin1String(key));
+        return isUnsetValue(v) ? QString() : jsonString(v);
+    };
+    auto num = [&data](const char *key) {
+        const QJsonValue v = data.value(QLatin1String(key));
+        if (isUnsetValue(v))
+            return 0.0;
+        return jsonDouble(v);
+    };
+
+    Metadata &m = r.metadata;
+    m.software = QStringLiteral("easydiffusion");
+    m.prompt = str("prompt").trimmed();
+    m.negativePrompt = str("negative_prompt").trimmed();
+    m.width = static_cast<int>(num("width"));
+    m.height = static_cast<int>(num("height"));
+    m.modelName = baseNameOfPath(opt("use_stable_diffusion_model"));
+    m.sampler = opt("sampler_name");
+    m.scheduler = opt("scheduler_name");
+    m.steps = static_cast<int>(num("num_inference_steps"));
+    m.cfg = num("guidance_scale");
+    m.denoise = num("prompt_strength");
+    const QJsonValue clip = data.value(QStringLiteral("clip_skip"));
+    if (clip.isBool())
+        m.clipSkip = clip.toBool() ? 2 : 0;
+    else if (clip.isString() && clip.toString() == QStringLiteral("True"))
+        m.clipSkip = 2;
+    else
+        m.clipSkip = jsonDouble(clip);
+    if (num("seed") != 0)
+        m.seed = seedString(data.value(QStringLiteral("seed")));
+    const QString vae = opt("use_vae_model");
+    if (!vae.isEmpty())
+        m.extraSettings.insert(QStringLiteral("vae"), vae);
+
+    const QString upscaler = opt("use_upscale");
+    if (upscaler == QStringLiteral("latent_upscaler")) {
+        m.upscaler = upscaler;
+        m.hiresScale = num("upscale_amount");
+        m.hiresSteps = static_cast<int>(num("latent_upscaler_steps"));
+    } else if (!upscaler.isEmpty()) {
+        m.extraSettings.insert(QStringLiteral("upscale"), upscaler);
+        m.extraSettings.insert(QStringLiteral("upscale_amount"),
+                               QString::number(num("upscale_amount"), 'g', 8));
+    }
+
+    const QStringList names =
+        jsonListStrings(data.value(QStringLiteral("use_lora_model")));
+    const QStringList weights =
+        jsonListStrings(data.value(QStringLiteral("lora_alpha")));
+    for (qsizetype i = 0; i < names.size(); ++i) {
+        if (names[i].isEmpty())
+            continue;
+        Lora l;
+        l.name = names[i];
+        if (i < weights.size()) {
+            bool wok = false;
+            const double w = weights[i].toDouble(&wok);
+            if (wok) {
+                l.weight = w;
+                l.hasWeight = true;
+            }
+        }
+        m.loras.append(l);
+    }
+
+    r.raw = data;
+    r.raw.insert(QStringLiteral("format"), e.format);
+    r.status = Status::Success;
+    return r;
+}
+
+// ── Draw Things ──────────────────────────────────────────────────────
+
+Result parseDrawThings(const EntryMap &e, const QString &text) {
+    Result r;
+    r.raw.insert(QStringLiteral("format"), e.format);
+    bool ok = false;
+    const QJsonObject root = parseJsonObject(text, &ok);
+    if (!ok) {
+        r.status = Status::Unrecognized;
+        r.message = QStringLiteral("Invalid Draw Things JSON");
+        r.raw.insert(QStringLiteral("text"), text);
+        return r;
+    }
+    Metadata &m = r.metadata;
+    m.software = QStringLiteral("draw-things");
+    m.prompt = root.value(QStringLiteral("c")).toString().trimmed();
+    m.negativePrompt = root.value(QStringLiteral("uc")).toString().trimmed();
+    m.modelName = root.value(QStringLiteral("model")).toString();
+    m.sampler = root.value(QStringLiteral("sampler")).toString();
+    m.steps = jsonInt(root.value(QStringLiteral("steps")));
+    m.cfg = fromFloat32(jsonDouble(root.value(QStringLiteral("scale"))));
+    m.denoise = fromFloat32(jsonDouble(root.value(QStringLiteral("strength"))));
+    if (jsonDouble(root.value(QStringLiteral("seed"))) != 0)
+        m.seed = seedString(root.value(QStringLiteral("seed")));
+    parseSize(root.value(QStringLiteral("size")).toString(), m.width, m.height);
+
+    const QJsonObject v2 = root.value(QStringLiteral("v2")).toObject();
+    const QJsonArray loras = v2.value(QStringLiteral("loras")).toArray();
+    if (!loras.isEmpty()) {
+        for (const QJsonValue &v : loras) {
+            const QJsonObject lo = v.toObject();
+            const QString name = lo.value(QStringLiteral("file")).toString();
+            if (name.isEmpty())
+                continue;
+            Lora l;
+            l.name = name;
+            l.weight = fromFloat32(jsonDouble(lo.value(QStringLiteral("weight"))));
+            l.hasWeight = true;
+            m.loras.append(l);
+        }
+    } else {
+        static const QRegularExpression re(QStringLiteral(
+            "LoRA (\\d+) Model: ([^,]+), LoRA \\1 Weight: ([^,]+)"));
+        auto it = re.globalMatch(e.get(QStringLiteral("parameters")));
+        while (it.hasNext()) {
+            const auto match = it.next();
+            Lora l;
+            l.name = match.captured(2).trimmed();
+            l.weight = match.captured(3).trimmed().toDouble();
+            l.hasWeight = true;
+            m.loras.append(l);
+        }
+    }
+
+    r.raw = root;
+    r.raw.insert(QStringLiteral("format"), e.format);
+    r.status = Status::Success;
+    return r;
+}
+
+// ── Ruined Fooocus ───────────────────────────────────────────────────
+
+Result parseRuinedFooocus(const EntryMap &e, const QString &text) {
+    Result r;
+    r.raw.insert(QStringLiteral("format"), e.format);
+    bool ok = false;
+    const QJsonObject root = parseJsonObject(text, &ok);
+    if (!ok) {
+        r.status = Status::Unrecognized;
+        r.message = QStringLiteral("Invalid Ruined Fooocus JSON");
+        r.raw.insert(QStringLiteral("text"), text);
+        return r;
+    }
+    Metadata &m = r.metadata;
+    m.software = QStringLiteral("ruined-fooocus");
+    m.prompt = root.value(QStringLiteral("Prompt")).toString().trimmed();
+    m.negativePrompt = root.value(QStringLiteral("Negative")).toString().trimmed();
+    m.width = jsonInt(root.value(QStringLiteral("width")));
+    m.height = jsonInt(root.value(QStringLiteral("height")));
+    m.modelName = root.value(QStringLiteral("base_model_name")).toString();
+    m.modelHash = root.value(QStringLiteral("base_model_hash")).toString();
+    m.sampler = root.value(QStringLiteral("sampler_name")).toString();
+    m.scheduler = root.value(QStringLiteral("scheduler")).toString();
+    m.steps = jsonInt(root.value(QStringLiteral("steps")));
+    m.cfg = jsonDouble(root.value(QStringLiteral("cfg")));
+    m.seed = seedString(root.value(QStringLiteral("seed")));
+    m.clipSkip = jsonDouble(root.value(QStringLiteral("clip_skip")));
+
+    for (const QJsonValue &v : root.value(QStringLiteral("loras")).toArray()) {
+        const QJsonArray lo = v.toArray();
+        if (lo.size() < 2)
+            continue;
+        const QString hash = lo.at(0).toString();
+        const QString text = lo.at(1).toString();
+        const qsizetype sep = text.indexOf(QStringLiteral(" - "));
+        Lora l;
+        l.name = (sep < 0 ? text : text.mid(sep + 3)).trimmed();
+        if (l.name.isEmpty())
+            continue;
+        if (sep >= 0) {
+            l.weight = text.left(sep).trimmed().toDouble();
+            l.hasWeight = true;
+        }
+        if (!hash.isEmpty())
+            l.hash = hash;
+        m.loras.append(l);
+    }
+
+    r.raw = root;
+    r.raw.insert(QStringLiteral("format"), e.format);
+    r.status = Status::Success;
+    return r;
+}
+
+// ── KusArt ───────────────────────────────────────────────────────────
+
+Result parseKusArt(const EntryMap &e, const QString &text) {
+    Result r;
+    r.raw.insert(QStringLiteral("format"), e.format);
+    bool ok = false;
+    const QJsonObject root = parseJsonObject(text, &ok);
+    if (!ok) {
+        r.status = Status::Unrecognized;
+        r.message = QStringLiteral("Invalid KusArt JSON");
+        r.raw.insert(QStringLiteral("text"), text);
+        return r;
+    }
+    Metadata &m = r.metadata;
+    m.software = QStringLiteral("kusart");
+    m.prompt = jsonString(root.value(QStringLiteral("prompt")));
+    m.negativePrompt = jsonString(root.value(QStringLiteral("negative_prompt")));
+    const QJsonObject size = root.value(QStringLiteral("size")).toObject();
+    m.width = jsonInt(size.value(QStringLiteral("width")));
+    m.height = jsonInt(size.value(QStringLiteral("height")));
+
+    const QString task =
+        jsonString(root.value(QStringLiteral("task_type"))).toUpper();
+    static const QMap<QString, QString> models = {
+        {QStringLiteral("TEXT_TO_IMAGE"), QStringLiteral("Kusa-XL")},
+        {QStringLiteral("ANIMA_TEXT_TO_IMAGE"), QStringLiteral("Kusa-Anima")},
+        {QStringLiteral("TEXT_TO_IMAGE_EASY"), QStringLiteral("Kusa-Easy")},
+        {QStringLiteral("TEXT_TO_IMAGE_KUSA_MIX"), QStringLiteral("Kusa-Mix")},
+        {QStringLiteral("TEXT_TO_IMAGE_NIJI"), QStringLiteral("Kusa-Niji")},
+        {QStringLiteral("KREA2_TEXT_TO_IMAGE"), QStringLiteral("Kusa-Krea2")},
+    };
+    if (!task.isEmpty())
+        m.modelName = models.value(task, task);
+
+    const QJsonArray styles = root.value(QStringLiteral("styles")).toArray();
+    if (!styles.isEmpty()) {
+        for (const QJsonValue &v : styles) {
+            const QJsonObject style = v.toObject();
+            const QString id = jsonString(style.value(QStringLiteral("style_id")));
+            if (id.isEmpty())
+                continue;
+            Lora l;
+            l.name = QStringLiteral("Style ") + id;
+            l.weight = jsonDouble(style.value(QStringLiteral("weight")));
+            l.hasWeight = true;
+            m.loras.append(l);
+        }
+    } else {
+        const QString id = jsonString(root.value(QStringLiteral("style_id")));
+        if (!id.isEmpty()) {
+            Lora l;
+            l.name = QStringLiteral("Style ") + id;
+            m.loras.append(l);
+        }
+    }
+
+    r.raw = root;
+    r.raw.insert(QStringLiteral("format"), e.format);
+    r.status = Status::Success;
+    return r;
+}
+
+// ── Dezgo ────────────────────────────────────────────────────────────
+
+QString yamlScalar(QString value) {
+    value = value.trimmed();
+    if (value.size() >= 2 && value.startsWith(u'\'') && value.endsWith(u'\'')) {
+        value = value.mid(1, value.size() - 2);
+        value.replace(QStringLiteral("''"), QStringLiteral("'"));
+    } else if (value.size() >= 2 && value.startsWith(u'"') &&
+               value.endsWith(u'"')) {
+        value = value.mid(1, value.size() - 2);
+        value.replace(QStringLiteral("\\\""), QStringLiteral("\""));
+        value.replace(QStringLiteral("\\\\"), QStringLiteral("\\"));
+    }
+    return value;
+}
+
+QMap<QString, QString> dezgoYamlInput(const QString &text) {
+    QMap<QString, QString> out;
+    const QStringList lines = text.split(u'\n');
+    bool inInput = false;
+    for (const QString &line : lines) {
+        if (!inInput) {
+            if (line.trimmed() == QStringLiteral("Input:"))
+                inInput = true;
+            continue;
+        }
+        if (line.trimmed().isEmpty())
+            continue;
+        if (!line.startsWith(u' ') && !line.startsWith(u'\t'))
+            break;
+        const qsizetype colon = line.indexOf(u':');
+        if (colon <= 0)
+            continue;
+        const QString key = line.left(colon).trimmed();
+        const QString value = yamlScalar(line.mid(colon + 1));
+        if (!key.isEmpty())
+            out.insert(key, value);
+    }
+    return out;
+}
+
+Result parseDezgo(const EntryMap &e, const QString &jsonText,
+                  const QString &yamlText) {
+    Result r;
+    r.raw.insert(QStringLiteral("format"), e.format);
+    QMap<QString, QString> input;
+    bool ok = false;
+    const QJsonObject root = parseJsonObject(jsonText, &ok);
+    if (ok) {
+        const QJsonObject in = root.value(QStringLiteral("Input")).toObject();
+        for (auto it = in.begin(); it != in.end(); ++it)
+            input.insert(it.key(), jsonString(it.value()));
+        r.raw = root;
+        r.raw.insert(QStringLiteral("format"), e.format);
+    } else {
+        input = dezgoYamlInput(yamlText);
+        r.raw.insert(QStringLiteral("yaml"), yamlText);
+    }
+
+    auto text = [&input](const char *key) { return input.value(QLatin1String(key)); };
+    auto num = [&input](const char *key) {
+        bool ok = false;
+        const double d = input.value(QLatin1String(key)).trimmed().toDouble(&ok);
+        return ok ? d : 0.0;
+    };
+    Metadata &m = r.metadata;
+    m.software = QStringLiteral("dezgo");
+    m.prompt = text("prompt");
+    m.negativePrompt = text("negative_prompt");
+    m.width = static_cast<int>(num("width"));
+    m.height = static_cast<int>(num("height"));
+    m.modelName = text("model");
+    m.sampler = text("sampler");
+    m.steps = static_cast<int>(num("steps"));
+    m.cfg = num("guidance");
+    m.seed = input.value(QStringLiteral("seed"));
+    m.denoise = num("strength");
+
+    static const char *slotNames[] = {"1", "2", "3", "4"};
+    for (const char *slot : slotNames) {
+        const QByteArray key = (QStringLiteral("lora") + QLatin1String(slot)).toUtf8();
+        const QString hash = text(key.constData());
+        if (hash.isEmpty())
+            continue;
+        Lora l;
+        l.name = hash;
+        l.hash = hash;
+        const QByteArray weightKey =
+            (QStringLiteral("lora") + QLatin1String(slot) +
+             QStringLiteral("_strength")).toUtf8();
+        l.weight = num(weightKey.constData());
+        l.hasWeight = true;
+        m.loras.append(l);
+    }
+    r.status = Status::Success;
+    return r;
+}
+
 // ── Detection ────────────────────────────────────────────────────────
 
 bool looksLikeA1111(const QString &text) {
@@ -1263,6 +2256,31 @@ bool looksLikeA1111(const QString &text) {
 bool looksLikeHfSpace(const QString &text) {
     return text.contains(QStringLiteral("\"Model\"")) &&
            text.contains(QStringLiteral("\"resolution\""));
+}
+
+bool looksLikeDezgoJson(const QString &text) {
+    return text.contains(QStringLiteral("\"JobId\"")) &&
+           text.contains(QStringLiteral("\"Function\"")) &&
+           text.contains(QStringLiteral("\"Input\""));
+}
+
+bool looksLikeDezgoYaml(const QString &text) {
+    return text.contains(QStringLiteral("JobId:")) &&
+           text.contains(QStringLiteral("Function:")) &&
+           text.contains(QStringLiteral("Input:"));
+}
+
+bool looksLikeCivitai(const QString &text) {
+    return text.contains(QStringLiteral("\"extraMetadata\"")) ||
+           text.contains(QStringLiteral(":civitai:")) ||
+           text.contains(QStringLiteral("Civitai resources:"));
+}
+
+bool looksLikeComfy(const EntryMap &e, const QString &promptEntry,
+                    const QString &workflowEntry) {
+    return (!promptEntry.isEmpty() && e.has("workflow")) ||
+           promptEntry.contains(QStringLiteral("\"class_type\"")) ||
+           workflowEntry.contains(QStringLiteral("\"class_type\""));
 }
 
 Result parseEntries(const EntryMap &e) {
@@ -1285,6 +2303,99 @@ Result parseEntries(const EntryMap &e) {
                                                   : comment;
     const QString softwareEntry = e.get({"software"});
     const QString promptEntry = e.get({"prompt"});
+    const QString workflowEntry = e.get({"workflow"});
+
+    // Draw Things keeps everything in XMP; expandXmp already moved the
+    // CreatorTool/UserComment/description into flat entries.
+    if (e.get(QStringLiteral("creatortool"))
+            .startsWith(QStringLiteral("Draw Things")))
+        return parseDrawThings(e, !userComment.isEmpty() ? userComment : comment);
+
+    // InvokeAI: unique invokeai_metadata chunk (or field of a converted
+    // UserComment JSON).
+    QString invokeText = e.get(QStringLiteral("invokeai_metadata"));
+    if (invokeText.isEmpty())
+        invokeText = commentJsonText(e, QStringLiteral("invokeai_metadata"));
+    if (!invokeText.isEmpty())
+        return parseInvokeAI(e, invokeText);
+
+    // TensorArt: generation_data chunk + ComfyUI prompt graph.
+    const QString generationData = !e.get(QStringLiteral("generation_data"))
+                                        .isEmpty()
+                                     ? e.get(QStringLiteral("generation_data"))
+                                     : commentJsonText(e, QStringLiteral("generation_data"));
+    if (!generationData.isEmpty()) {
+        const QString graph = !promptEntry.isEmpty()
+                                  ? promptEntry
+                                  : commentJsonText(e, QStringLiteral("prompt"));
+        return parseTensorArt(e, generationData, graph);
+    }
+
+    // Stability Matrix: smproj project data next to a ComfyUI graph.
+    if (e.has(QStringLiteral("smproj")) ||
+        !commentJsonText(e, QStringLiteral("smproj")).isEmpty())
+        return parseStabilityMatrix(e);
+
+    // KusArt/KusaPics: Copyright chunk and its extra JSON.
+    QString kusartCopyright = e.get(QStringLiteral("copyright"));
+    if (kusartCopyright.isEmpty())
+        kusartCopyright = commentJsonText(e, QStringLiteral("Copyright"));
+    const QString kusartExtra = !e.get(QStringLiteral("extra")).isEmpty()
+                                    ? e.get(QStringLiteral("extra"))
+                                    : commentJsonText(e, QStringLiteral("extra"));
+    if (!kusartExtra.isEmpty() &&
+        (kusartCopyright == QStringLiteral("Generated by KusArt") ||
+         kusartCopyright == QStringLiteral("Generated by KusaPics")))
+        return parseKusArt(e, kusartExtra);
+
+    // Dezgo: GenInfo JSON (PNG) or the same job as YAML in UserComment.
+    const QString genInfo = e.get(QStringLiteral("geninfo"));
+    if (!genInfo.isEmpty() && looksLikeDezgoJson(genInfo))
+        return parseDezgo(e, genInfo, QString());
+    if (looksLikeDezgoYaml(userComment))
+        return parseDezgo(e, QString(), userComment);
+
+    // Easy Diffusion: unique use_stable_diffusion_model chunk.
+    if (e.has("use_stable_diffusion_model") ||
+        commentJsonHas(e, "use_stable_diffusion_model")) {
+        const QString jsonText = userComment.trimmed().startsWith(u'{')
+                                     ? userComment
+                                     : parameters.trimmed().startsWith(u'{')
+                                           ? parameters
+                                           : QString();
+        return parseEasyDiffusion(e, jsonText);
+    }
+
+    // SwarmUI: parameters (or converted UserComment) with sui_image_params.
+    const QString suiText =
+        parameters.contains(QStringLiteral("sui_image_params"))
+            ? parameters
+            : userComment.contains(QStringLiteral("sui_image_params"))
+                  ? userComment
+                  : comment.contains(QStringLiteral("sui_image_params"))
+                        ? comment
+                        : QString();
+    if (!suiText.isEmpty())
+        return parseSwarmUI(e, suiText);
+
+    // Fooocus JSON scheme. The a1111 scheme keeps the text parser.
+    if (e.has("fooocus_scheme")) {
+        const QString content =
+            !parameters.isEmpty() ? parameters : userComment;
+        if (e.get(QStringLiteral("fooocus_scheme")) == QStringLiteral("a1111") ||
+            !content.trimmed().startsWith(u'{'))
+            return parseA1111(e, content);
+        return parseFooocus(e, content);
+    }
+    if (text.trimmed().startsWith(u'{') &&
+        text.contains(QStringLiteral("\"base_model\"")) &&
+        text.contains(QStringLiteral("\"prompt\"")))
+        return parseFooocus(e, text);
+
+    // Ruined Fooocus: parameters JSON with its own software marker.
+    if (text.trimmed().startsWith(u'{') &&
+        text.contains(QStringLiteral("RuinedFooocus")))
+        return parseRuinedFooocus(e, text);
 
     // NovelAI PNG: Software says NovelAI and Comment holds the JSON.
     if (softwareEntry.startsWith(QStringLiteral("NovelAI"),
@@ -1293,10 +2404,14 @@ Result parseEntries(const EntryMap &e) {
         return parseNovelAI(e);
 
     // ComfyUI: prompt + workflow chunks, or a prompt chunk holding a graph.
-    if ((!promptEntry.isEmpty() && e.has("workflow")) ||
-        promptEntry.contains(QStringLiteral("\"class_type\"")) ||
-        e.get({"workflow"}).contains(QStringLiteral("\"class_type\"")))
-        return parseComfyUI(e);
+    if (looksLikeComfy(e, promptEntry, workflowEntry)) {
+        Result comfy = parseComfyUI(e);
+        if (comfy.status == Status::Success &&
+            looksLikeCivitai(promptEntry.isEmpty() ? workflowEntry
+                                                   : promptEntry))
+            comfy.metadata.software = QStringLiteral("civitai");
+        return comfy;
+    }
 
     // JSON stored in Comment/UserComment/parameters (converted images).
     if (text.trimmed().startsWith(u'{')) {
@@ -1306,8 +2421,22 @@ Result parseEntries(const EntryMap &e) {
             return parseNovelAI(e);
         if (looksLikeHfSpace(text))
             return parseHfSpace(e, text);
-        if (text.contains(QStringLiteral("class_type")))
-            return parseComfyUI(e);
+        if (text.contains(QStringLiteral("class_type"))) {
+            QString graph = !promptEntry.isEmpty()
+                                ? promptEntry
+                                : commentJsonText(e, QStringLiteral("prompt"));
+            if (graph.isEmpty())
+                graph = text;
+            Result comfy = parseComfyUIGraph(e, graph, QStringLiteral("comfyui"));
+            if (comfy.status == Status::Success && looksLikeCivitai(text))
+                comfy.metadata.software = QStringLiteral("civitai");
+            return comfy;
+        }
+        if (text.contains(QStringLiteral("RuinedFooocus")))
+            return parseRuinedFooocus(e, text);
+        if (text.contains(QStringLiteral("\"base_model\"")) &&
+            text.contains(QStringLiteral("\"prompt\"")))
+            return parseFooocus(e, text);
     }
 
     if (looksLikeA1111(text))
@@ -1347,6 +2476,7 @@ Result parseBytes(const QByteArray &data) {
         ok = readWebp(data, e);
     if (!ok)
         return failInvalid(QStringLiteral("Unsupported image format"));
+    expandXmp(e);
     Result r = parseEntries(e);
     if (r.status == Status::Success) {
         if (r.metadata.width == 0)
@@ -1393,6 +2523,24 @@ QString softwareLabel(const QString &key) {
         return QStringLiteral("ComfyUI");
     if (k == QStringLiteral("hf-space"))
         return QStringLiteral("HuggingFace Space");
+    if (k == QStringLiteral("invokeai"))
+        return QStringLiteral("InvokeAI");
+    if (k == QStringLiteral("swarmui"))
+        return QStringLiteral("SwarmUI");
+    if (k == QStringLiteral("tensorart"))
+        return QStringLiteral("TensorArt");
+    if (k == QStringLiteral("stability-matrix"))
+        return QStringLiteral("Stability Matrix");
+    if (k == QStringLiteral("easydiffusion"))
+        return QStringLiteral("Easy Diffusion");
+    if (k == QStringLiteral("draw-things"))
+        return QStringLiteral("Draw Things");
+    if (k == QStringLiteral("ruined-fooocus"))
+        return QStringLiteral("Ruined Fooocus");
+    if (k == QStringLiteral("kusart"))
+        return QStringLiteral("KusArt");
+    if (k == QStringLiteral("dezgo"))
+        return QStringLiteral("Dezgo");
     return key;
 }
 

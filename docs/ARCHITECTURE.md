@@ -342,8 +342,9 @@ instead of just exiting).
     search tokens, `customTags` per namespace). No foreign store is read.
   - `genaimetadata.h/.cpp`: embedded generation metadata readers/parsers
     for the GenAI tab. PNG tEXt/zTXt/iTXt/eXIf, JPEG COM/EXIF, WebP EXIF;
-    A1111 text family, NovelAI JSON, ComfyUI graph and HuggingFace Space
-    JSON. Independent C++
+    A1111 text family, NovelAI JSON, ComfyUI graph, HuggingFace Space JSON,
+    InvokeAI, SwarmUI, TensorArt, Stability Matrix, Fooocus/Ruined Fooocus
+    JSON, Easy Diffusion, Draw Things (XMP), KusArt and Dezgo. Independent C++
     implementation of the formats documented by sd-metadata (MIT, reference
     only). `Result` keeps the raw entries/JSON even when unrecognised.
   - `genaitags.h/.cpp`: prompt -> tags heuristics. Attention/weight
@@ -699,8 +700,9 @@ instead of just exiting).
     copy as `<sha256>.<ext>` (`.part` -> rename) and write
     `<sha256>.json`; orphans in the media folder are indexed in a worker.
   - Parsing: `GenAi::parseFile` (PNG tEXt/zTXt/iTXt/eXIf, JPEG COM/EXIF,
-    WebP EXIF; A1111 family, NovelAI, ComfyUI, HuggingFace Space). Unknown
-    tools stay as raw
+    WebP EXIF; A1111 family, NovelAI, ComfyUI, HuggingFace Space, InvokeAI,
+    SwarmUI, TensorArt, Stability Matrix, Fooocus/Ruined Fooocus, Easy
+    Diffusion, Draw Things, KusArt, Dezgo). Unknown tools stay as raw
     metadata. Tags: `GenAiTags::extract` with local vocabulary (tags.db,
     hydrus namespace dictionary, manual overrides), explicit prompt
     namespaces, model/lora groups and search-only prompt words.

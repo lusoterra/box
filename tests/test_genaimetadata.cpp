@@ -253,6 +253,166 @@ const QByteArray kHfSpaceUpscaler = R"({
   }
 })";
 
+const QByteArray kInvokeAi = R"({
+  "positive_prompt": "1girl, hatsune miku",
+  "negative_prompt": "lowres",
+  "width": 1024,
+  "height": 768,
+  "seed": 123456789,
+  "cfg_scale": 6.5,
+  "steps": 24,
+  "scheduler": "euler_a",
+  "model": {"name": "waiIllustrious_v160", "hash": "blake3:abcd"},
+  "loras": [
+    {"model": {"name": "LECO_GoodHands", "hash": "blake3:1111"},
+     "weight": -0.8}
+  ],
+  "upscale_model": {"name": "RealESRGAN_x4plus_anime_6B"},
+  "upscale_scale": 2
+})";
+
+const QByteArray kSwarmUi = R"({
+  "sui_image_params": {
+    "prompt": "1girl, hatsune miku",
+    "negativeprompt": "lowres",
+    "model": "waiIllustrious.safetensors",
+    "seed": 555,
+    "steps": 20,
+    "cfgscale": 4.5,
+    "width": 1024,
+    "height": 1024,
+    "sampler": "euler_ancestral",
+    "scheduler": "karras",
+    "refinerupscale": 1.5,
+    "refinerupscalemethod": "model-RealESRGAN.pth",
+    "refinercontrolpercentage": 0.3,
+    "loras": ["LECO_BadHands", "Smooth_Booster"],
+    "loraweights": ["-0.5", "0.6"]
+  },
+  "sui_models": [
+    {"name": "LECO_BadHands.safetensors", "param": "loras",
+     "hash": "0xabc"}
+  ]
+})";
+
+const QByteArray kTensorArtData = R"({
+  "prompt": "tensor prompt, 1girl",
+  "negativePrompt": "tensor negative",
+  "baseModel": {"modelFileName": "WAI-16", "hash": "MODELHASH"},
+  "models": [
+    {"type": "LORA", "modelFileName": "lora.by_tusi", "weight": 0.2,
+     "hash": "LORAHASH"}
+  ]
+})";
+
+const QByteArray kStabilityMatrix = R"({
+  "PositivePrompt": "stability prompt",
+  "NegativePrompt": "stability negative",
+  "ModelName": "waiIllustrious.safetensors",
+  "ModelHash": "SMHASH",
+  "Steps": 20,
+  "CfgScale": 6.5,
+  "Seed": 395309383,
+  "Width": 1024,
+  "Height": 1024
+})";
+
+const QByteArray kFooocus = R"json({
+  "prompt": "raw prompt",
+  "negative_prompt": "raw negative",
+  "full_prompt": ["style one 1girl", "1girl, hatsune miku"],
+  "full_negative_prompt": ["lowres, bad anatomy"],
+  "resolution": "(1024, 768)",
+  "base_model": "waiIllustrious_v170",
+  "base_model_hash": "45add30a71",
+  "vae": "Default (model)",
+  "sampler": "dpmpp_2m_sde_gpu",
+  "scheduler": "karras",
+  "seed": "7100816951239959675",
+  "guidance_scale": 4,
+  "steps": 30,
+  "clip_skip": 2,
+  "loras": [["LECO_GoodHands", -0.48, "ba19c53aee"]]
+})json";
+
+const QByteArray kRuinedFooocus = R"json({
+  "Prompt": "ruined prompt",
+  "Negative": "ruined negative",
+  "steps": 30,
+  "cfg": 8,
+  "width": 1024,
+  "height": 768,
+  "seed": 2020047614,
+  "sampler_name": "dpmpp_2m_sde_gpu",
+  "scheduler": "karras",
+  "base_model_name": "waiNSFWIllustrious.safetensors",
+  "base_model_hash": "BEFC694A",
+  "clip_skip": 1,
+  "loras": [[
+    "FED2FF2E",
+    "0.75 - Lora\\8be1e5d2cc7cd938037337603fb51565.safetensors"
+  ]],
+  "software": "RuinedFooocus"
+})json";
+
+const QByteArray kKusArt = R"({
+  "prompt": "1girl, hatsune_miku",
+  "negative_prompt": "lowres",
+  "size": {"height": 768, "width": 1024},
+  "style_id": "14",
+  "task_type": "text_to_image"
+})";
+
+const QByteArray kDezgo = R"({
+  "JobId": "343c51ab",
+  "Function": "text2image_sdxl",
+  "Input": {
+    "prompt": "dezgo prompt",
+    "negative_prompt": "dezgo negative",
+    "model": "illustrious_hassaku_xl_1024px",
+    "width": 768,
+    "height": 768,
+    "guidance": 5.5,
+    "steps": 20,
+    "sampler": "euler_a",
+    "seed": 732102538,
+    "lora1": "LORAHASH",
+    "lora1_strength": 0.6
+  }
+})";
+
+const QByteArray kDezgoYaml = "JobId: abc\n"
+                              "Function: text2image_sdxl\n"
+                              "Input:\n"
+                              "  prompt: 'masterpiece, 1girl'\n"
+                              "  negative_prompt: ''\n"
+                              "  model: illustrious_hassaku_xl_1024px\n"
+                              "  width: 768\n"
+                              "  height: 768\n"
+                              "  guidance: 3.9\n"
+                              "  steps: 20\n"
+                              "  sampler: dpmpp_2m_karras\n"
+                              "  seed: 1387424452\n";
+
+const QByteArray kDrawThingsJson =
+    R"({"c":"draw prompt, 1girl","uc":"lowres","model":"animagine_xl_v3.1_f16.ckpt","sampler":"LCM","scale":1.3999999761581421,"seed":1656867057,"steps":8,"strength":1,"size":"1024x768","v2":{"loras":[{"file":"surprised_look_slider_lora_f16.ckpt","weight":0.30000001192092896}]}})";
+
+QByteArray drawThingsXmp() {
+    QByteArray xmp =
+        "<x:xmpmeta xmlns:x=\"adobe:ns:meta/\">"
+        "<rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\">"
+        "<rdf:Description xmlns:dc=\"http://purl.org/dc/elements/1.1/\" "
+        "xmlns:xmp=\"http://ns.adobe.com/xap/1.0/\" "
+        "xmlns:exif=\"http://ns.adobe.com/exif/1.0/\">"
+        "<xmp:CreatorTool>Draw Things</xmp:CreatorTool>"
+        "<exif:UserComment><rdf:Alt><rdf:li xml:lang=\"x-default\">";
+    xmp += kDrawThingsJson;
+    xmp +=
+        "</rdf:li></rdf:Alt></exif:UserComment>"
+        "</rdf:Description></rdf:RDF></x:xmpmeta>";
+    return xmp;
+}
+
 const QByteArray kNovelAi = R"({
   "prompt": "1girl, konata",
   "uc": "lowres",
@@ -361,6 +521,18 @@ private slots:
     void pngHfSpace();
     void hfSpaceUpscaler();
     void jpegComHfSpace();
+    void pngInvokeAi();
+    void pngSwarmUi();
+    void pngTensorArt();
+    void pngStabilityMatrix();
+    void pngFooocus();
+    void pngRuinedFooocus();
+    void pngEasyDiffusion();
+    void pngDrawThings();
+    void pngKusArt();
+    void pngDezgo();
+    void jpegDezgoYaml();
+    void pngCivitai();
     void jpegExifA1111();
     void jpegComA1111();
     void webpExifA1111();
@@ -519,6 +691,291 @@ void TestGenAiMetadata::jpegComHfSpace() {
     QCOMPARE(r.metadata.steps, 28);
     QCOMPARE(r.metadata.width, 1248);
     QCOMPARE(r.metadata.height, 1824);
+}
+
+void TestGenAiMetadata::pngInvokeAi() {
+    const QByteArray png = pngWithText(
+        {{"iTXt", itextChunk("invokeai_metadata", kInvokeAi, false)}});
+    const GenAi::Result r = GenAi::parseBytes(png);
+    QCOMPARE(r.status, GenAi::Status::Success);
+    QCOMPARE(r.metadata.software, QStringLiteral("invokeai"));
+    QCOMPARE(r.metadata.prompt, QStringLiteral("1girl, hatsune miku"));
+    QCOMPARE(r.metadata.negativePrompt, QStringLiteral("lowres"));
+    QCOMPARE(r.metadata.width, 1024);
+    QCOMPARE(r.metadata.height, 768);
+    QCOMPARE(r.metadata.cfg, 6.5);
+    QCOMPARE(r.metadata.steps, 24);
+    QCOMPARE(r.metadata.seed, QStringLiteral("123456789"));
+    QCOMPARE(r.metadata.sampler, QStringLiteral("euler_a"));
+    QCOMPARE(r.metadata.modelName, QStringLiteral("waiIllustrious_v160"));
+    QCOMPARE(r.metadata.modelHash, QStringLiteral("blake3:abcd"));
+    QCOMPARE(r.metadata.loras.size(), 1);
+    QCOMPARE(r.metadata.loras.first().name,
+             QStringLiteral("LECO_GoodHands"));
+    QCOMPARE(r.metadata.loras.first().weight, -0.8);
+    QCOMPARE(r.metadata.extraSettings.value(QStringLiteral("upscale_model")),
+             QStringLiteral("RealESRGAN_x4plus_anime_6B"));
+    QCOMPARE(r.metadata.extraSettings.value(QStringLiteral("upscale_scale")),
+             QStringLiteral("2"));
+}
+
+void TestGenAiMetadata::pngSwarmUi() {
+    const QByteArray png = pngWithText(
+        {{"tEXt", textChunk("parameters", kSwarmUi)}});
+    const GenAi::Result r = GenAi::parseBytes(png);
+    QCOMPARE(r.status, GenAi::Status::Success);
+    QCOMPARE(r.metadata.software, QStringLiteral("swarmui"));
+    QCOMPARE(r.metadata.prompt, QStringLiteral("1girl, hatsune miku"));
+    QCOMPARE(r.metadata.negativePrompt, QStringLiteral("lowres"));
+    QCOMPARE(r.metadata.width, 1024);
+    QCOMPARE(r.metadata.height, 1024);
+    QCOMPARE(r.metadata.cfg, 4.5);
+    QCOMPARE(r.metadata.steps, 20);
+    QCOMPARE(r.metadata.seed, QStringLiteral("555"));
+    QCOMPARE(r.metadata.sampler, QStringLiteral("euler_ancestral"));
+    QCOMPARE(r.metadata.scheduler, QStringLiteral("karras"));
+    QCOMPARE(r.metadata.modelName,
+             QStringLiteral("waiIllustrious.safetensors"));
+    QCOMPARE(r.metadata.hiresScale, 1.5);
+    QCOMPARE(r.metadata.upscaler,
+             QStringLiteral("model-RealESRGAN.pth"));
+    QCOMPARE(r.metadata.denoise, 0.3);
+    QCOMPARE(r.metadata.loras.size(), 2);
+    QCOMPARE(r.metadata.loras.at(0).name, QStringLiteral("LECO_BadHands"));
+    QCOMPARE(r.metadata.loras.at(0).weight, -0.5);
+    QCOMPARE(r.metadata.loras.at(0).hash, QStringLiteral("0xabc"));
+    QCOMPARE(r.metadata.loras.at(1).name, QStringLiteral("Smooth_Booster"));
+    QCOMPARE(r.metadata.loras.at(1).weight, 0.6);
+}
+
+void TestGenAiMetadata::pngTensorArt() {
+    const QByteArray png = pngWithText(
+        {{"tEXt", textChunk("generation_data", kTensorArtData)},
+         {"tEXt", textChunk("prompt", comfyGraph())}});
+    const GenAi::Result r = GenAi::parseBytes(png);
+    QCOMPARE(r.status, GenAi::Status::Success);
+    QCOMPARE(r.metadata.software, QStringLiteral("tensorart"));
+    QCOMPARE(r.metadata.prompt, QStringLiteral("tensor prompt, 1girl"));
+    QCOMPARE(r.metadata.negativePrompt, QStringLiteral("tensor negative"));
+    QCOMPARE(r.metadata.width, 1024);
+    QCOMPARE(r.metadata.height, 1536);
+    QCOMPARE(r.metadata.cfg, 6.5);
+    QCOMPARE(r.metadata.steps, 30);
+    QCOMPARE(r.metadata.seed, QStringLiteral("42"));
+    QCOMPARE(r.metadata.modelName, QStringLiteral("WAI-16"));
+    QCOMPARE(r.metadata.modelHash, QStringLiteral("MODELHASH"));
+    QCOMPARE(r.metadata.loras.size(), 1);
+    QCOMPARE(r.metadata.loras.first().name, QStringLiteral("lora.by_tusi"));
+    QCOMPARE(r.metadata.loras.first().weight, 0.2);
+    QCOMPARE(r.metadata.loras.first().hash, QStringLiteral("LORAHASH"));
+}
+
+void TestGenAiMetadata::pngStabilityMatrix() {
+    const QByteArray png = pngWithText(
+        {{"tEXt", textChunk("smproj", "{}")},
+         {"tEXt", textChunk("prompt", comfyGraph())},
+         {"tEXt", textChunk("parameters-json", kStabilityMatrix)}});
+    const GenAi::Result r = GenAi::parseBytes(png);
+    QCOMPARE(r.status, GenAi::Status::Success);
+    QCOMPARE(r.metadata.software, QStringLiteral("stability-matrix"));
+    QCOMPARE(r.metadata.prompt, QStringLiteral("stability prompt"));
+    QCOMPARE(r.metadata.negativePrompt,
+             QStringLiteral("stability negative"));
+    QCOMPARE(r.metadata.cfg, 6.5);
+    QCOMPARE(r.metadata.steps, 30);
+    QCOMPARE(r.metadata.seed, QStringLiteral("42"));
+    QCOMPARE(r.metadata.modelName,
+             QStringLiteral("waiIllustrious.safetensors"));
+    QCOMPARE(r.metadata.modelHash, QStringLiteral("SMHASH"));
+}
+
+void TestGenAiMetadata::pngFooocus() {
+    const QByteArray png = pngWithText(
+        {{"tEXt", textChunk("parameters", kFooocus)},
+         {"tEXt", textChunk("fooocus_scheme", "fooocus")}});
+    const GenAi::Result r = GenAi::parseBytes(png);
+    QCOMPARE(r.status, GenAi::Status::Success);
+    QCOMPARE(r.metadata.software, QStringLiteral("fooocus"));
+    QCOMPARE(r.metadata.prompt,
+             QStringLiteral("style one 1girl, 1girl, hatsune miku"));
+    QCOMPARE(r.metadata.negativePrompt,
+             QStringLiteral("lowres, bad anatomy"));
+    QCOMPARE(r.metadata.width, 1024);
+    QCOMPARE(r.metadata.height, 768);
+    QCOMPARE(r.metadata.cfg, 4.0);
+    QCOMPARE(r.metadata.steps, 30);
+    QCOMPARE(r.metadata.seed, QStringLiteral("7100816951239959675"));
+    QCOMPARE(r.metadata.clipSkip, 2.0);
+    QCOMPARE(r.metadata.modelName,
+             QStringLiteral("waiIllustrious_v170"));
+    QCOMPARE(r.metadata.modelHash, QStringLiteral("45add30a71"));
+    QCOMPARE(r.metadata.loras.size(), 1);
+    QCOMPARE(r.metadata.loras.first().name,
+             QStringLiteral("LECO_GoodHands"));
+    QCOMPARE(r.metadata.loras.first().weight, -0.48);
+    QCOMPARE(r.metadata.loras.first().hash, QStringLiteral("ba19c53aee"));
+    QCOMPARE(r.metadata.extraSettings.value(QStringLiteral("vae")),
+             QStringLiteral("Default (model)"));
+}
+
+void TestGenAiMetadata::pngRuinedFooocus() {
+    const QByteArray png = pngWithText(
+        {{"tEXt", textChunk("parameters", kRuinedFooocus)}});
+    const GenAi::Result r = GenAi::parseBytes(png);
+    QCOMPARE(r.status, GenAi::Status::Success);
+    QCOMPARE(r.metadata.software, QStringLiteral("ruined-fooocus"));
+    QCOMPARE(r.metadata.prompt, QStringLiteral("ruined prompt"));
+    QCOMPARE(r.metadata.negativePrompt, QStringLiteral("ruined negative"));
+    QCOMPARE(r.metadata.width, 1024);
+    QCOMPARE(r.metadata.height, 768);
+    QCOMPARE(r.metadata.cfg, 8.0);
+    QCOMPARE(r.metadata.steps, 30);
+    QCOMPARE(r.metadata.seed, QStringLiteral("2020047614"));
+    QCOMPARE(r.metadata.clipSkip, 1.0);
+    QCOMPARE(r.metadata.modelName,
+             QStringLiteral("waiNSFWIllustrious.safetensors"));
+    QCOMPARE(r.metadata.loras.size(), 1);
+    QCOMPARE(r.metadata.loras.first().name,
+             QStringLiteral("Lora\\8be1e5d2cc7cd938037337603fb51565.safetensors"));
+    QCOMPARE(r.metadata.loras.first().weight, 0.75);
+    QCOMPARE(r.metadata.loras.first().hash, QStringLiteral("FED2FF2E"));
+}
+
+void TestGenAiMetadata::pngEasyDiffusion() {
+    const QByteArray png = pngWithText(
+        {{"tEXt", textChunk("prompt", "masterpiece, 1girl")},
+         {"tEXt", textChunk("negative_prompt", "lowres")},
+         {"tEXt", textChunk("use_stable_diffusion_model",
+                            "path\\\\to\\\\waiIllustrious.safetensors")},
+         {"tEXt", textChunk("sampler_name", "euler_a")},
+         {"tEXt", textChunk("scheduler_name", "None")},
+         {"tEXt", textChunk("width", "1024")},
+         {"tEXt", textChunk("height", "768")},
+         {"tEXt", textChunk("num_inference_steps", "21")},
+         {"tEXt", textChunk("guidance_scale", "5.1")},
+         {"tEXt", textChunk("seed", "514675176")},
+         {"tEXt", textChunk("clip_skip", "True")},
+         {"tEXt", textChunk("use_lora_model",
+                            "['LECO_GoodHands', '8be1e5d2']")},
+         {"tEXt", textChunk("lora_alpha", "[-0.72, 0.58]")},
+         {"tEXt", textChunk("use_upscale", "latent_upscaler")},
+         {"tEXt", textChunk("upscale_amount", "2")},
+         {"tEXt", textChunk("latent_upscaler_steps", "16")}});
+    const GenAi::Result r = GenAi::parseBytes(png);
+    QCOMPARE(r.status, GenAi::Status::Success);
+    QCOMPARE(r.metadata.software, QStringLiteral("easydiffusion"));
+    QCOMPARE(r.metadata.prompt, QStringLiteral("masterpiece, 1girl"));
+    QCOMPARE(r.metadata.negativePrompt, QStringLiteral("lowres"));
+    QCOMPARE(r.metadata.width, 1024);
+    QCOMPARE(r.metadata.height, 768);
+    QCOMPARE(r.metadata.cfg, 5.1);
+    QCOMPARE(r.metadata.steps, 21);
+    QCOMPARE(r.metadata.seed, QStringLiteral("514675176"));
+    QCOMPARE(r.metadata.sampler, QStringLiteral("euler_a"));
+    QCOMPARE(r.metadata.modelName,
+             QStringLiteral("waiIllustrious.safetensors"));
+    QCOMPARE(r.metadata.clipSkip, 2.0);
+    QCOMPARE(r.metadata.hiresScale, 2.0);
+    QCOMPARE(r.metadata.upscaler, QStringLiteral("latent_upscaler"));
+    QCOMPARE(r.metadata.hiresSteps, 16);
+    QCOMPARE(r.metadata.loras.size(), 2);
+    QCOMPARE(r.metadata.loras.at(0).name, QStringLiteral("LECO_GoodHands"));
+    QCOMPARE(r.metadata.loras.at(0).weight, -0.72);
+    QCOMPARE(r.metadata.loras.at(1).name, QStringLiteral("8be1e5d2"));
+    QCOMPARE(r.metadata.loras.at(1).weight, 0.58);
+}
+
+void TestGenAiMetadata::pngDrawThings() {
+    const QByteArray png = pngWithText(
+        {{"iTXt", itextChunk("XML:com.adobe.xmp", drawThingsXmp(), false)}});
+    const GenAi::Result r = GenAi::parseBytes(png);
+    QCOMPARE(r.status, GenAi::Status::Success);
+    QCOMPARE(r.metadata.software, QStringLiteral("draw-things"));
+    QCOMPARE(r.metadata.prompt, QStringLiteral("draw prompt, 1girl"));
+    QCOMPARE(r.metadata.negativePrompt, QStringLiteral("lowres"));
+    QCOMPARE(r.metadata.width, 1024);
+    QCOMPARE(r.metadata.height, 768);
+    QCOMPARE(r.metadata.cfg, 1.4);
+    QCOMPARE(r.metadata.steps, 8);
+    QCOMPARE(r.metadata.seed, QStringLiteral("1656867057"));
+    QCOMPARE(r.metadata.sampler, QStringLiteral("LCM"));
+    QCOMPARE(r.metadata.modelName,
+             QStringLiteral("animagine_xl_v3.1_f16.ckpt"));
+    QCOMPARE(r.metadata.denoise, 1.0);
+    QCOMPARE(r.metadata.loras.size(), 1);
+    QCOMPARE(r.metadata.loras.first().name,
+             QStringLiteral("surprised_look_slider_lora_f16.ckpt"));
+    QCOMPARE(r.metadata.loras.first().weight, 0.3);
+}
+
+void TestGenAiMetadata::pngKusArt() {
+    const QByteArray png = pngWithText(
+        {{"iTXt", itextChunk("Copyright", "Generated by KusArt", false)},
+         {"iTXt", itextChunk("extra", kKusArt, false)}});
+    const GenAi::Result r = GenAi::parseBytes(png);
+    QCOMPARE(r.status, GenAi::Status::Success);
+    QCOMPARE(r.metadata.software, QStringLiteral("kusart"));
+    QCOMPARE(r.metadata.prompt, QStringLiteral("1girl, hatsune_miku"));
+    QCOMPARE(r.metadata.negativePrompt, QStringLiteral("lowres"));
+    QCOMPARE(r.metadata.width, 1024);
+    QCOMPARE(r.metadata.height, 768);
+    QCOMPARE(r.metadata.modelName, QStringLiteral("Kusa-XL"));
+    QCOMPARE(r.metadata.loras.size(), 1);
+    QCOMPARE(r.metadata.loras.first().name, QStringLiteral("Style 14"));
+    QVERIFY(!r.metadata.loras.first().hasWeight);
+}
+
+void TestGenAiMetadata::pngDezgo() {
+    const QByteArray png = pngWithText(
+        {{"tEXt", textChunk("GenInfo", kDezgo)}});
+    const GenAi::Result r = GenAi::parseBytes(png);
+    QCOMPARE(r.status, GenAi::Status::Success);
+    QCOMPARE(r.metadata.software, QStringLiteral("dezgo"));
+    QCOMPARE(r.metadata.prompt, QStringLiteral("dezgo prompt"));
+    QCOMPARE(r.metadata.negativePrompt, QStringLiteral("dezgo negative"));
+    QCOMPARE(r.metadata.width, 768);
+    QCOMPARE(r.metadata.height, 768);
+    QCOMPARE(r.metadata.cfg, 5.5);
+    QCOMPARE(r.metadata.steps, 20);
+    QCOMPARE(r.metadata.seed, QStringLiteral("732102538"));
+    QCOMPARE(r.metadata.sampler, QStringLiteral("euler_a"));
+    QCOMPARE(r.metadata.modelName,
+             QStringLiteral("illustrious_hassaku_xl_1024px"));
+    QCOMPARE(r.metadata.loras.size(), 1);
+    QCOMPARE(r.metadata.loras.first().name, QStringLiteral("LORAHASH"));
+    QCOMPARE(r.metadata.loras.first().weight, 0.6);
+}
+
+void TestGenAiMetadata::jpegDezgoYaml() {
+    const QByteArray exif = exifBlock("Dezgo", kDezgoYaml);
+    QByteArray app1("Exif\0\0", 6);
+    app1.append(exif);
+    const QByteArray jpeg = jpegWithSegments({{0xE1, app1}});
+    const GenAi::Result r = GenAi::parseBytes(jpeg);
+    QCOMPARE(r.status, GenAi::Status::Success);
+    QCOMPARE(r.metadata.software, QStringLiteral("dezgo"));
+    QCOMPARE(r.metadata.prompt, QStringLiteral("masterpiece, 1girl"));
+    QCOMPARE(r.metadata.width, 768);
+    QCOMPARE(r.metadata.height, 768);
+    QCOMPARE(r.metadata.cfg, 3.9);
+    QCOMPARE(r.metadata.steps, 20);
+    QCOMPARE(r.metadata.seed, QStringLiteral("1387424452"));
+    QCOMPARE(r.metadata.sampler, QStringLiteral("dpmpp_2m_karras"));
+}
+
+void TestGenAiMetadata::pngCivitai() {
+    QByteArray graph = comfyGraph();
+    graph.chop(1);
+    graph += ", \"extraMetadata\": {} }";
+    const QByteArray png = pngWithText(
+        {{"tEXt", textChunk("prompt", graph)},
+         {"tEXt", textChunk("workflow", "{}")}});
+    const GenAi::Result r = GenAi::parseBytes(png);
+    QCOMPARE(r.status, GenAi::Status::Success);
+    QCOMPARE(r.metadata.software, QStringLiteral("civitai"));
+    QCOMPARE(r.metadata.steps, 30);
+    QCOMPARE(r.metadata.prompt,
+             QStringLiteral("masterpiece, 1girl, izumi konata"));
 }
 
 void TestGenAiMetadata::jpegExifA1111() {

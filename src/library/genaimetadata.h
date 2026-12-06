@@ -6,10 +6,11 @@
 // (MIT, https://github.com/enslo/sd-metadata); no code is copied. Readers
 // cover PNG (tEXt / zTXt / iTXt / eXIf), JPEG (COM / EXIF) and WebP (EXIF).
 //
-// Parsers v1 cover the A1111 text family, NovelAI JSON, the ComfyUI graph
-// and HuggingFace Space JSON. Anything else is reported as Unrecognized
-// with its raw entries preserved so the sidecar/inspector can still show
-// it.
+// Parsers cover the A1111 text family, NovelAI JSON, the ComfyUI graph,
+// HuggingFace Space JSON, InvokeAI, SwarmUI, TensorArt, Stability Matrix,
+// Fooocus/Ruined Fooocus JSON, Easy Diffusion, Draw Things, KusArt and
+// Dezgo. Anything else is reported as Unrecognized with its raw entries
+// preserved so the sidecar/inspector can still show it.
 #include <QByteArray>
 #include <QJsonObject>
 #include <QList>
@@ -37,7 +38,9 @@ struct CharacterPrompt {
 
 struct Metadata {
     QString software; // sd-webui | forge | reforge | sd-next | fooocus | civitai |
-                      // novelai | comfyui | hf-space
+                      // novelai | comfyui | hf-space | invokeai | swarmui |
+                      // tensorart | stability-matrix | easydiffusion |
+                      // draw-things | ruined-fooocus | kusart | dezgo
     QString prompt;
     QString negativePrompt;
     int width = 0;
