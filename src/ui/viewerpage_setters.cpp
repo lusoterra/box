@@ -32,8 +32,7 @@ bool ViewerPage::spoilerRating(const QString &rating) const {
 void ViewerPage::updateSpoilerMix(qreal mix) {
     m_spoilerMix = qBound<qreal>(0.0, mix, 1.0);
     const bool on = m_spoilerMix > 0.001;
-    const int blur =
-        qRound(static_cast<qreal>(m_spoilerStrength) * m_spoilerMix);
+    const qreal blur = m_spoilerStrength * m_spoilerMix;
     const int dim = qRound(static_cast<qreal>(m_spoilerDim) * m_spoilerMix);
     m_image->setSpoiler(on, blur, dim);
     m_gif->setSpoiler(on, blur, dim);
@@ -79,12 +78,12 @@ void ViewerPage::revealCurrentSpoiler() {
 }
 
 void ViewerPage::setSpoiler(bool enabled, bool explicitOn, bool sensitiveOn,
-                            int blur, int dim, bool animate) {
+                            qreal blur, int dim, bool animate) {
     m_spoilerEnabled = enabled;
     m_spoilerExplicit = explicitOn;
     m_spoilerSensitive = sensitiveOn;
-    m_spoilerStrength = qBound(0, blur, 100);
-    m_spoilerDim = qBound(0, dim, 100);
+    m_spoilerStrength = qBound(0.0, blur, 64.0);
+    m_spoilerDim = qBound(0, dim, 255);
     m_spoilerAnimate = animate;
     // A settings change while viewing must not slap a blur over what the
     // user is already looking at; the next navigation uses the new rule.

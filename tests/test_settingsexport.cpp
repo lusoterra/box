@@ -52,8 +52,10 @@ AppSettings sampleSettings() {
     s.blurMature = true;
     s.blurExplicit = false;
     s.blurSensitive = true;
-    s.blurStrength = 42;
+    s.blurRadius = 42.5;
     s.blurDim = 17;
+    s.blurRevealDelay = 900;
+    s.cardRadius = 3;
     s.blurAnimate = false;
     s.blurSingleReveal = false;
     s.blurGridMode = QStringLiteral("hover");
@@ -122,8 +124,10 @@ private slots:
         QVERIFY(back.blurMature);
         QVERIFY(!back.blurExplicit);
         QVERIFY(back.blurSensitive);
-        QCOMPARE(back.blurStrength, 42);
+        QCOMPARE(back.blurRadius, 42.5);
         QCOMPARE(back.blurDim, 17);
+        QCOMPARE(back.blurRevealDelay, 900);
+        QCOMPARE(back.cardRadius, 3);
         QVERIFY(!back.blurAnimate);
         QVERIFY(!back.blurSingleReveal);
         QCOMPARE(back.blurGridMode, QStringLiteral("hover"));

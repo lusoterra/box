@@ -233,12 +233,14 @@ QJsonObject exportJson(const AppSettings &s, const QVector<Post> &favs) {
     o[QStringLiteral("tabsDefault")] = s.tabsDefault;
     o[QStringLiteral("homeHiddenButtons")] = strList(s.homeHiddenButtons);
     o[QStringLiteral("hideSidebarInViewer")] = s.hideSidebarInViewer;
+    o[QStringLiteral("gridCardRadius")] = s.cardRadius;
     QJsonObject blur;
     blur[QStringLiteral("enabled")] = s.blurMature;
     blur[QStringLiteral("explicit")] = s.blurExplicit;
     blur[QStringLiteral("sensitive")] = s.blurSensitive;
-    blur[QStringLiteral("strength")] = s.blurStrength;
-    blur[QStringLiteral("dim")] = s.blurDim;
+    blur[QStringLiteral("radius")] = s.blurRadius;
+    blur[QStringLiteral("dimAlpha")] = s.blurDim;
+    blur[QStringLiteral("revealDelay")] = s.blurRevealDelay;
     blur[QStringLiteral("animate")] = s.blurAnimate;
     blur[QStringLiteral("singleReveal")] = s.blurSingleReveal;
     blur[QStringLiteral("gridMode")] = s.blurGridMode;
@@ -444,6 +446,9 @@ bool importJson(const QJsonObject &o, AppSettings *s, QVector<Post> *favs,
     if (o.contains(QStringLiteral("hideSidebarInViewer")))
         s->hideSidebarInViewer =
             o.value(QStringLiteral("hideSidebarInViewer")).toBool();
+    if (o.contains(QStringLiteral("gridCardRadius")))
+        s->cardRadius =
+            qBound(0, o.value(QStringLiteral("gridCardRadius")).toInt(6), 32);
     const QJsonObject blur = o.value(QStringLiteral("blur")).toObject();
     if (blur.contains(QStringLiteral("enabled")))
         s->blurMature = blur.value(QStringLiteral("enabled")).toBool();
@@ -451,11 +456,21 @@ bool importJson(const QJsonObject &o, AppSettings *s, QVector<Post> *favs,
         s->blurExplicit = blur.value(QStringLiteral("explicit")).toBool();
     if (blur.contains(QStringLiteral("sensitive")))
         s->blurSensitive = blur.value(QStringLiteral("sensitive")).toBool();
-    if (blur.contains(QStringLiteral("strength")))
-        s->blurStrength =
-            qBound(0, blur.value(QStringLiteral("strength")).toInt(60), 100);
-    if (blur.contains(QStringLiteral("dim")))
-        s->blurDim = qBound(0, blur.value(QStringLiteral("dim")).toInt(40), 100);
+    if (blur.contains(QStringLiteral("radius")))
+        s->blurRadius =
+            qBound(0.0, blur.value(QStringLiteral("radius")).toDouble(14.0), 64.0);
+    else if (blur.contains(QStringLiteral("strength")))
+        s->blurRadius = qBound(
+            0.0, blur.value(QStringLiteral("strength")).toInt(60) * 0.24, 64.0);
+    if (blur.contains(QStringLiteral("dimAlpha")))
+        s->blurDim = qBound(
+            0, blur.value(QStringLiteral("dimAlpha")).toInt(102), 255);
+    else if (blur.contains(QStringLiteral("dim")))
+        s->blurDim = qBound(
+            0, blur.value(QStringLiteral("dim")).toInt(40) * 255 / 100, 255);
+    if (blur.contains(QStringLiteral("revealDelay")))
+        s->blurRevealDelay = qBound(
+            0, blur.value(QStringLiteral("revealDelay")).toInt(1500), 60000);
     if (blur.contains(QStringLiteral("animate")))
         s->blurAnimate = blur.value(QStringLiteral("animate")).toBool();
     if (blur.contains(QStringLiteral("singleReveal")))

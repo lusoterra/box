@@ -755,10 +755,12 @@ void PrefsDialog::harvestInto(AppSettings &out) {
         out.blurSensitive = m_blurSensitive->isChecked();
     if (m_hideSidebarInViewer)
         out.hideSidebarInViewer = m_hideSidebarInViewer->isChecked();
-    if (m_blurStrength)
-        out.blurStrength = qBound(0, m_blurStrength->value(), 100);
+    if (m_blurRadius)
+        out.blurRadius = qBound(0.0, m_blurRadius->value(), 64.0);
     if (m_blurDim)
-        out.blurDim = qBound(0, m_blurDim->value(), 100);
+        out.blurDim = qBound(0, m_blurDim->value(), 255);
+    if (m_blurRevealDelay)
+        out.blurRevealDelay = qBound(0, m_blurRevealDelay->value(), 60000);
     if (m_blurAnimate)
         out.blurAnimate = m_blurAnimate->isChecked();
     if (m_blurSingleReveal)
@@ -805,6 +807,8 @@ void PrefsDialog::harvestInto(AppSettings &out) {
         out.gridSnap = m_gridSnap->isChecked();
     if (m_gridStaggered)
         out.gridStaggered = m_gridStaggered->isChecked();
+    if (m_cardRadius)
+        out.cardRadius = qBound(0, m_cardRadius->value(), 32);
     out.cacheLimitMB = m_cacheLimit->value();
     if (m_cacheDir)
         out.cacheDir = m_cacheDir->text().trimmed();

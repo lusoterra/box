@@ -251,6 +251,7 @@ struct AppSettings {
     int aspectNum = 1;
     int aspectDen = 1;
     int gridBoxW = 184; // grid post width px (size slider, 96-384)
+    int cardRadius = 6; // grid card corner radius px (0-32)
     // Snap the grid width so a whole number of cards fills the viewport
     // with no leftover right gap (manual resizing keeps gaps when off).
     bool gridSnap = true;
@@ -262,8 +263,9 @@ struct AppSettings {
     bool blurMature = false;
     bool blurExplicit = true;
     bool blurSensitive = false;
-    int blurStrength = 60; // blur radius 0-100
-    int blurDim = 40;      // dim opacity 0-100
+    double blurRadius = 14.0; // QGraphicsBlurEffect radius in px (0-64)
+    int blurDim = 102;        // overlay alpha 0-255
+    int blurRevealDelay = 1500; // hover re-blur delay in ms
     bool blurAnimate = true;
     bool blurSingleReveal = true; // revealing one grid card blurs the previous
     QString blurGridMode = QStringLiteral("click"); // click | hover
@@ -538,8 +540,10 @@ inline bool operator==(const AppSettings &a, const AppSettings &b) {
            a.blurMature == b.blurMature &&
            a.blurExplicit == b.blurExplicit &&
            a.blurSensitive == b.blurSensitive &&
-           a.blurStrength == b.blurStrength &&
+           qFuzzyCompare(a.blurRadius + 1.0, b.blurRadius + 1.0) &&
            a.blurDim == b.blurDim &&
+           a.blurRevealDelay == b.blurRevealDelay &&
+           a.cardRadius == b.cardRadius &&
            a.blurAnimate == b.blurAnimate &&
            a.blurSingleReveal == b.blurSingleReveal &&
            a.blurGridMode == b.blurGridMode &&

@@ -249,8 +249,10 @@ private slots:
         s.blurMature = true;
         s.blurExplicit = false;
         s.blurSensitive = true;
-        s.blurStrength = 35;
+        s.blurRadius = 35.0;
         s.blurDim = 20;
+        s.blurRevealDelay = 2500;
+        s.cardRadius = 0;
         s.blurAnimate = false;
         s.blurSingleReveal = false;
         s.blurGridMode = QStringLiteral("hover");
@@ -261,8 +263,10 @@ private slots:
         QVERIFY(back.blurMature);
         QVERIFY(!back.blurExplicit);
         QVERIFY(back.blurSensitive);
-        QCOMPARE(back.blurStrength, 35);
+        QCOMPARE(back.blurRadius, 35.0);
         QCOMPARE(back.blurDim, 20);
+        QCOMPARE(back.blurRevealDelay, 2500);
+        QCOMPARE(back.cardRadius, 0);
         QVERIFY(!back.blurAnimate);
         QVERIFY(!back.blurSingleReveal);
         QCOMPARE(back.blurGridMode, QStringLiteral("hover"));
@@ -271,11 +275,17 @@ private slots:
 
         QSettings c(settingsFilePath(), QSettings::IniFormat);
         c.setValue(QStringLiteral("blur/gridMode"), QStringLiteral("nonsense"));
-        c.setValue(QStringLiteral("blur/strength"), 500);
+        c.setValue(QStringLiteral("blur/radius"), 500);
+        c.setValue(QStringLiteral("blur/dimAlpha"), 500);
+        c.setValue(QStringLiteral("blur/revealDelay"), 99999);
+        c.setValue(QStringLiteral("grid/cardRadius"), 500);
         c.sync();
         const AppSettings clamped = loadSettings();
         QCOMPARE(clamped.blurGridMode, QStringLiteral("click"));
-        QCOMPARE(clamped.blurStrength, 100);
+        QCOMPARE(clamped.blurRadius, 64.0);
+        QCOMPARE(clamped.blurDim, 255);
+        QCOMPARE(clamped.blurRevealDelay, 60000);
+        QCOMPARE(clamped.cardRadius, 32);
     }
 
     void legacyShareFolderMigrates() {

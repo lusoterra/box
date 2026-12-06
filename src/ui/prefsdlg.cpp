@@ -1748,29 +1748,35 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
     ratingsRow->addStretch(1);
     blurLay->addLayout(ratingsRow);
 
-    auto *strengthRow = new QHBoxLayout();
-    strengthRow->addWidget(new QLabel(tr("Blur:"), this));
-    m_blurStrength = new QSlider(Qt::Horizontal, this);
-    m_blurStrength->setRange(0, 100);
-    m_blurStrength->setValue(qBound(0, current.blurStrength, 100));
-    m_blurStrength->setTickPosition(QSlider::TicksBelow);
-    m_blurStrength->setTickInterval(20);
-    m_blurStrengthValue = new QLabel(this);
-    strengthRow->addWidget(m_blurStrength, 1);
-    strengthRow->addWidget(m_blurStrengthValue);
-    blurLay->addLayout(strengthRow);
-
-    auto *dimRow = new QHBoxLayout();
-    dimRow->addWidget(new QLabel(tr("Dim:"), this));
-    m_blurDim = new QSlider(Qt::Horizontal, this);
-    m_blurDim->setRange(0, 100);
-    m_blurDim->setValue(qBound(0, current.blurDim, 100));
-    m_blurDim->setTickPosition(QSlider::TicksBelow);
-    m_blurDim->setTickInterval(20);
-    m_blurDimValue = new QLabel(this);
-    dimRow->addWidget(m_blurDim, 1);
-    dimRow->addWidget(m_blurDimValue);
-    blurLay->addLayout(dimRow);
+    auto *blurForm = new QFormLayout();
+    m_blurRadius = new QDoubleSpinBox(this);
+    m_blurRadius->setRange(0.0, 64.0);
+    m_blurRadius->setDecimals(1);
+    m_blurRadius->setSingleStep(0.5);
+    m_blurRadius->setSuffix(tr(" px"));
+    m_blurRadius->setValue(qBound(0.0, current.blurRadius, 64.0));
+    m_blurRadius->setToolTip(
+        tr("QGraphicsBlurEffect radius in pixels. This is the native "
+           "Gaussian blur value, not a percentage."));
+    blurForm->addRow(tr("Blur radius:"), m_blurRadius);
+    m_blurDim = new QSpinBox(this);
+    m_blurDim->setRange(0, 255);
+    m_blurDim->setSuffix(QStringLiteral(" / 255"));
+    m_blurDim->setValue(qBound(0, current.blurDim, 255));
+    m_blurDim->setToolTip(
+        tr("Dim overlay alpha, 0-255. Independent from the blur radius."));
+    blurForm->addRow(tr("Dim:"), m_blurDim);
+    m_blurRevealDelay = new QSpinBox(this);
+    m_blurRevealDelay->setRange(0, 60000);
+    m_blurRevealDelay->setSingleStep(100);
+    m_blurRevealDelay->setSuffix(tr(" ms"));
+    m_blurRevealDelay->setValue(
+        qBound(0, current.blurRevealDelay, 60000));
+    m_blurRevealDelay->setToolTip(
+        tr("Hover mode: re-blur every revealed card after the pointer has "
+           "left the last mature card for this long. 0 = immediately."));
+    blurForm->addRow(tr("Re-blur delay:"), m_blurRevealDelay);
+    blurLay->addLayout(blurForm);
 
     m_blurSingleReveal = new QCheckBox(
         tr("Unblurring another card blurs the previous one"), this);
@@ -1810,38 +1816,34 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
     blurLay->addLayout(modeRow);
 
     auto syncBlurUi = [this] {
-        if (!m_blurMature || !m_blurStrength || !m_blurStrengthValue)
+        if (!m_blurMature || !m_blurRadius)
             return;
         const bool on = m_blurMature->isChecked();
-        if (m_blurExplicit)
-            m_blurExplicit->setEnabled(on);
-        if (m_blurSensitive)
-            m_blurSensitive->setEnabled(on);
-        if (m_blurStrength)
-            m_blurStrength->setEnabled(on);
-        if (m_blurDim)
-            m_blurDim->setEnabled(on);
-        if (m_blurSingleReveal)
-            m_blurSingleReveal->setEnabled(on);
-        if (m_blurAnimate)
-            m_blurAnimate->setEnabled(on);
-        if (m_blurClick)
-            m_blurClick->setEnabled(on);
-        if (m_blurHover)
-            m_blurHover->setEnabled(on);
-        m_blurStrengthValue->setText(
-            tr("%1%").arg(m_blurStrength->value()));
-        if (m_blurDimValue && m_blurDim)
-            m_blurDimValue->setText(tr("%1%").arg(m_blurDim->value()));
+        for (QWidget *w : {static_cast<QWidget *>(m_blurExplicit),
+                           static_cast<QWidget *>(m_blurSensitive),
+                           static_cast<QWidget *>(m_blurRadius),
+                           static_cast<QWidget *>(m_blurDim),
+                           static_cast<QWidget *>(m_blurRevealDelay),
+                           static_cast<QWidget *>(m_blurSingleReveal),
+                           static_cast<QWidget *>(m_blurAnimate),
+                           static_cast<QWidget *>(m_blurClick),
+                           static_cast<QWidget *>(m_blurHover)}) {
+            if (w)
+                w->setEnabled(on);
+        }
     };
-    connect(m_blurStrength, &QSlider::valueChanged, this,
-            [syncBlurUi](int) { syncBlurUi(); });
-    connect(m_blurStrength, &QSlider::valueChanged, this,
+    connect(m_blurRadius,
+            QOverload<double>::of(&QDoubleSpinBox::valueChanged), this,
+            [syncBlurUi](double) { syncBlurUi(); });
+    connect(m_blurRadius,
+            QOverload<double>::of(&QDoubleSpinBox::valueChanged), this,
             &PrefsDialog::updateApplyState);
-    connect(m_blurDim, &QSlider::valueChanged, this,
+    connect(m_blurDim, QOverload<int>::of(&QSpinBox::valueChanged), this,
             [syncBlurUi](int) { syncBlurUi(); });
-    connect(m_blurDim, &QSlider::valueChanged, this,
+    connect(m_blurDim, QOverload<int>::of(&QSpinBox::valueChanged), this,
             &PrefsDialog::updateApplyState);
+    connect(m_blurRevealDelay, QOverload<int>::of(&QSpinBox::valueChanged),
+            this, &PrefsDialog::updateApplyState);
     connect(m_blurMature, &QCheckBox::toggled, this,
             [syncBlurUi](bool) { syncBlurUi(); });
     syncBlurUi();
@@ -2414,6 +2416,19 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
     connect(m_gridStaggered, &QCheckBox::toggled, this,
             &PrefsDialog::updateApplyState);
     appLay->addRow(QString(), m_gridStaggered);
+    auto *cardRadiusRow = new QHBoxLayout();
+    cardRadiusRow->addWidget(new QLabel(tr("Card corner radius:"), this));
+    m_cardRadius = new QSpinBox(this);
+    m_cardRadius->setRange(0, 32);
+    m_cardRadius->setSuffix(tr(" px"));
+    m_cardRadius->setValue(qBound(0, current.cardRadius, 32));
+    m_cardRadius->setToolTip(
+        tr("Rounded corners on grid cards. 0 = square."));
+    connect(m_cardRadius, QOverload<int>::of(&QSpinBox::valueChanged), this,
+            &PrefsDialog::updateApplyState);
+    cardRadiusRow->addWidget(m_cardRadius);
+    cardRadiusRow->addStretch(1);
+    appLay->addRow(QString(), cardRadiusRow);
     m_sidebarSingleScroll = new QCheckBox(
         tr("Sidebar: one scrollbar for all tag categories"), this);
     m_sidebarSingleScroll->setChecked(current.sidebarSingleScroll);

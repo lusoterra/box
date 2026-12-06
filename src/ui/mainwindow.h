@@ -153,6 +153,7 @@ public:
     void setAspect(int num, int den);
     void setBoxW(int w) { m_boxW = qBound(96, w, 384); }
     int boxW() const { return m_boxW; }
+    void setCardRadius(int r) { m_cardRadius = qBound(0, r, 32); }
     // Brick-staggered rows: odd columns paint half a card lower.
     void setStaggered(bool on) { m_staggered = on; }
     bool staggered() const { return m_staggered; }
@@ -165,7 +166,7 @@ public:
     // Mature-content spoiler. `revealed` is owned by MainWindow and keyed
     // by the model's stable card key (UserRole+4).
     void setSpoiler(bool enabled, bool explicitOn, bool sensitiveOn,
-                    int blur, int dim, bool animate,
+                    qreal blur, int dim, bool animate,
                     const QSet<QString> *revealed);
     void startSpoilerAnimation(const QString &key, bool blurred);
     void clearSpoilerAnimation();
@@ -192,14 +193,15 @@ private:
     int m_num = 1;
     int m_den = 1;
     int m_boxW = 184; // default grid width (kBoxW in mainwindow.cpp)
+    int m_cardRadius = 6;
     bool m_staggered = false;
     const QHash<QString, ThumbLoadState> *m_loadStates = nullptr;
     int m_spinAngle = 0;
     bool m_blurEnabled = false;
     bool m_blurExplicit = true;
     bool m_blurSensitive = false;
-    int m_blurStrength = 60;
-    int m_blurDim = 40;
+    qreal m_blurRadius = 14.0;
+    int m_blurDim = 102;
     bool m_blurAnimate = true;
     const QSet<QString> *m_revealed = nullptr;
     QHash<QString, qreal> m_blurProgress; // 1 = fully blurred
@@ -230,6 +232,7 @@ signals:
     // lets MainWindow consume the first click when click-to-reveal is on.
     void spoilerHovered(const QModelIndex &index);
     void spoilerClicked(const QModelIndex &index, bool *consumed);
+    void spoilerClearRequested();
 
 protected:
     void startDrag(Qt::DropActions supportedActions) override;
@@ -396,6 +399,7 @@ private slots:
     void applyViewerSidebarVisibility();
     bool spoilerRating(const QString &rating) const;
     void revealGridSpoiler(const QModelIndex &index);
+    void blurGridSpoilers();
     void refreshFavTabs(); // re-list the DB into every open fav tab
     // In-place unfavourite: drop these DB identities from every open
     // favourites tab and remove the visible rows without a grid refill.
@@ -850,6 +854,7 @@ private:
     ViewerPage *m_viewer = nullptr;
     GalleryDelegate *m_delegate = nullptr;
     QSet<QString> m_spoilerRevealed; // grid card keys revealed this session
+    QTimer *m_spoilerRevealTimer = nullptr; // hover leave -> re-blur delay
     QStandardItemModel *m_model = nullptr;
     ThumbLoader *m_thumbs = nullptr;
     VideoThumbGrabber *m_videoThumbs = nullptr;

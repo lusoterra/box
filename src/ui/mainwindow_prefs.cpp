@@ -353,6 +353,7 @@ void MainWindow::applyPreferences(const AppSettings &app) {
         m_sizeSlider->setValue(m_settings.gridBoxW);
     setBoxW(m_settings.gridBoxW);
     m_delegate->setStaggered(m_settings.gridStaggered);
+    m_delegate->setCardRadius(m_settings.cardRadius);
     m_grid->refreshLayout();
     m_grid->setScrollRows(m_settings.gridScrollRows);
     const bool diskCachePrefs = m_settings.cacheMode != CacheMode::None;

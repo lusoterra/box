@@ -731,11 +731,14 @@ instead of just exiting).
   `GalleryDelegate` renders a cached true Gaussian blur
   (`QGraphicsBlurEffect`) plus a separate dim overlay on
   Explicit/Sensitive cards until their key is revealed (click/hover,
-  optional single-reveal, animated progress). `ViewerPage` applies a
-  `QGraphicsBlurEffect` + dim foreground to the current media item with a
-  160 ms `QVariantAnimation`; opening a post reveals it, `step()` blurs
-  the next mature post, and a click on the media reveals it. Display-only,
-  never writes files.
+  optional single-reveal, animated progress). Blur is stored as the native
+  pixel radius and dim as native 0-255 alpha; leaving hover starts
+  `blur/revealDelay`, and an empty/normal-card click re-blurs every card
+  at once. Card corners follow `grid/cardRadius` (0 = square).
+  `ViewerPage` applies a `QGraphicsBlurEffect` + dim foreground to the
+  current media item with a 160 ms `QVariantAnimation`; opening a post
+  reveals it, `step()` blurs the next mature post, and a click on the
+  media reveals it. Display-only, never writes files.
 - LAN sharing (`mainwindow_share.cpp`, `shareserver.cpp`):
   - Sources: Hydrus tab rows, the downloads folder, favourites, and/or
     any number of read-only local archive folders. They merge into one

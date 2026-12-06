@@ -134,7 +134,7 @@ void MainWindow::refreshFavicons() {
 
 bool MainWindow::spoilerRating(const QString &rating) const {
     if (!m_settings.blurMature ||
-        (m_settings.blurStrength <= 0 && m_settings.blurDim <= 0))
+        (m_settings.blurRadius <= 0 && m_settings.blurDim <= 0))
         return false;
     const QString r = rating.toLower();
     if (r == QStringLiteral("explicit"))
@@ -162,15 +162,23 @@ void MainWindow::revealGridSpoiler(const QModelIndex &index) {
     m_spoilerRevealed.insert(key);
 }
 
+void MainWindow::blurGridSpoilers() {
+    if (!m_delegate || m_spoilerRevealed.isEmpty())
+        return;
+    for (const QString &old : std::as_const(m_spoilerRevealed))
+        m_delegate->startSpoilerAnimation(old, true);
+    m_spoilerRevealed.clear();
+}
+
 void MainWindow::applySpoilerSettings() {
     if (m_delegate)
         m_delegate->setSpoiler(m_settings.blurMature, m_settings.blurExplicit,
-                               m_settings.blurSensitive, m_settings.blurStrength,
+                               m_settings.blurSensitive, m_settings.blurRadius,
                                m_settings.blurDim, m_settings.blurAnimate,
                                &m_spoilerRevealed);
     if (m_viewer)
         m_viewer->setSpoiler(m_settings.blurMature, m_settings.blurExplicit,
-                             m_settings.blurSensitive, m_settings.blurStrength,
+                             m_settings.blurSensitive, m_settings.blurRadius,
                              m_settings.blurDim, m_settings.blurAnimate);
     if (m_grid)
         m_grid->viewport()->update();

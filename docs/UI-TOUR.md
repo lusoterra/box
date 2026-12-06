@@ -484,14 +484,16 @@ still asks what to share each start), blacklist box,
 and the external handler commands (`External image viewer`, `GIF viewer`,
 `video player`, `text editor`; empty = system default, `{file}`/`{url}`
 substitution). `Mature content blur` (off): `Blur explicit/sensitive
-posts until revealed`, `Explicit`/`Sensitive`, separate `Blur` and `Dim`
-sliders, `Unblurring another card blurs the previous one`, `Animate blur
-and reveal`, and grid reveal `Click the card`/`Hover`. Opening a mature
-post in the viewer reveals it; stepping to another mature post blurs it
-again, and a click on the media reveals it. Only the display changes;
-files, sidecars and embedded metadata are untouched. Bottom: `Defaults`
-(reset page), `OK` / `Apply` (greys out when clean - `updateApplyState`) /
-`Cancel`.
+posts until revealed`, `Explicit`/`Sensitive`, `Blur radius` in native
+pixels, `Dim` as native 0-255 alpha, `Re-blur delay` in ms,
+`Unblurring another card blurs the previous one`, `Animate blur and
+reveal`, and grid reveal `Click the card`/`Hover`. Hovering away starts
+the re-blur delay; clicking an empty grid area or a normal card blurs
+everything immediately. Opening a mature post in the viewer reveals it;
+stepping to another mature post blurs it again, and a click on the media
+reveals it. Only the display changes; files, sidecars and embedded
+metadata are untouched. Bottom: `Defaults` (reset page), `OK` / `Apply`
+(greys out when clean - `updateApplyState`) / `Cancel`.
 
 ## 13-prefs-library - Preferences → Library
 Scan index cache, `Allow duplicate cleanup to delete files in local
@@ -644,7 +646,7 @@ opacity slider + margin, `Grid` ratio (1:1, 5:4, 4:3, 3:2, 16:9, 21:9,
 4:5, 2:3, 3:4, 9:16 or Custom)/scroll, `Snap grid post size to fill the window` (on by
 default; off keeps the exact zoom-slider width and its right gap),
 `Staggered grid rows (brick layout)` (off by default; odd columns sit half
-a card lower), `Video playback`
+a card lower), `Card corner radius` (px, 0 = square), `Video playback`
 (mute/loop/volume), `Viewer` max side. Neighbour preload is always on:
 the two posts on each side warm their viewer URL (sample-first; videos
 get a 2 MB Range warm-up, never a cached stream).

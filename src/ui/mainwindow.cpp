@@ -87,8 +87,10 @@
 #include <QTemporaryFile>
 #include <QHeaderView>
 #include <QHelpEvent>
+#include <QCursor>
 #include <QGraphicsBlurEffect>
 #include <QGraphicsScene>
+#include <QPainterPath>
 #include <QTimer>
 #include <QToolTip>
 #include <QUrl>
@@ -352,13 +354,13 @@ QPixmap gaussianBlurPixmap(const QPixmap &src, qreal radius) {
 GalleryDelegate::GalleryDelegate(QObject *parent) : QStyledItemDelegate(parent) {}
 
 void GalleryDelegate::setSpoiler(bool enabled, bool explicitOn, bool sensitiveOn,
-                                 int blur, int dim, bool animate,
+                                 qreal blur, int dim, bool animate,
                                  const QSet<QString> *revealed) {
     m_blurEnabled = enabled;
     m_blurExplicit = explicitOn;
     m_blurSensitive = sensitiveOn;
-    m_blurStrength = qBound(0, blur, 100);
-    m_blurDim = qBound(0, dim, 100);
+    m_blurRadius = qBound(0.0, blur, 64.0);
+    m_blurDim = qBound(0, dim, 255);
     m_blurAnimate = animate;
     m_revealed = revealed;
     clearSpoilerAnimation();
@@ -471,19 +473,21 @@ void GalleryDelegate::paint(QPainter *painter, const QStyleOptionViewItem &optio
     painter->setRenderHint(QPainter::Antialiasing);
     painter->setPen(sel ? accent : cardBorder);
     painter->setBrush(sel ? selBg : cardBg);
-    painter->drawRoundedRect(r, 6, 6);
+    painter->drawRoundedRect(r, m_cardRadius, m_cardRadius);
 
     // Thumbnail (loader already crops to aspect; expand-fill as safety).
     const QPixmap pm = qvariant_cast<QPixmap>(index.data(Qt::DecorationRole));
     const QRect imgR(r.left() + 5, r.top() + 5, r.width() - 10, boxH);
-    painter->setClipRect(r);
+    QPainterPath cardPath;
+    cardPath.addRoundedRect(r, m_cardRadius, m_cardRadius);
+    painter->setClipPath(cardPath);
     if (!pm.isNull()) {
         QPixmap scaled =
             pm.scaled(imgR.size(), Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
         const QString rating = index.data(Qt::UserRole + 1).toString().toLower();
         const QString key = index.data(Qt::UserRole + 4).toString();
         const bool eligible =
-            m_blurEnabled && (m_blurStrength > 0 || m_blurDim > 0) &&
+            m_blurEnabled && (m_blurRadius > 0 || m_blurDim > 0) &&
             ((rating == QStringLiteral("explicit") && m_blurExplicit) ||
              (rating == QStringLiteral("sensitive") && m_blurSensitive));
         qreal mix = 0.0;
@@ -492,10 +496,8 @@ void GalleryDelegate::paint(QPainter *painter, const QStyleOptionViewItem &optio
                 m_revealed && m_revealed->contains(key);
             mix = m_blurProgress.value(key, revealed ? 0.0 : 1.0);
         }
-        const int radius =
-            qRound(static_cast<qreal>(m_blurStrength) * mix * 0.24);
-        const int dimAlpha =
-            qRound(static_cast<qreal>(m_blurDim) * mix * 2.55);
+        const int radius = qRound(m_blurRadius * mix);
+        const int dimAlpha = qRound(static_cast<qreal>(m_blurDim) * mix);
         if (mix > 0.001 && (radius > 0 || dimAlpha > 0)) {
             if (radius > 0) {
                 const QString cacheKey =
@@ -515,7 +517,7 @@ void GalleryDelegate::paint(QPainter *painter, const QStyleOptionViewItem &optio
                                 imgR.center().y() - scaled.height() / 2,
                                 scaled);
             if (dimAlpha > 0)
-                painter->fillRect(imgR, QColor(0, 0, 0, dimAlpha));
+                painter->fillRect(r, QColor(0, 0, 0, dimAlpha));
         } else {
             painter->drawPixmap(imgR.center().x() - scaled.width() / 2,
                                 imgR.center().y() - scaled.height() / 2,
@@ -882,7 +884,9 @@ void GridView::keyPressEvent(QKeyEvent *e) {
 void GridView::mousePressEvent(QMouseEvent *e) {
     if (e->button() == Qt::LeftButton) {
         const QModelIndex idx = indexAt(e->pos());
-        if (idx.isValid()) {
+        if (!idx.isValid()) {
+            emit spoilerClearRequested();
+        } else {
             bool consumed = false;
             emit spoilerClicked(idx, &consumed);
             if (consumed) {
@@ -898,6 +902,8 @@ bool GridView::viewportEvent(QEvent *e) {
     if (e->type() == QEvent::MouseMove) {
         auto *me = static_cast<QMouseEvent *>(e);
         emit spoilerHovered(indexAt(me->pos()));
+    } else if (e->type() == QEvent::Leave) {
+        emit spoilerHovered(QModelIndex()); // pointer left the grid
     }
     // Hovering the filename line shows the whole name: the card elides it
     // in the middle, which hides the part that matters on hashed names.
@@ -1614,6 +1620,7 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
     m_grid->setSpacing(4);
     m_grid->setUniformItemSizes(true);
     m_delegate = new GalleryDelegate(this);
+    m_delegate->setCardRadius(m_settings.cardRadius);
     m_grid->setItemDelegate(m_delegate);
     connect(m_delegate, &GalleryDelegate::spoilerRepaintRequested, this,
             [this] {
@@ -1632,17 +1639,43 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
                     showViewer(i.row());
             });
     connect(m_grid, &QListView::activated, this, &MainWindow::onGridActivated);
+    m_spoilerRevealTimer = new QTimer(this);
+    m_spoilerRevealTimer->setSingleShot(true);
+    connect(m_spoilerRevealTimer, &QTimer::timeout, this, [this] {
+        if (m_settings.blurGridMode != QStringLiteral("hover"))
+            return;
+        const QPoint pos = m_grid->viewport()->mapFromGlobal(QCursor::pos());
+        const QModelIndex idx = m_grid->indexAt(pos);
+        if (idx.isValid() &&
+            spoilerRating(idx.data(Qt::UserRole + 1).toString()))
+            return; // still peeking at a mature card
+        blurGridSpoilers();
+    });
     connect(m_grid, &GridView::spoilerHovered, this,
             [this](const QModelIndex &idx) {
-                if (m_settings.blurGridMode == QStringLiteral("hover"))
+                if (m_settings.blurGridMode != QStringLiteral("hover"))
+                    return;
+                if (idx.isValid() &&
+                    spoilerRating(idx.data(Qt::UserRole + 1).toString())) {
+                    m_spoilerRevealTimer->stop();
                     revealGridSpoiler(idx);
+                } else {
+                    m_spoilerRevealTimer->start(
+                        qMax(0, m_settings.blurRevealDelay));
+                }
             });
     connect(m_grid, &GridView::spoilerClicked, this,
             [this](const QModelIndex &idx, bool *consumed) {
-                if (!consumed || m_settings.blurGridMode != QStringLiteral("click"))
+                if (!consumed)
                     return;
                 if (!idx.isValid() ||
-                    !spoilerRating(idx.data(Qt::UserRole + 1).toString()))
+                    !spoilerRating(idx.data(Qt::UserRole + 1).toString())) {
+                    // Clicking a normal card (or nothing) drops focus from
+                    // the spoiler: blur everything immediately.
+                    blurGridSpoilers();
+                    return;
+                }
+                if (m_settings.blurGridMode != QStringLiteral("click"))
                     return;
                 const QString key = idx.data(Qt::UserRole + 4).toString();
                 if (m_spoilerRevealed.contains(key))
@@ -1650,6 +1683,8 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
                 revealGridSpoiler(idx);
                 *consumed = true;
             });
+    connect(m_grid, &GridView::spoilerClearRequested, this,
+            &MainWindow::blurGridSpoilers);
     connect(m_grid, &GridView::viewportResized, this, [this] {
         // Deferred: the viewport geometry settles after the view's own
         // resize handling, and snapping against the old width leaves a

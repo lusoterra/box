@@ -116,10 +116,10 @@ private:
     QCheckBox *m_blurExplicit = nullptr;
     QCheckBox *m_blurSensitive = nullptr;
     QCheckBox *m_hideSidebarInViewer = nullptr;
-    QSlider *m_blurStrength = nullptr;
-    QLabel *m_blurStrengthValue = nullptr;
-    QSlider *m_blurDim = nullptr;
-    QLabel *m_blurDimValue = nullptr;
+    QDoubleSpinBox *m_blurRadius = nullptr;
+    QSpinBox *m_blurDim = nullptr;
+    QSpinBox *m_blurRevealDelay = nullptr;
+    QSpinBox *m_cardRadius = nullptr;
     QCheckBox *m_blurSingleReveal = nullptr;
     QCheckBox *m_blurAnimate = nullptr;
     QRadioButton *m_blurClick = nullptr;

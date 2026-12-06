@@ -484,6 +484,9 @@ AppSettings loadSettings() {
     s.aspectDen = c.value(QStringLiteral("grid/aspectDen"), s.aspectDen).toInt();
     s.gridBoxW =
         qBound(96, c.value(QStringLiteral("grid/boxW"), s.gridBoxW).toInt(), 384);
+    s.cardRadius =
+        qBound(0, c.value(QStringLiteral("grid/cardRadius"), s.cardRadius).toInt(),
+               32);
     s.gridSnap =
         c.value(QStringLiteral("grid/snap"), s.gridSnap).toBool();
     s.gridStaggered =
@@ -494,11 +497,25 @@ AppSettings loadSettings() {
         c.value(QStringLiteral("blur/explicit"), s.blurExplicit).toBool();
     s.blurSensitive =
         c.value(QStringLiteral("blur/sensitive"), s.blurSensitive).toBool();
-    s.blurStrength =
-        qBound(0, c.value(QStringLiteral("blur/strength"), s.blurStrength).toInt(),
-               100);
-    s.blurDim =
-        qBound(0, c.value(QStringLiteral("blur/dim"), s.blurDim).toInt(), 100);
+    // Native values: blur radius in px, dim as 0-255 alpha. Older builds
+    // stored both as 0-100 percentages; migrate them once.
+    if (c.contains(QStringLiteral("blur/radius"))) {
+        s.blurRadius = qBound(
+            0.0, c.value(QStringLiteral("blur/radius")).toDouble(), 64.0);
+    } else if (c.contains(QStringLiteral("blur/strength"))) {
+        s.blurRadius = qBound(
+            0.0, c.value(QStringLiteral("blur/strength")).toInt() * 0.24, 64.0);
+    }
+    if (c.contains(QStringLiteral("blur/dimAlpha"))) {
+        s.blurDim = qBound(
+            0, c.value(QStringLiteral("blur/dimAlpha")).toInt(), 255);
+    } else if (c.contains(QStringLiteral("blur/dim"))) {
+        s.blurDim = qBound(
+            0, c.value(QStringLiteral("blur/dim")).toInt() * 255 / 100, 255);
+    }
+    s.blurRevealDelay = qBound(
+        0, c.value(QStringLiteral("blur/revealDelay"), s.blurRevealDelay).toInt(),
+        60000);
     s.blurAnimate =
         c.value(QStringLiteral("blur/animate"), s.blurAnimate).toBool();
     s.blurSingleReveal =
@@ -737,13 +754,15 @@ void writeSettingsTo(QSettings &c, const AppSettings &s) {
     c.setValue(QStringLiteral("grid/aspectNum"), s.aspectNum);
     c.setValue(QStringLiteral("grid/aspectDen"), s.aspectDen);
     c.setValue(QStringLiteral("grid/boxW"), s.gridBoxW);
+    c.setValue(QStringLiteral("grid/cardRadius"), s.cardRadius);
     c.setValue(QStringLiteral("grid/snap"), s.gridSnap);
     c.setValue(QStringLiteral("grid/staggered"), s.gridStaggered);
     c.setValue(QStringLiteral("blur/enabled"), s.blurMature);
     c.setValue(QStringLiteral("blur/explicit"), s.blurExplicit);
     c.setValue(QStringLiteral("blur/sensitive"), s.blurSensitive);
-    c.setValue(QStringLiteral("blur/strength"), s.blurStrength);
-    c.setValue(QStringLiteral("blur/dim"), s.blurDim);
+    c.setValue(QStringLiteral("blur/radius"), s.blurRadius);
+    c.setValue(QStringLiteral("blur/dimAlpha"), s.blurDim);
+    c.setValue(QStringLiteral("blur/revealDelay"), s.blurRevealDelay);
     c.setValue(QStringLiteral("blur/animate"), s.blurAnimate);
     c.setValue(QStringLiteral("blur/singleReveal"), s.blurSingleReveal);
     c.setValue(QStringLiteral("blur/gridMode"), s.blurGridMode);
