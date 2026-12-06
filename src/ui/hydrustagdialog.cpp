@@ -1,6 +1,7 @@
 #include "hydrustagdialog.h"
 
 #include "hydrusstore.h"
+#include "mediapreview.h"
 
 #include <QDialogButtonBox>
 #include <QFontDatabase>
@@ -11,11 +12,12 @@
 #include <QVBoxLayout>
 
 HydrusTagDialog::HydrusTagDialog(const QString &fileName, const QString &prompt,
-                                 const QStringList &tags, QWidget *parent)
+                                 const QStringList &tags,
+                                 const QString &previewPath, QWidget *parent)
     : QDialog(parent) {
     setWindowTitle(tr("Hydrus tags"));
     setModal(true);
-    resize(520, 460);
+    resize(560, 560);
     auto *lay = new QVBoxLayout(this);
     auto *title = new QLabel(fileName, this);
     title->setWordWrap(true);
@@ -23,6 +25,12 @@ HydrusTagDialog::HydrusTagDialog(const QString &fileName, const QString &prompt,
     f.setBold(true);
     title->setFont(f);
     lay->addWidget(title);
+    if (!previewPath.isEmpty()) {
+        auto *preview = new MediaPreview(this);
+        preview->setFile(previewPath);
+        preview->setFixedHeight(180);
+        lay->addWidget(preview);
+    }
     if (!prompt.isEmpty()) {
         auto *p = new QLabel(prompt, this);
         p->setWordWrap(true);

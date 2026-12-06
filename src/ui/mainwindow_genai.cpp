@@ -828,7 +828,7 @@ void MainWindow::startGenAiReview() {
         GenAiTagDialog dlg(
             tr("Review AI tags"), shortFile(s),
             genAiSummary(s.parsed.metadata), s.parsed.metadata.prompt,
-            s.tags.flatTags(), s.tags.flatTags(), true, this);
+            s.tags.flatTags(), s.tags.flatTags(), true, s.source, this);
         const int rc = dlg.exec();
         if (rc != QDialog::Accepted ||
             dlg.action() == GenAiTagDialog::Action::Cancel) {
@@ -1124,7 +1124,7 @@ void MainWindow::editGenAiTags(const QVector<Post> &posts) {
         GenAiTagDialog dlg(
             tr("Edit AI tags (sidecar)"), rec.fileName,
             genAiSummary(parsed.metadata), parsed.metadata.prompt, autoFlat,
-            rec.tags, false, this);
+            rec.tags, false, abs, this);
         if (dlg.exec() != QDialog::Accepted)
             continue;
         if (m_genaiDb.updateManualTags(rec.sha256, dlg.tags())) {

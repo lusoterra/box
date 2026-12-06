@@ -776,6 +776,10 @@ instead of just exiting).
     loopback last. `ShareAddressDialog` (`src/ui/sharedialog.cpp`) shows
     that list after a fresh start/restart so the user can copy or open
     the LAN/Tailscale/local URL; `urls()` is the same list as strings.
+- `mediapreview` (`src/ui/mediapreview.*`): memory-only first-frame
+  preview for GenAI/Hydrus/stray import and tag dialogs. Stills and
+  animated pictures use `QImageReader`, videos use `VideoThumbGrabber`;
+  never writes a cache file.
 - Tag classification (`src/library/tagtypes.h` `TagTypeFetcher`): ONE
   user-selected backend, never a hidden waterfall. Keys:
   `off` (default), `hydrus` (local namespaces), `danbooru`, `gelbooru`,

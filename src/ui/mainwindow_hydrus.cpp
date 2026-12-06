@@ -1005,7 +1005,9 @@ void MainWindow::startHydrusLookups(const QList<HydrusLookupJob> &jobs) {
                 rec.fileName,
                 tr("Hydrus does not know this file (yet). Add tags now? "
                    "You can also do this later from the post's menu."),
-                rec.tags, this);
+                rec.tags,
+                QDir(effectiveHydrusDir(m_settings)).filePath(rec.fileName),
+                this);
             if (dlg.exec() == QDialog::Accepted) {
                 m_hydrusDb.updateManualTags(job.sha256, dlg.tags());
                 ++m_hydrusLookupManual;
@@ -1193,7 +1195,8 @@ void MainWindow::editHydrusTags(const QVector<Post> &posts) {
                 ? tr("These tags were edited by hand. Saving keeps them "
                      "protected from automatic refreshes.")
                 : QString(),
-            r.tags, this);
+            r.tags,
+            QDir(effectiveHydrusDir(m_settings)).filePath(r.fileName), this);
         if (dlg.exec() != QDialog::Accepted)
             continue;
         if (m_hydrusDb.updateManualTags(r.sha256, dlg.tags())) {

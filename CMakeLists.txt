@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(Box VERSION 0.37.2 LANGUAGES C CXX)
+project(Box VERSION 0.38.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -99,6 +99,7 @@ set(BOX_CORE_SOURCES
     src/ui/welcomepage.cpp
     src/ui/prefsdlg.cpp
     src/ui/prefsdlg_booru.cpp
+    src/ui/mediapreview.cpp
     src/ui/straydialog.cpp
     src/ui/hydrusdialog.cpp
     src/ui/hydrustagdialog.cpp

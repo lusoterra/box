@@ -88,6 +88,8 @@ struct StrayTagEdit {
 // Single-box tag editor for one stray file: space-separated tags,
 // auto-categorized by the scan pipeline afterwards. Reopen to fix
 // anything miscategorized.
+class MediaPreview;
+
 class StrayTagDialog : public QDialog {
     Q_OBJECT
 public:
@@ -138,6 +140,7 @@ private:
     QVector<StrayTagEdit> m_edits;
     int m_row = -1;
     QListWidget *m_list = nullptr;
+    MediaPreview *m_preview = nullptr;
     QPlainTextEdit *m_artist = nullptr;
     QPlainTextEdit *m_character = nullptr;
     QPlainTextEdit *m_copyright = nullptr;

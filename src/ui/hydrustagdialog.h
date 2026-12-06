@@ -15,7 +15,8 @@ class HydrusTagDialog : public QDialog {
 public:
     // `prompt` is the sentence above the editor (import fallback vs edit).
     HydrusTagDialog(const QString &fileName, const QString &prompt,
-                    const QStringList &tags, QWidget *parent = nullptr);
+                    const QStringList &tags, const QString &previewPath = {},
+                    QWidget *parent = nullptr);
 
     // Normalized (lowercase, spaces -> '_', deduped, sorted).
     QStringList tags() const;

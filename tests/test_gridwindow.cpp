@@ -13,6 +13,7 @@
 #include "genaistore.h"
 #include "hydrusstore.h"
 #include "hydrustagdialog.h"
+#include "mediapreview.h"
 #include "metadatadialog.h"
 #include "netpolicy.h"
 #include "prefsdlg.h"
@@ -1455,6 +1456,25 @@ private slots:
         revealed.insert(QStringLiteral("key1"));
         delegate.setSpoiler(true, true, false, 60, 40, true, &revealed);
         QCOMPARE(render(), normal);
+    }
+
+    void mediaPreviewLoadsStill() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QImage img(80, 50, QImage::Format_RGB32);
+        img.fill(QColor(200, 70, 90));
+        const QString path = dir.filePath(QStringLiteral("preview.png"));
+        QVERIFY(img.save(path));
+        MediaPreview preview;
+        preview.resize(300, 180);
+        preview.setFile(path);
+        QTest::qWait(20);
+        auto *label = preview.findChild<QLabel *>();
+        QVERIFY(label);
+        QVERIFY(!label->pixmap().isNull());
+        QCOMPARE(preview.file(), path);
+        preview.clear();
+        QVERIFY(label->pixmap().isNull());
     }
 
     // Downloads are scanned local rows, not Favourites DB rows. Their

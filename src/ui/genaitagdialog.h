@@ -23,7 +23,8 @@ public:
     GenAiTagDialog(const QString &title, const QString &fileName,
                    const QString &summary, const QString &prompt,
                    const QStringList &autoTags, const QStringList &currentTags,
-                   bool reviewMode, QWidget *parent = nullptr);
+                   bool reviewMode, const QString &previewPath = {},
+                   QWidget *parent = nullptr);
 
     QStringList tags() const;
     Action action() const { return m_action; }

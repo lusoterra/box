@@ -758,11 +758,13 @@ API refuses anonymous calls (Gelbooru 401) the page itself is read
 (`og:image` + typed tag list). Unreadable links are reported once,
 without queues of wall pages.
 Grid right-click `Edit tags…` on strays: one stray opens the one-box
-editor (flat; a Hydrus fetch writes its namespaced tags straight into the
+editor with a media preview (still, GIF first frame or video frame) plus a
+flat tag box (a Hydrus fetch writes its namespaced tags straight into the
 matching buckets on save, manual additions stay General) with `Fetch from
 Hydrus` (when Hydrus tag lookups are enabled: hashes the file SHA-256,
 then offers legacy SHA-1/MD5 retries); two or more (`Edit tags…
-(N strays)`) open `Mass edit stray tags (N)`: file list, per-bucket boxes
+(N strays)`) open `Mass edit stray tags (N)`: file list with a preview of
+the selected media, per-bucket boxes
 (Artist / Character / Copyright / General / Meta in that order), `Paste
 tags:` (`Add pasted` appends tokens to General), `Copy from URL:` +
 `Fetch` steals buckets from a booru post link (same resolver as above,
@@ -791,15 +793,15 @@ Sidebar sections are the Hydrus namespaces present in the library
 anything else), each with its own colour; clicking a tag adds its
 namespaced token. Cards honour the same grid size/aspect/stagger
 settings; thumbnails stay session-only (never in the booru media cache).
-Right-click a card or the open post: `Edit Hydrus tags…`, `Refresh Hydrus
-tags`, `Force refresh Hydrus tags…` (includes manual edits and previews
+Right-click a card or the open post: `Edit Hydrus tags…` (preview +
+tags), `Refresh Hydrus tags`, `Force refresh Hydrus tags…` (includes manual edits and previews
 each before/after), `Delete from disk…` (removes Box's copy from the
 Hydrus media folder and its `hydrus.db` row; the Hydrus client library is
 never modified), `Show in folder`, `Copy file path`, `Copy file
 (clipboard)`, `Open file`. The viewer hides favourite/download/comment/
 refresh buttons. Import flow: SHA-256 copy as `<sha256>.<ext>` ->
 Hydrus lookup -> native tags (masked below the configured count when
-hydd's `/hyd/tag_counts` is available) or a per-file manual tag dialog
+hydd's `/hyd/tag_counts` is available) or a per-file manual tag dialog (preview + tags)
 when Hydrus does not know the file; files already in the folder but
 missing from the DB are indexed untagged on open. If counts are
 unavailable (official client/PTR, extension disabled, or still building),
@@ -813,8 +815,8 @@ new files`), `Refresh metadata` (selection, else the whole tab; manual tag
 edits survive), `No metadata` filter, sort box and post count. The
 rating/category/media pickers, `Boorus…`, download and AI buttons are
 hidden. Imports stage hash+parse first; every new file opens `Review AI
-tags` with the prompt preview, MODEL/LORA/CHARACTER/COPYRIGHT/GENERAL/META
-boxes, `Re-extract automatic tags`, `Save`, `Skip file`, `Cancel import`
+tags` with a still/video preview, the prompt, and
+MODEL/LORA/CHARACTER/COPYRIGHT/GENERAL/META boxes, `Re-extract automatic tags`, `Save`, `Skip file`, `Cancel import`
 and `Save all remaining automatically`. There is no ARTIST box; type
 `artist:foo` in General if you insist. Nothing is copied until approved.
 Approved files land as `<sha256>.<ext>` with a `<sha256>.json` sidecar.

@@ -1,5 +1,7 @@
 #include "straydialog.h"
 
+#include "mediapreview.h"
+
 #include "gallerydl.h"
 #include "hydrusdialog.h"
 #include "strayresolve.h"
@@ -117,12 +119,18 @@ StrayTagDialog::StrayTagDialog(const QString &fileName, const QString &tags,
     : QDialog(parent), m_hydrus(hydrus), m_existing(existing),
       m_absFile(existing.absFile) {
     setWindowTitle(tr("Edit tags - %1").arg(fileName));
-    resize(440, 260);
+    resize(520, 500);
     auto *lay = new QVBoxLayout(this);
     lay->addWidget(new QLabel(
         tr("Space-separated tags. Buckets are assigned automatically when "
            "you save; reopen to fix anything miscategorized."),
         this));
+    if (!m_absFile.isEmpty()) {
+        auto *preview = new MediaPreview(this);
+        preview->setFile(m_absFile);
+        preview->setFixedHeight(170);
+        lay->addWidget(preview);
+    }
     m_edit = new QPlainTextEdit(this);
     m_edit->setPlainText(tags);
     m_edit->setTabChangesFocus(true); // Tab leaves the box (Save/Cancel),
@@ -326,7 +334,12 @@ StrayMassTagDialog::StrayMassTagDialog(const QVector<Post> &strays,
     m_list->setMaximumWidth(260);
     for (const StrayTagEdit &e : m_edits)
         m_list->addItem(e.fileName);
-    mid->addWidget(m_list);
+    auto *leftCol = new QVBoxLayout();
+    leftCol->addWidget(m_list, 1);
+    m_preview = new MediaPreview(this);
+    m_preview->setFixedHeight(160);
+    leftCol->addWidget(m_preview);
+    mid->addLayout(leftCol);
     auto *boxes = new QVBoxLayout();
     auto mkBox = [this, boxes](const QString &label) {
         boxes->addWidget(new QLabel(label, this));
@@ -398,6 +411,8 @@ StrayMassTagDialog::StrayMassTagDialog(const QVector<Post> &strays,
 
     connect(m_list, &QListWidget::currentRowChanged, this,
             [this](int current) { loadRow(current); });
+    if (!m_edits.isEmpty())
+        m_list->setCurrentRow(0);
     connect(pasteBtn, &QPushButton::clicked, this, [this] {
         if (m_row < 0 || m_row >= m_edits.size())
             return;
@@ -513,6 +528,8 @@ void StrayMassTagDialog::loadRow(int row) {
     commitCurrent();
     m_row = row;
     const StrayTagEdit &e = m_edits.at(row);
+    if (m_preview)
+        m_preview->setFile(e.absFile);
     m_artist->setPlainText(e.artist);
     m_character->setPlainText(e.character);
     m_copyright->setPlainText(e.copyright);

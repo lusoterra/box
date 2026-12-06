@@ -1,6 +1,7 @@
 #include "genaitagdialog.h"
 
 #include "genaitags.h"
+#include "mediapreview.h"
 
 #include <QCheckBox>
 #include <QDialogButtonBox>
@@ -43,7 +44,8 @@ GenAiTagDialog::GenAiTagDialog(const QString &title, const QString &fileName,
                                const QString &prompt,
                                const QStringList &autoTags,
                                const QStringList &currentTags,
-                               bool reviewMode, QWidget *parent)
+                               bool reviewMode, const QString &previewPath,
+                               QWidget *parent)
     : QDialog(parent), m_autoTags(autoTags), m_initialTags(currentTags) {
     setWindowTitle(title);
     setModal(true);
@@ -56,6 +58,13 @@ GenAiTagDialog::GenAiTagDialog(const QString &title, const QString &fileName,
         this);
     head->setWordWrap(true);
     outer->addWidget(head);
+
+    if (!previewPath.isEmpty()) {
+        auto *preview = new MediaPreview(this);
+        preview->setFile(previewPath);
+        preview->setFixedHeight(180);
+        outer->addWidget(preview);
+    }
 
     if (!prompt.trimmed().isEmpty()) {
         auto *promptBox = new QGroupBox(tr("Prompt"), this);
