@@ -577,7 +577,9 @@ instead of just exiting).
 - Fullscreen viewer (`MainWindow::setViewerFullscreen`): hides shell
   chrome and the viewer toolbar/sidebar; on the normal viewer the left
   global tag sidebar follows `viewer/hideSidebar` (default on), so an open
-  post shows only the right-hand post metadata; F11/Esc/double-click/right-click
+  post shows only the right-hand post metadata; the media/metadata split
+  is a `QSplitter` state persisted in `viewer/panelSplitter`;
+  F11/Esc/double-click/right-click
   toggle it while arrow navigation keeps working. The exit restores the
   captured `windowState()`; KWin (Wayland) answers an unfullscreen by
   restoring the normal geometry and dropping the maximize flag, so

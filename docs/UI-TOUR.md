@@ -369,8 +369,11 @@ Downloaded files paint their notes straight from the sidecar
 fetched online on every open. Right-click the media → `Refresh notes`
 forces a fresh online fetch and rewrites the sidecar (archive roots are
 read-only and are never written).
-The panel scrolls vertically only: long tags wrap onto their own line and
-wide metadata clips rather than spawning a horizontal scrollbar.
+The media and the right-hand metadata panel are a horizontal splitter:
+drag the divider to resize the panel (minimum 220 px); the state persists
+across launches as `viewer/panelSplitter`. The panel scrolls vertically
+only: long tags wrap onto their own line and wide metadata clips rather
+than spawning a horizontal scrollbar.
 The tag panel below the groups shows
 three threads when the engine provides them, in this order: NOTES
 (translation bodies, box coordinates on the tooltip; deleted annotations

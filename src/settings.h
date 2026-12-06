@@ -282,6 +282,7 @@ struct AppSettings {
     QString tabsDefault = QStringLiteral("welcome"); // welcome|last|<sitekey>
     QByteArray geometry;
     QByteArray sideSplitter; // sidebar section sizes
+    QByteArray viewerPanelSplitter; // viewer media / metadata panel sizes
     // Sidebar scroll mode: false = per-category scrollbars (default),
     // true = one big scrollbar through everything.
     bool sidebarSingleScroll = false;
@@ -543,6 +544,7 @@ inline bool operator==(const AppSettings &a, const AppSettings &b) {
            a.volume == b.volume &&
            a.viewerMaxSide == b.viewerMaxSide &&
            a.tabsDefault == b.tabsDefault && a.sideSplitter == b.sideSplitter &&
+           a.viewerPanelSplitter == b.viewerPanelSplitter &&
            a.sidebarSingleScroll == b.sidebarSingleScroll &&
            a.showLocalFolderInPlusMenu == b.showLocalFolderInPlusMenu;
 }

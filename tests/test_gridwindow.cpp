@@ -57,6 +57,7 @@
 #include <QSet>
 #include <QSettings>
 #include <QSlider>
+#include <QSplitter>
 #include <QStandardItemModel>
 #include <QStackedWidget>
 #include <QTcpServer>
@@ -1471,9 +1472,13 @@ private slots:
         GridView *grid = w.findChild<GridView *>();
         auto *viewer = w.findChild<ViewerPage *>();
         auto *sidebar = w.findChild<QWidget *>(QStringLiteral("tag-sidebar"));
+        auto *bodySplit =
+            w.findChild<QSplitter *>(QStringLiteral("viewer-body-split"));
         QVERIFY(grid);
         QVERIFY(viewer);
         QVERIFY(sidebar);
+        QVERIFY(bodySplit);
+        QCOMPARE(bodySplit->count(), 2);
         bool filled = false;
         for (int i = 0; i < 200 && !filled; ++i) {
             QTest::qWait(20);
@@ -1486,6 +1491,9 @@ private slots:
             Q_ARG(QModelIndex, grid->model()->index(0, 0))));
         QTRY_VERIFY(viewer->isVisible());
         QVERIFY(!sidebar->isVisible());
+        // The media/metadata splitter is user-resizable, not fixed.
+        bodySplit->setSizes({320, 420});
+        QTRY_VERIFY(bodySplit->widget(1)->width() > 300);
         QVERIFY(QMetaObject::invokeMethod(&w, "backToGrid",
                                           Qt::DirectConnection));
         QTRY_VERIFY(sidebar->isVisible());

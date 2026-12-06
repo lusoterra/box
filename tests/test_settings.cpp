@@ -252,6 +252,7 @@ private slots:
         s.blurStrength = 35;
         s.blurGridMode = QStringLiteral("hover");
         s.hideSidebarInViewer = false;
+        s.viewerPanelSplitter = QByteArray("\x01\x02panel");
         saveSettings(s);
         const AppSettings back = loadSettings();
         QVERIFY(back.blurMature);
@@ -260,6 +261,7 @@ private slots:
         QCOMPARE(back.blurStrength, 35);
         QCOMPARE(back.blurGridMode, QStringLiteral("hover"));
         QVERIFY(!back.hideSidebarInViewer);
+        QCOMPARE(back.viewerPanelSplitter, s.viewerPanelSplitter);
 
         QSettings c(settingsFilePath(), QSettings::IniFormat);
         c.setValue(QStringLiteral("blur/gridMode"), QStringLiteral("nonsense"));

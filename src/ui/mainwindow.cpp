@@ -1736,6 +1736,11 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
     m_viewer->setCustomTagCategories(m_settings.tagCustomCategories);
     m_viewer->setDragLinkMode(m_settings.dragLinkMode);
     m_viewer->setThumbModel(m_model);
+    m_viewer->setPanelSplitterState(m_settings.viewerPanelSplitter);
+    connect(m_viewer, &ViewerPage::panelSplitterStateChanged, this,
+            [this](const QByteArray &state) {
+                m_settings.viewerPanelSplitter = state;
+            });
     applySpoilerSettings();
     connect(m_viewer, &ViewerPage::currentRowChanged, this, [this](int row) {
         if (row < 0 || row >= m_current.size())

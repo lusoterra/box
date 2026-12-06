@@ -442,6 +442,8 @@ AppSettings loadSettings() {
         s.tabsDefault = QStringLiteral("last"); // legacy toggle
     s.geometry = c.value(QStringLiteral("window/geometry")).toByteArray();
     s.sideSplitter = c.value(QStringLiteral("window/sideSplitter")).toByteArray();
+    s.viewerPanelSplitter =
+        c.value(QStringLiteral("viewer/panelSplitter")).toByteArray();
     s.sidebarSingleScroll =
         c.value(QStringLiteral("window/sidebarSingleScroll"), false).toBool();
     s.showLocalFolderInPlusMenu =
@@ -704,6 +706,7 @@ void writeSettingsTo(QSettings &c, const AppSettings &s) {
     c.setValue(QStringLiteral("startup/defaultTab"), s.tabsDefault);
     c.setValue(QStringLiteral("window/geometry"), s.geometry);
     c.setValue(QStringLiteral("window/sideSplitter"), s.sideSplitter);
+    c.setValue(QStringLiteral("viewer/panelSplitter"), s.viewerPanelSplitter);
     c.setValue(QStringLiteral("window/sidebarSingleScroll"),
                s.sidebarSingleScroll);
     c.setValue(QStringLiteral("window/showLocalFolderInPlusMenu"),

@@ -9,6 +9,7 @@
 #include <QLayout>
 #include <QPixmap>
 #include <QSet>
+#include <QSplitter>
 
 void ViewerPage::setPosts(QVector<Post> posts) {
     m_posts = std::move(posts);
@@ -95,6 +96,11 @@ void ViewerPage::setWebBackend(WebDownloadBackend *backend) {
         connect(m_stillWeb, &WebDownloadBackend::finished, this,
                 &ViewerPage::onOpenWebFinished);
     }
+}
+
+void ViewerPage::setPanelSplitterState(const QByteArray &state) {
+    if (m_bodySplit && !state.isEmpty())
+        m_bodySplit->restoreState(state);
 }
 
 void ViewerPage::setCategoryMerges(

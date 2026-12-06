@@ -4,6 +4,7 @@
 #include "postmeta.h"
 #include "tagcategories.h"
 
+#include <QByteArray>
 #include <QHash>
 #include <QMap>
 #include <QLabel>
@@ -32,6 +33,7 @@ class QBoxLayout;
 class QAbstractItemModel;
 class QCheckBox;
 class QFrame;
+class QSplitter;
 class QTimer;
 
 class ImageCache;
@@ -440,6 +442,8 @@ public:
     void setCategoryMerges(const QList<TagCategoryMerge> &merges);
     // User-created groups: lowercase tag -> category label.
     void setCustomTagCategories(const QMap<QString, QString> &tags);
+    // Media/metadata splitter state (QSplitter::saveState()).
+    void setPanelSplitterState(const QByteArray &state);
     void setWebBackend(class WebDownloadBackend *backend);
     // Grid model for instant stepping: the target row's thumbnail shows
     // the moment navigation lands, before its full file arrives.
@@ -490,6 +494,7 @@ signals:
     void postContextRequested(const Post &post, const QPoint &globalPos);
     // Pitch-correction toggle moved: the shell stores it in settings.
     void videoPitchCompensationChanged(bool on);
+    void panelSplitterStateChanged(const QByteArray &state);
 
 protected:
     void keyPressEvent(QKeyEvent *e) override;
@@ -554,6 +559,7 @@ private:
     QLabel *m_favBadge = nullptr;
     QLabel *m_dlBadge = nullptr;
     QStackedWidget *m_stack;
+    QSplitter *m_bodySplit = nullptr;
     ImageView *m_image;
     GifView *m_gif;
     VideoPane *m_video;

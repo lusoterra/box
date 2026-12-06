@@ -33,6 +33,7 @@
 #include <QMouseEvent>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QSplitter>
 #include <QShortcut>
 #include <QStyle>
 #include <QUrl>
@@ -320,7 +321,10 @@ ViewerPage::ViewerPage(QWidget *parent) : QWidget(parent) {
     m_toolbarBox->setLayout(bar);
     lay->addWidget(m_toolbarBox);
 
-    auto *body = new QHBoxLayout();
+    m_bodySplit = new QSplitter(Qt::Horizontal, this);
+    m_bodySplit->setObjectName(QStringLiteral("viewer-body-split"));
+    m_bodySplit->setChildrenCollapsible(false);
+    m_bodySplit->setHandleWidth(5);
     auto *mediaCol = new QWidget(this);
     auto *leftLay = new QVBoxLayout(mediaCol);
     leftLay->setContentsMargins(0, 0, 0, 0);
@@ -340,10 +344,11 @@ ViewerPage::ViewerPage(QWidget *parent) : QWidget(parent) {
                 m_noteError.toUtf8()));
     });
     leftLay->addWidget(m_note);
-    body->addWidget(mediaCol, 1);
+    m_bodySplit->addWidget(mediaCol);
 
     auto *panel = new QWidget(this);
-    panel->setFixedWidth(290);
+    panel->setMinimumWidth(220);
+    panel->setMaximumWidth(800);
     auto *pl = new QVBoxLayout(panel);
     m_idLabel = new QLabel(this);
     m_titleLabel = new QLabel(this);
@@ -434,8 +439,15 @@ ViewerPage::ViewerPage(QWidget *parent) : QWidget(parent) {
     m_srcLabel->setStyleSheet(QStringLiteral("font-size:10px;"));
     pl->addWidget(m_srcLabel);
     m_sidePanel = panel;
-    body->addWidget(panel);
-    lay->addLayout(body, 1);
+    m_bodySplit->addWidget(panel);
+    m_bodySplit->setStretchFactor(0, 1);
+    m_bodySplit->setStretchFactor(1, 0);
+    m_bodySplit->setSizes({700, 290});
+    connect(m_bodySplit, &QSplitter::splitterMoved, this,
+            [this](int, int) {
+                emit panelSplitterStateChanged(m_bodySplit->saveState());
+            });
+    lay->addWidget(m_bodySplit, 1);
 
     // Esc is owned globally by the main window (viewer -> back, grid ->
     // clear filters). A second Esc shortcut here would make the key

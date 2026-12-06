@@ -373,6 +373,8 @@ void MainWindow::applyPreferences(const AppSettings &app) {
     m_welcome->setMascotMargin(m_settings.mascotMargin);
     updateHomeButtons();
     applyViewerSidebarVisibility();
+    if (m_viewer)
+        m_viewer->setPanelSplitterState(m_settings.viewerPanelSplitter);
     applySpoilerSettings();
     m_imgCache->setEnabled(m_settings.fullCache);
     if (m_stage->currentIndex() == 1 && m_curTab >= 0) {
