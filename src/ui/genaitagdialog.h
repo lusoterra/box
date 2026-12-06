@@ -40,7 +40,6 @@ private:
     QStringList m_initialTags;
     QPlainTextEdit *m_model = nullptr;
     QPlainTextEdit *m_lora = nullptr;
-    QPlainTextEdit *m_artist = nullptr;
     QPlainTextEdit *m_character = nullptr;
     QPlainTextEdit *m_copyright = nullptr;
     QPlainTextEdit *m_general = nullptr;

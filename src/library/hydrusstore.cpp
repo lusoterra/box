@@ -1,5 +1,6 @@
 #include "hydrusstore.h"
 
+#include "explicittags.h"
 #include "tagcategories.h"
 
 #include <QDateTime>
@@ -196,6 +197,12 @@ Post Record::toPost(const QString &mediaDir) const {
                        ? QStringLiteral("general")
                        : rating;
     }
+    // No rating: namespace is not the only source; content tags can lift
+    // general -> sensitive -> questionable -> explicit.
+    const auto [inferredRating, inferred] = inferRatingFromTags(
+        p.tags.split(QChar::Space, Qt::SkipEmptyParts), p.rating);
+    p.rating = inferredRating;
+    p.ratingInferred = inferred;
     p.title = title;
     p.hasMeta = !p.tags.isEmpty();
     return p;

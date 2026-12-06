@@ -370,9 +370,9 @@ GenAiTags::TagSet MainWindow::genAiExtractTags(
     const GenAi::Metadata &metadata, const GenAiTags::Vocabulary &vocab) {
     const GenAiTags::Options options = genAiTagOptions();
     GenAiTags::TagSet tags = GenAiTags::extract(metadata, vocab, options);
-    QStringList candidates;
+    QStringList candidates = GenAiTags::promptCandidates(metadata, options);
     for (const QString &tag : tags.general) {
-        if (!vocab.known.contains(tag))
+        if (!candidates.contains(tag))
             candidates << tag;
     }
     const QHash<QString, QString> cached = genAiCachedBuckets(candidates);
@@ -394,14 +394,22 @@ void MainWindow::classifyGenAiStaged() {
         startGenAiReview();
         return;
     }
-    const GenAiTags::Vocabulary vocab = genAiVocabulary();
+    const GenAiTags::Options options = genAiTagOptions();
     QStringList candidates;
     QSet<QString> seen;
     for (const GenAiStore::StagedFile &s : m_genaiStaged) {
         if (s.duplicate || !s.error.isEmpty())
             continue;
+        // Query whole prompt clauses too: the local vocabulary can split a
+        // common multiword character into known single words, which would
+        // otherwise never reach the backend.
+        QStringList tags = GenAiTags::promptCandidates(s.parsed.metadata, options);
         for (const QString &tag : s.tags.general) {
-            if (vocab.known.contains(tag) || seen.contains(tag))
+            if (!tags.contains(tag))
+                tags << tag;
+        }
+        for (const QString &tag : tags) {
+            if (seen.contains(tag))
                 continue;
             seen.insert(tag);
             candidates << tag;

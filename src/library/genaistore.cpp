@@ -1,5 +1,6 @@
 #include "genaistore.h"
 
+#include "explicittags.h"
 #include "genaimetadata.h"
 
 #include <QDateTime>
@@ -232,7 +233,10 @@ Post Record::toPost(const QString &mediaDir) const {
             continue;
         p.customTags.insert(it.key(), it.value());
     }
-    p.rating = QStringLiteral("general");
+    const auto [rating, inferred] = inferRatingFromTags(
+        p.tags.split(QChar::Space, Qt::SkipEmptyParts), p.rating);
+    p.rating = rating;
+    p.ratingInferred = inferred;
     p.hasMeta = parseStatus == QStringLiteral("success") || !tags.isEmpty();
     return p;
 }

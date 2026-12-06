@@ -73,4 +73,11 @@ Vocabulary buildVocabulary(const QHash<QString, QString> &cached,
 TagSet extract(const GenAi::Metadata &metadata, const Vocabulary &vocab,
                const Options &options = {});
 
+// Whole prompt clauses normalized as tags, for a classifier pass. This
+// includes phrases the local vocabulary may have split into known single
+// words (`hatsune miku` -> `hatsune_miku`), so a common character can still
+// be looked up. Explicit namespaces are skipped (already bucketed).
+QStringList promptCandidates(const GenAi::Metadata &metadata,
+                             const Options &options = {});
+
 } // namespace GenAiTags

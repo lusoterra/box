@@ -144,6 +144,22 @@ private slots:
         QCOMPARE(p.title, QStringLiteral("hello_world"));
     }
 
+    void recordInfersRatingFromContentTags() {
+        Record r;
+        r.sha256 = QString(64, u'b');
+        r.fileName = QString(64, u'b') + QStringLiteral(".png");
+        r.ext = QStringLiteral("png");
+        r.tags = {QStringLiteral("plain_tag"), QStringLiteral("nsfw")};
+        Post p = r.toPost(QStringLiteral("/tmp/hydrus"));
+        QCOMPARE(p.rating, QStringLiteral("explicit"));
+        QVERIFY(p.ratingInferred);
+
+        r.tags = {QStringLiteral("plain_tag"), QStringLiteral("swimsuit")};
+        p = r.toPost(QStringLiteral("/tmp/hydrus"));
+        QCOMPARE(p.rating, QStringLiteral("sensitive"));
+        QVERIFY(p.ratingInferred);
+    }
+
     void dbRoundTrip() {
         QTemporaryDir dir;
         QVERIFY(dir.isValid());

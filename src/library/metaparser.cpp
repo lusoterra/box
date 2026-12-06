@@ -66,7 +66,7 @@ void applyRatingAndTags(Post &post, const QString &rawRating,
     const QStringList meta = cleanTagTokens(metaIn);
     QStringList all;
     all << artist << character << copyright << general << meta;
-    auto [rating, inferred] = inferExplicit(all, normalizeRating(rawRating));
+    auto [rating, inferred] = inferRatingFromTags(all, normalizeRating(rawRating));
     post.rating = rating;
     post.ratingInferred = inferred;
     post.tags = all.join(u' ');
@@ -259,7 +259,7 @@ bool MetaParser::parseGalleryDlFlat(const QJsonObject &raw, Post &post) {
                      u' ' + post.tagsGeneral + u' ' + post.tagsMeta)
                         .simplified();
         auto [rating, inferred] =
-            inferExplicit(post.tags.split(QChar::Space, Qt::SkipEmptyParts), post.rating);
+            inferRatingFromTags(post.tags.split(QChar::Space, Qt::SkipEmptyParts), post.rating);
         post.rating = rating;
         post.ratingInferred = post.ratingInferred || inferred;
     }

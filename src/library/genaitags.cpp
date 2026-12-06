@@ -444,6 +444,34 @@ TagSet extract(const GenAi::Metadata &metadata, const Vocabulary &vocab,
     return t;
 }
 
+QStringList promptCandidates(const GenAi::Metadata &metadata,
+                             const Options &options) {
+    QStringList out;
+    QSet<QString> seen;
+    QString prompt = stripLoraTags(metadata.prompt);
+    for (const GenAi::CharacterPrompt &cp : metadata.characterPrompts) {
+        if (!cp.prompt.trimmed().isEmpty() && !prompt.contains(cp.prompt))
+            prompt += QStringLiteral(", ") + cp.prompt;
+    }
+    for (const QString &rawClause : splitClauses(prompt)) {
+        const QString clause = stripAttention(rawClause);
+        if (clause.isEmpty())
+            continue;
+        const qsizetype colon = clause.indexOf(u':');
+        if (colon > 0 && namespaceLike(clause.left(colon).trimmed().toLower()))
+            continue; // explicit namespace: already bucketed
+        const QString whole = normalizeValue(clause);
+        if (whole.isEmpty() || seen.contains(whole))
+            continue;
+        const int words = static_cast<int>(whole.count(u'_')) + 1;
+        if (words > options.maxPhraseWords)
+            continue;
+        seen.insert(whole);
+        out << whole;
+    }
+    return out;
+}
+
 QStringList TagSet::flatTags() const {
     QStringList out;
     QSet<QString> seen;

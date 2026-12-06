@@ -938,72 +938,71 @@ Leurs sidecars JSON sont supprimés aussi%3%4.</translation>
         <translation>LORA</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="85"/>
         <source>ARTIST</source>
-        <translation>ARTISTE</translation>
+        <translation type="vanished">ARTISTE</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="86"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="85"/>
         <source>CHARACTER</source>
         <translation>PERSONNAGE</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="87"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="86"/>
         <source>COPYRIGHT</source>
         <translation>COPYRIGHT</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="88"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="87"/>
         <source>GENERAL</source>
         <translation>GÉNÉRAL</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="89"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="88"/>
         <source>META</source>
         <translation>META</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="95"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="94"/>
         <source>Re-extract automatic tags</source>
         <translation>Réextraire les étiquettes automatiques</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="97"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="96"/>
         <source>Reset the boxes to the tags extracted from the prompt.</source>
         <translation>Réinitialiser les champs avec les étiquettes extraites du prompt.</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="105"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="104"/>
         <source>Save all remaining automatically</source>
         <translation>Enregistrer automatiquement tous les suivants</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="108"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="107"/>
         <source>Stop asking for this import; the remaining files are saved with their extracted tags.</source>
         <translation>Ne plus demander pour cette importation ; les fichiers suivants sont enregistrés avec leurs étiquettes extraites.</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="115"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="114"/>
         <source>Cancel import</source>
         <translation>Annuler l&apos;importation</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="116"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="115"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="125"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="124"/>
         <source>Skip file</source>
         <translation>Ignorer le fichier</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="132"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="131"/>
         <source>Save</source>
         <translation>Enregistrer</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="143"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="142"/>
         <source>Editing stored tags</source>
         <translation>Modification des étiquettes enregistrées</translation>
     </message>
@@ -1012,12 +1011,12 @@ Leurs sidecars JSON sont supprimés aussi%3%4.</translation>
         <translation type="obsolete">Les étiquettes cochées sont enregistrées comme remplacements manuels</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="154"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="153"/>
         <source>space-separated tags</source>
         <translation>étiquettes séparées par des espaces</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="240"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="237"/>
         <source>Reset to extracted tags</source>
         <translation>Réinitialiser aux étiquettes extraites</translation>
     </message>
@@ -2040,7 +2039,7 @@ Seules les entrées favorites sont retirées ; les fichiers téléchargés reste
         <location filename="../src/ui/mainwindow_genai.cpp" line="262"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="272"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="281"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="738"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="748"/>
         <source>GenAI</source>
         <translation>GenAI</translation>
     </message>
@@ -3169,8 +3168,8 @@ Vos paramètres suppriment aussi leurs fichiers téléchargés.</translation>
         <location filename="../src/ui/mainwindow_gridmenu.cpp" line="385"/>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1385"/>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1448"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1357"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1419"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1367"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1429"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="286"/>
         <source>Copy file path</source>
         <translation>Copier le chemin du fichier</translation>
@@ -3179,8 +3178,8 @@ Vos paramètres suppriment aussi leurs fichiers téléchargés.</translation>
         <location filename="../src/ui/mainwindow_gridmenu.cpp" line="405"/>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1398"/>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1453"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1370"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1424"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1380"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1434"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="295"/>
         <source>Copy file (clipboard)</source>
         <translation>Copier le fichier (presse-papiers)</translation>
@@ -3212,8 +3211,8 @@ Vos paramètres suppriment aussi leurs fichiers téléchargés.</translation>
         <location filename="../src/ui/mainwindow_gridmenu.cpp" line="431"/>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1380"/>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1443"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1352"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1414"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1362"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1424"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="334"/>
         <source>Show in folder</source>
         <translation>Afficher dans le dossier</translation>
@@ -3247,8 +3246,8 @@ Vos paramètres suppriment aussi leurs fichiers téléchargés.</translation>
         <location filename="../src/ui/mainwindow_gridmenu.cpp" line="523"/>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1368"/>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1431"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1340"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1402"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1350"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1412"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="345"/>
         <source>Delete from disk…</source>
         <translation>Supprimer du disque…</translation>
@@ -3527,14 +3526,14 @@ Vos paramètres suppriment aussi leurs fichiers téléchargés.</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1410"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1382"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1392"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="247"/>
         <source>Exit fullscreen</source>
         <translation>Quitter le plein écran</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1410"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1382"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1392"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="247"/>
         <source>Fullscreen</source>
         <translation>Plein écran</translation>
@@ -3547,8 +3546,8 @@ Vos paramètres suppriment aussi leurs fichiers téléchargés.</translation>
     <message>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1391"/>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1458"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1363"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1429"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1373"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1439"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="300"/>
         <source>Open file</source>
         <translation>Ouvrir le fichier</translation>
@@ -3680,13 +3679,13 @@ Fenêtre
     </message>
     <message>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="511"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="692"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="702"/>
         <source>Add files…</source>
         <translation>Ajouter des fichiers…</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="514"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="695"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="705"/>
         <source>Add folder…</source>
         <translation>Ajouter un dossier…</translation>
     </message>
@@ -3779,21 +3778,21 @@ Fenêtre
     <message>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="824"/>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1105"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="932"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="942"/>
         <source>Imported %1 file(s)</source>
         <translation>Importé %1 fichier(s)</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="826"/>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1107"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="934"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="944"/>
         <source>, %1 already present</source>
         <translation>, %1 déjà présent(s)</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="828"/>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1109"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="938"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="948"/>
         <source>, %1 failed</source>
         <translation>, %1 en échec</translation>
     </message>
@@ -3889,7 +3888,7 @@ Fenêtre
     </message>
     <message>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="1181"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1096"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1106"/>
         <source>Edit tags for %1 posts? One editor opens per post.</source>
         <translation>Modifier les tags de %1 posts ? Un éditeur s&apos;ouvre pour chaque post.</translation>
     </message>
@@ -4141,123 +4140,123 @@ Toutes les adresses :
         <translation>Activez d&apos;abord l&apos;onglet GenAI dans Préférences → GenAI.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="426"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="436"/>
         <source>Classifying %1 AI prompt tag(s)…</source>
         <translation>Classification de %1 tag(s) de prompt IA…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="468"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="478"/>
         <source>AI prompt tag classification: %1 failed (network), will retry next import</source>
         <translation>Classification des tags de prompts IA : %1 échec(s) (réseau), nouvelle tentative au prochain import</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="484"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="494"/>
         <source>%1 steps</source>
         <translation>%1 étapes</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="486"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="496"/>
         <source>CFG %1</source>
         <translation>CFG %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="488"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="498"/>
         <source>seed %1</source>
         <translation>graine %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="700"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="710"/>
         <source>Scan media folder for new files</source>
         <translation>Analyser le dossier des médias pour de nouveaux fichiers</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="712"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="722"/>
         <source>Add files to GenAI</source>
         <translation>Ajouter des fichiers à GenAI</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="713"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="723"/>
         <source>Images (%1);;All files (*)</source>
         <translation>Images (%1);;Tous les fichiers (*)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="720"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="730"/>
         <source>Add a folder to GenAI</source>
         <translation>Ajouter un dossier à GenAI</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="732"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="742"/>
         <source>A GenAI import is already running.</source>
         <translation>Une importation GenAI est déjà en cours.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="739"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="749"/>
         <source>No PNG, JPEG or WebP files found in the selection.</source>
         <translation>Aucun fichier PNG, JPEG ou WebP trouvé dans la sélection.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="760"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="770"/>
         <source>Reading AI metadata…</source>
         <translation>Lecture des métadonnées IA…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="819"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="829"/>
         <source>Review AI tags</source>
         <translation>Vérifier les étiquettes IA</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="852"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="862"/>
         <source>Copying into the GenAI library…</source>
         <translation>Copie dans la bibliothèque GenAI…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="936"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="946"/>
         <source>, %1 skipped</source>
         <translation>, %1 ignoré(s)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="940"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="950"/>
         <source>, %1 without metadata</source>
         <translation>, %1 sans métadonnées</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="976"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="986"/>
         <source>Indexed %1 existing GenAI file(s)</source>
         <translation>%1 fichier(s) GenAI existant(s) indexé(s)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1072"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1082"/>
         <source>No GenAI record for this post</source>
         <translation>Aucun enregistrement GenAI pour ce post</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1095"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1113"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1105"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1123"/>
         <source>Edit AI tags</source>
         <translation>Modifier les étiquettes IA</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1125"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1135"/>
         <source>Saved GenAI tags for %1 post(s)</source>
         <translation>Étiquettes GenAI enregistrées pour %1 post(s)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1164"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1174"/>
         <source>Refreshed AI metadata for %1 post(s)</source>
         <translation>Métadonnées IA actualisées pour %1 post(s)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1166"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1176"/>
         <source>, %1 missing file(s)</source>
         <translation>, %1 fichier(s) manquant(s)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1182"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1192"/>
         <source>Delete GenAI media</source>
         <translation>Supprimer les médias GenAI</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1183"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1193"/>
         <source>Delete %1 file(s) from the GenAI tab?
 
 This removes Box&apos;s copy from the GenAI media folder, its sidecar and its genai.db row. The original source files are not modified.</source>
@@ -4266,46 +4265,46 @@ This removes Box&apos;s copy from the GenAI media folder, its sidecar and its ge
 Cela supprime la copie de Box dans le dossier des médias GenAI, son sidecar et sa ligne genai.db. Les fichiers source d&apos;origine ne sont pas modifiés.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1228"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1238"/>
         <source>Deleted %1 GenAI file(s); %2 failed</source>
         <translation>%1 fichier(s) GenAI supprimé(s) ; %2 échec(s)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1232"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1242"/>
         <source>Deleted %1 GenAI file(s)</source>
         <translation>%1 fichier(s) GenAI supprimé(s)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1289"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1299"/>
         <source>Recategorised %1 → %2 for %3 post(s)</source>
         <translation>%1 recatégorisé → %2 pour %3 post(s)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1321"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1388"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1331"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1398"/>
         <source>View AI metadata…</source>
         <translation>Voir les métadonnées IA…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1326"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1392"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1336"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1402"/>
         <source>Edit AI tags…</source>
         <translation>Modifier les étiquettes IA…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1332"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1397"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1342"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1407"/>
         <source>Refresh AI metadata</source>
         <translation>Actualiser les métadonnées IA</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1334"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1344"/>
         <source>Re-read the embedded metadata and regenerate automatic tags; manual tag edits are kept</source>
         <translation>Relire les métadonnées intégrées et régénérer les étiquettes automatiques ; les modifications manuelles sont conservées</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1342"/>
-        <location filename="../src/ui/mainwindow_genai.cpp" line="1404"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1352"/>
+        <location filename="../src/ui/mainwindow_genai.cpp" line="1414"/>
         <source>Removes Box&apos;s GenAI media copy, its sidecar and its genai.db row; the original source file is unchanged</source>
         <translation>Supprime la copie de Box dans les médias GenAI, son sidecar et sa ligne genai.db ; le fichier source d&apos;origine reste inchangé</translation>
     </message>

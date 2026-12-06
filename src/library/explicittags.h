@@ -52,6 +52,34 @@ inline const QSet<QString> &defaultExplicitTags() {
     return tags;
 }
 
+// Conservative content hints for the two middle ratings. These are not
+// user-editable (only the explicit set is) and never downgrade a post:
+// they only lift General -> Sensitive -> Questionable.
+inline const QSet<QString> &defaultQuestionableTags() {
+    static const QSet<QString> tags = {
+        QStringLiteral("questionable"), QStringLiteral("suggestive"),
+        QStringLiteral("ecchi"),        QStringLiteral("mildly_nsfw"),
+        QStringLiteral("lingerie"),     QStringLiteral("underwear"),
+        QStringLiteral("panties"),      QStringLiteral("bra"),
+        QStringLiteral("panty_shot"),   QStringLiteral("skirt_lift"),
+        QStringLiteral("undressing"),   QStringLiteral("see-through"),
+        QStringLiteral("wet_clothes"),  QStringLiteral("showering"),
+        QStringLiteral("bath"),         QStringLiteral("onsen"),
+    };
+    return tags;
+}
+
+inline const QSet<QString> &defaultSensitiveTags() {
+    static const QSet<QString> tags = {
+        QStringLiteral("sensitive"),      QStringLiteral("bikini"),
+        QStringLiteral("swimsuit"),       QStringLiteral("midriff"),
+        QStringLiteral("bare_shoulders"), QStringLiteral("bare_arms"),
+        QStringLiteral("bare_legs"),      QStringLiteral("bare_back"),
+        QStringLiteral("bare_midriff"),   QStringLiteral("cleavage"),
+    };
+    return tags;
+}
+
 // NOTE: "breasts"/"nipples"/"areola" are deliberately NOT in the defaults -
 // they appear on SFW posts too (e.g. clothed emphasis tagged "breasts"
 // rated g). Add them in Preferences if you want them flagged.
@@ -141,4 +169,34 @@ inline QString normalizeRating(const QString &v) {
     if (s == QStringLiteral("e") || s == QStringLiteral("explicit"))
         return QStringLiteral("explicit");
     return QStringLiteral("general");
+}
+
+// Rating from tags, explicit -> questionable -> sensitive -> general. The
+// explicit set is the user-configured one; the middle sets are fixed and
+// conservative. Existing higher ratings are never downgraded.
+inline std::pair<QString, bool> inferRatingFromTags(const QStringList &allTags,
+                                                    const QString &rating) {
+    const QString current = normalizeRating(rating);
+    if (current == QStringLiteral("explicit"))
+        return {current, false};
+    const QSet<QString> &explicitTags = activeExplicitTags();
+    const QSet<QString> &questionableTags = defaultQuestionableTags();
+    const QSet<QString> &sensitiveTags = defaultSensitiveTags();
+    bool questionable = false;
+    bool sensitive = false;
+    for (const QString &tag : allTags) {
+        const QString t = tag.trimmed().toLower();
+        if (explicitTags.contains(t))
+            return {QStringLiteral("explicit"), true};
+        if (questionableTags.contains(t))
+            questionable = true;
+        else if (sensitiveTags.contains(t))
+            sensitive = true;
+    }
+    if (questionable &&
+        current != QStringLiteral("questionable"))
+        return {QStringLiteral("questionable"), true};
+    if (sensitive && current == QStringLiteral("general"))
+        return {QStringLiteral("sensitive"), true};
+    return {current, false};
 }

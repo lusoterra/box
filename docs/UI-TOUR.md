@@ -585,8 +585,10 @@ verdicts) and `Review extracted tags before saving imports` (on by
 default: one tag editor per file, with `Save all remaining
 automatically`). Prompt tags also use the Taxonomies backend on import
 when it is online; cached verdicts answer first and only misses are
-fetched. Artist verdicts land in General, so GenAI has no Artist section.
-`Media folder`
+fetched, and whole prompt clauses are queried so `hatsune miku` still
+reaches the backend as `hatsune_miku`. Artist verdicts land in General, so
+GenAI has no Artist section and the tag editor has no ARTIST box. Type
+`artist:foo` in General if you really want one. `Media folder`
 and `Database` override `<data>/genai` and `<data>/genai.db`. The note
 lists the readers (PNG/JPEG/WebP EXIF/text) and parsers (A1111 family,
 NovelAI, ComfyUI, HuggingFace Space, InvokeAI, SwarmUI, TensorArt, Stability
@@ -615,7 +617,10 @@ classifier) stays visible. `Advanced tag mapping` (collapsed) holds
 and assign `tag → group`) and `Merge tag categories` (per-booru rows
 `source1, source2 → Target`, e.g. `character, variant → Characters`).
 `Explicit detection` is the offline rating word list (edits invalidate
-the scan cache).
+the scan cache). Ratings are also inferred from post tags as
+General -> Sensitive -> Questionable -> Explicit, never downgrading a
+rating the source already supplied; this covers archive scans, remote
+browse rows, favourites, GenAI and Hydrus.
 
 ## 16-prefs-appearance - Preferences → Appearance
 `Theme` (file-based; Box dark, KeePassXC dark/light, Light, Nord,

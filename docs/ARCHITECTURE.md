@@ -682,6 +682,8 @@ instead of just exiting).
     the viewer (tags land in `Post::customTags`; unnamespaced in General).
     Search tokens carry both `creator:alice` and `alice`; OR-groups ride
     `QueryOr`. Favourite/download marks and toolbar actions are suppressed.
+    `Record::toPost` infers explicit/questionable/sensitive from content
+    tags when no `rating:` namespace is present.
   - `Refresh Hydrus tags` re-queries the selection (manual overrides are
     skipped). `Force refresh` includes them and shows a before/after
     preview per overridden post; accepting the refreshed set clears the
@@ -708,9 +710,12 @@ instead of just exiting).
     metadata. Tags: `GenAiTags::extract` with local vocabulary (tags.db,
     hydrus namespace dictionary, manual overrides, `tag_types.db`), the
     selected online backend for cache misses, explicit prompt namespaces,
-    model/lora groups and search-only prompt words. Artist verdicts are
-    demoted to General (`Options::dropArtist`), so GenAI has no artist
-    bucket.
+    model/lora groups and search-only prompt words. `promptCandidates`
+    sends whole clauses (`hatsune miku` -> `hatsune_miku`) even when the
+    local vocabulary split them into known single words. Artist verdicts
+    are demoted to General (`Options::dropArtist`), so GenAI has no artist
+    bucket or dialog field; `artist:foo` can still be typed in General.
+    `Record::toPost` infers explicit/questionable/sensitive from tags.
   - `genai.db` rows drive the local-paged grid, MODEL/LORA/classic sidebar,
     suggestions and viewer groups. `Refresh AI metadata` re-reads the file
     and regenerates automatic tags but keeps `manual_override` tags.

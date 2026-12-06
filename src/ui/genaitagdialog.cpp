@@ -82,11 +82,10 @@ GenAiTagDialog::GenAiTagDialog(const QString &title, const QString &fileName,
     };
     addBox(tr("MODEL"), &m_model, true, 0, 0);
     addBox(tr("LORA"), &m_lora, true, 0, 1);
-    addBox(tr("ARTIST"), &m_artist, false, 2, 0);
-    addBox(tr("CHARACTER"), &m_character, false, 2, 1);
-    addBox(tr("COPYRIGHT"), &m_copyright, false, 4, 0);
-    addBox(tr("GENERAL"), &m_general, false, 4, 1);
-    addBox(tr("META"), &m_meta, false, 6, 0);
+    addBox(tr("CHARACTER"), &m_character, false, 2, 0);
+    addBox(tr("COPYRIGHT"), &m_copyright, false, 2, 1);
+    addBox(tr("GENERAL"), &m_general, false, 4, 0);
+    addBox(tr("META"), &m_meta, false, 4, 1);
     boxes->setColumnStretch(0, 1);
     boxes->setColumnStretch(1, 1);
     outer->addLayout(boxes, 1);
@@ -156,7 +155,7 @@ QPlainTextEdit *GenAiTagDialog::makeBox(QWidget *parent, bool small) const {
 }
 
 void GenAiTagDialog::loadTags(const QStringList &flat) {
-    QStringList model, lora, artist, character, copyright, general, meta;
+    QStringList model, lora, character, copyright, general, meta;
     for (const QString &raw : flat) {
         const QString tag = GenAiTags::normalizeTag(raw);
         if (tag.isEmpty())
@@ -173,7 +172,7 @@ void GenAiTagDialog::loadTags(const QStringList &flat) {
         else if (ns == QStringLiteral("lora"))
             lora << value;
         else if (ns == QStringLiteral("artist"))
-            artist << value;
+            general << tag; // no artist box; keep it as typed in General
         else if (ns == QStringLiteral("character"))
             character << value;
         else if (ns == QStringLiteral("copyright"))
@@ -185,7 +184,6 @@ void GenAiTagDialog::loadTags(const QStringList &flat) {
     }
     m_model->setPlainText(model.join(u' '));
     m_lora->setPlainText(lora.join(u' '));
-    m_artist->setPlainText(artist.join(u' '));
     m_character->setPlainText(character.join(u' '));
     m_copyright->setPlainText(copyright.join(u' '));
     m_general->setPlainText(general.join(u' '));
@@ -215,7 +213,6 @@ QStringList GenAiTagDialog::collectTags() const {
     };
     add(QStringLiteral("model"), m_model->toPlainText());
     add(QStringLiteral("lora"), m_lora->toPlainText());
-    add(QStringLiteral("artist"), m_artist->toPlainText());
     add(QStringLiteral("character"), m_character->toPlainText());
     add(QStringLiteral("copyright"), m_copyright->toPlainText());
     add(QString(), m_general->toPlainText());

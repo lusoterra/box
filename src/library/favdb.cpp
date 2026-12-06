@@ -566,7 +566,7 @@ static Post rowToPost(const QSqlQuery &q) {
     // the upgrade below so the DB heals once instead of every listing.
     {
         const auto [rating, inferred] =
-            inferExplicit(p.tags.split(QChar::Space, Qt::SkipEmptyParts),
+            inferRatingFromTags(p.tags.split(QChar::Space, Qt::SkipEmptyParts),
                           normalizeRating(p.rating));
         p.rating = rating;
         p.ratingInferred = inferred;

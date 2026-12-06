@@ -317,7 +317,7 @@ void BooruEngineOps::finishRemote(Post &p, const QString &siteLabel,
     all << splitTags(p.tagsArtist) << splitTags(p.tagsCharacter)
         << splitTags(p.tagsCopyright) << splitTags(p.tagsGeneral)
         << splitTags(p.tagsMeta);
-    auto [rating, inferred] = inferExplicit(all, p.rating);
+    auto [rating, inferred] = inferRatingFromTags(all, p.rating);
     p.rating = rating;
     p.ratingInferred = inferred;
     p.tags = all.join(u' ');

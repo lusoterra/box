@@ -54,6 +54,7 @@ private slots:
     void dedupe();
     void searchTokens();
     void dropArtistOption();
+    void promptCandidatesKeepPhrases();
     void emptyMetadata();
 };
 
@@ -184,6 +185,28 @@ void TestGenAiTags::dropArtistOption() {
     QVERIFY(t.artist.isEmpty());
     QVERIFY(t.general.contains(QStringLiteral("wlop")));
     QVERIFY(t.general.contains(QStringLiteral("1girl")));
+}
+
+void TestGenAiTags::promptCandidatesKeepPhrases() {
+    GenAi::Metadata m;
+    m.prompt = QStringLiteral("1girl, hatsune miku, artist:wlop, <lora:x:0.5>");
+    const QStringList candidates = GenAiTags::promptCandidates(m);
+    QVERIFY(candidates.contains(QStringLiteral("hatsune_miku")));
+    QVERIFY(candidates.contains(QStringLiteral("1girl")));
+    // Explicit namespaces are already bucketed, LoRA tags are metadata.
+    QVERIFY(!candidates.contains(QStringLiteral("wlop")));
+    QVERIFY(!candidates.contains(QStringLiteral("x")));
+
+    // Even when the words are known separately, the phrase remains a
+    // classifier candidate; once it is known as a character, extraction
+    // prefers the longest phrase.
+    QHash<QString, QString> cached;
+    cached.insert(QStringLiteral("hatsune"), QStringLiteral("general"));
+    cached.insert(QStringLiteral("miku"), QStringLiteral("general"));
+    cached.insert(QStringLiteral("hatsune_miku"), QStringLiteral("character"));
+    const GenAiTags::TagSet t =
+        GenAiTags::extract(m, GenAiTags::buildVocabulary(cached, {}, {}));
+    QVERIFY(t.character.contains(QStringLiteral("hatsune_miku")));
 }
 
 QTEST_MAIN(TestGenAiTags)

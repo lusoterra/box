@@ -106,7 +106,9 @@
   Stability Matrix, Fooocus/Ruined Fooocus, Easy Diffusion, Draw Things,
   KusArt, Dezgo), prompt tags and manual overrides. Prompt-tag
   classification uses the Taxonomy backend on import (cache first); Artist
-  verdicts go to General. No browsing or
+  verdicts go to General and the import editor has no ARTIST box
+  (`artist:foo` can be typed in General). Ratings are inferred from tags
+  (explicit/questionable/sensitive/general). No browsing or
   download network, favourites, downloads, comments or Hydrus concepts.
   `MODEL`/`LORA` groups are its special categories; `manual_override`
   protects tags from `Refresh AI metadata`. `No metadata` = rows whose parse did not recognise

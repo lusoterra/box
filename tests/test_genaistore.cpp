@@ -67,6 +67,7 @@ class TestGenAiStore : public QObject {
 
 private slots:
     void toPostBuckets();
+    void toPostInfersRating();
     void dbRoundTrip();
     void updateParsedKeepsManualTags();
     void sidecarRoundTrip();
@@ -102,6 +103,25 @@ void TestGenAiStore::toPostBuckets() {
     QVERIFY(search.contains(QStringLiteral("konata")));
     QVERIFY(search.contains(QStringLiteral("software:sd-webui")));
     QVERIFY(search.contains(QStringLiteral("steps:28")));
+}
+
+void TestGenAiStore::toPostInfersRating() {
+    GenAiStore::Record r;
+    r.fileName = QStringLiteral("x.png");
+    r.tags = {QStringLiteral("1girl"), QStringLiteral("nsfw")};
+    Post p = r.toPost(QStringLiteral("/media"));
+    QCOMPARE(p.rating, QStringLiteral("explicit"));
+    QVERIFY(p.ratingInferred);
+
+    r.tags = {QStringLiteral("1girl"), QStringLiteral("questionable")};
+    p = r.toPost(QStringLiteral("/media"));
+    QCOMPARE(p.rating, QStringLiteral("questionable"));
+    QVERIFY(p.ratingInferred);
+
+    r.tags = {QStringLiteral("1girl"), QStringLiteral("swimsuit")};
+    p = r.toPost(QStringLiteral("/media"));
+    QCOMPARE(p.rating, QStringLiteral("sensitive"));
+    QVERIFY(p.ratingInferred);
 }
 
 void TestGenAiStore::dbRoundTrip() {

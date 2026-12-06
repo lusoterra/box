@@ -118,6 +118,37 @@ private slots:
         setActiveExplicitTags(defaultExplicitTags());
     }
 
+    void inferRatingUpgradesMiddleBuckets() {
+        auto r = inferRatingFromTags(
+            {QStringLiteral("1girl"), QStringLiteral("questionable")},
+            QStringLiteral("general"));
+        QCOMPARE(r.first, QStringLiteral("questionable"));
+        QVERIFY(r.second);
+
+        r = inferRatingFromTags({QStringLiteral("swimsuit")},
+                                QStringLiteral("general"));
+        QCOMPARE(r.first, QStringLiteral("sensitive"));
+        QVERIFY(r.second);
+
+        // Explicit wins over a middle hint.
+        r = inferRatingFromTags(
+            {QStringLiteral("questionable"), QStringLiteral("nsfw")},
+            QStringLiteral("general"));
+        QCOMPARE(r.first, QStringLiteral("explicit"));
+        QVERIFY(r.second);
+    }
+
+    void inferRatingNeverDowngrades() {
+        auto r = inferRatingFromTags({QStringLiteral("sensitive")},
+                                     QStringLiteral("questionable"));
+        QCOMPARE(r.first, QStringLiteral("questionable"));
+        QVERIFY(!r.second);
+        r = inferRatingFromTags({QStringLiteral("questionable")},
+                                QStringLiteral("explicit"));
+        QCOMPARE(r.first, QStringLiteral("explicit"));
+        QVERIFY(!r.second);
+    }
+
     void inferExplicitCaseInsensitive() {
         // src/library/explicittags.h:122
         setActiveExplicitTags(QSet<QString>{QStringLiteral("nsfw")});

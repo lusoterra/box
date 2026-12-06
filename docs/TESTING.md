@@ -107,9 +107,11 @@ the dialog, scans exact copies, and exercises archive + Hydrus deletion
 - `test_genaitags` covers attention/weight stripping, explicit
   `artist:`/`character:` namespaces, multiword vocabulary matching,
   model/lora tokens, negative-prompt exclusion, dedupe, the GenAI
-  `dropArtist` demotion and search-only prompt words.
+  `dropArtist` demotion, `promptCandidates` phrase recovery and
+  search-only prompt words.
 - `test_genaistore` covers `genai.db` insert/update/remove, manual tag
-  preservation, `Record::toPost` buckets/search tokens and the
+  preservation, `Record::toPost` buckets/search tokens, tag-derived
+  ratings and the
   `<sha256>.json` sidecar round-trip.
 - `test_gridwindow::genaiTabStaysIsolated` seeds `genai.db` + media,
   opens the tab, checks the MODEL/CHARACTER/GENERAL sidebar, icon, No
