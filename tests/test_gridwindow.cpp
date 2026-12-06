@@ -288,6 +288,39 @@ private slots:
         QVERIFY(out.classifyAuto);
     }
 
+    // Subpath boorus keep their root separate in the editor; visuabusters
+    // must show /booru in the Path field, not buried inside Base URL.
+    void booruPathFieldSplitsBaseUrl() {
+        QTemporaryDir xdg;
+        QVERIFY(xdg.isValid());
+        qputenv("XDG_CONFIG_HOME", xdg.filePath("config").toUtf8());
+        qputenv("XDG_DATA_HOME", xdg.filePath("data").toUtf8());
+        qputenv("XDG_CACHE_HOME", xdg.filePath("cache").toUtf8());
+        AppSettings s = loadSettings();
+        BooruSite b;
+        b.key = QStringLiteral("visuabusters");
+        b.label = QStringLiteral("Visuabusters");
+        b.baseUrl = QStringLiteral("https://visuabusters.com/booru");
+        b.engine = BooruEngine::Szurubooru;
+        s.boorus = {b};
+        PrefsDialog dlg(s, nullptr);
+        auto *base =
+            dlg.findChild<QLineEdit *>(QStringLiteral("booruBase"));
+        auto *path =
+            dlg.findChild<QLineEdit *>(QStringLiteral("booruPath"));
+        QVERIFY(base);
+        QVERIFY(path);
+        QCOMPARE(base->text(), QStringLiteral("https://visuabusters.com"));
+        QCOMPARE(path->text(), QStringLiteral("/booru"));
+        path->setText(QStringLiteral("/gallery"));
+        auto *buttons = dlg.findChild<QDialogButtonBox *>();
+        QVERIFY(buttons);
+        buttons->button(QDialogButtonBox::Ok)->click();
+        const AppSettings out = dlg.settings();
+        QCOMPARE(out.boorus.first().baseUrl,
+                 QStringLiteral("https://visuabusters.com/gallery"));
+    }
+
     // Browse default source: online checklist, local archive folder and
     // the Hydrus tab option (only when the tab is enabled).
     void defaultSourcePreferences() {

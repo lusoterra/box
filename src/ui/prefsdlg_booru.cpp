@@ -44,6 +44,45 @@
 #include <QtConcurrent>
 #include <QUrl>
 
+namespace {
+QString booruOrigin(const QString &base) {
+    const QString text = base.trimmed();
+    if (text.isEmpty())
+        return {};
+    QUrl u(text);
+    if (!u.isValid() || u.scheme().isEmpty())
+        return text;
+    u.setPath(QString());
+    u.setQuery(QString());
+    u.setFragment(QString());
+    return u.toString(QUrl::StripTrailingSlash);
+}
+
+QString booruPathPart(const QString &base) {
+    QUrl u(base.trimmed());
+    if (!u.isValid())
+        return {};
+    QString path = u.path();
+    while (path.endsWith(u'/') && path.size() > 1)
+        path.chop(1);
+    return path == QStringLiteral("/") ? QString() : path;
+}
+
+QString booruWithPath(QString origin, QString path) {
+    origin = origin.trimmed();
+    while (origin.endsWith(u'/'))
+        origin.chop(1);
+    path = path.trimmed();
+    while (path.endsWith(u'/') && path.size() > 1)
+        path.chop(1);
+    if (path.isEmpty() || path == QStringLiteral("/"))
+        return origin;
+    if (!path.startsWith(u'/'))
+        path.prepend(u'/');
+    return origin + path;
+}
+} // namespace
+
 void PrefsDialog::commitBooruEditor(const QString &key) {
     if (key.isEmpty() || m_loadingBooru)
         return;
@@ -59,7 +98,19 @@ void PrefsDialog::commitBooruEditor(const QString &key) {
             b.shortName = RemotePosts::shortFor(b.label);
         m_booruShort->setPlaceholderText(RemotePosts::shortFor(b.label));
         b.badgeColor = m_booruColor.name();
-        QString base = m_booruBase->text().trimmed();
+        QString base = booruOrigin(m_booruBase->text());
+        QString path = m_booruPath ? m_booruPath->text().trimmed() : QString();
+        const QString embeddedPath = booruPathPart(m_booruBase->text());
+        if (!embeddedPath.isEmpty()) {
+            // The user pasted a full subpath URL: keep the base field as
+            // origin only and mirror the subpath into Path.
+            path = embeddedPath;
+            m_booruBase->setText(base);
+            if (m_booruPath)
+                m_booruPath->setText(path);
+        } else if (path.isEmpty()) {
+            path = embeddedPath;
+        }
         if (base.isEmpty() && m_booruEngine->currentData().toString() ==
                             QStringLiteral("nuuru")) {
             base = QStringLiteral("https://soybooru.com");
@@ -69,8 +120,7 @@ void PrefsDialog::commitBooruEditor(const QString &key) {
             b.shortName = QStringLiteral("SOY");
             b.skipAutoClassify = true;
         }
-        while (base.endsWith(u'/'))
-            base.chop(1);
+        base = booruWithPath(base, path);
         const QString oldHost = QUrl(b.baseUrl).host().toLower();
         const QString newHost = QUrl(base).host().toLower();
         b.baseUrl = base;
@@ -284,6 +334,8 @@ void PrefsDialog::loadBooruEditor(int row) {
     if (!found) {
         m_booruName->clear();
         m_booruBase->clear();
+        if (m_booruPath)
+            m_booruPath->clear();
         m_booruUser->clear();
         m_booruSecret->clear();
         m_booruShort->clear();
@@ -311,7 +363,9 @@ void PrefsDialog::loadBooruEditor(int row) {
     if (!m_booruColor.isValid())
         m_booruColor = QColor(QStringLiteral("#3a7ec2"));
     setBooruSwatch();
-    m_booruBase->setText(found->baseUrl);
+    m_booruBase->setText(booruOrigin(found->baseUrl));
+    if (m_booruPath)
+        m_booruPath->setText(booruPathPart(found->baseUrl));
     m_booruEngine->setCurrentIndex(
         m_booruEngine->findData(
             RemotePosts::engineKey(found->engine)));
@@ -511,10 +565,15 @@ void PrefsDialog::detectBooruEngine(QPushButton *detectBtn) {
                         tr("Engine not recognized - pick it manually"));
                     return;
                 }
-                if (!usedBase.isEmpty() && usedBase != m_booruBase->text()) {
-                    // Subpath install (e.g. /booru): adopt the discovered
-                    // base so /api/* and post links resolve under it.
-                    m_booruBase->setText(usedBase);
+                const QString current = booruWithPath(
+                    m_booruBase->text(),
+                    m_booruPath ? m_booruPath->text() : QString());
+                if (!usedBase.isEmpty() && usedBase != current) {
+                    // Subpath install (e.g. /booru): split the discovered
+                    // base into origin + Path so the editor shows it.
+                    m_booruBase->setText(booruOrigin(usedBase));
+                    if (m_booruPath)
+                        m_booruPath->setText(booruPathPart(usedBase));
                 }
                 const BooruEngine engine = static_cast<BooruEngine>(found);
                 m_booruEngine->setCurrentIndex(qMax(

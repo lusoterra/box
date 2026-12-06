@@ -1997,7 +1997,14 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
     accForm->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
     m_booruName = new QLineEdit(this);
     m_booruBase = new QLineEdit(this);
+    m_booruBase->setObjectName(QStringLiteral("booruBase"));
     m_booruBase->setPlaceholderText(QStringLiteral("https://…"));
+    m_booruPath = new QLineEdit(this);
+    m_booruPath->setObjectName(QStringLiteral("booruPath"));
+    m_booruPath->setPlaceholderText(QStringLiteral("/booru (optional)"));
+    m_booruPath->setToolTip(
+        tr("Subdirectory where the booru lives, e.g. /booru. Leave empty "
+           "for the site root."));
     m_booruEngine = new QComboBox(this);
     m_booruEngine->addItem(RemotePosts::engineLabel(BooruEngine::Danbooru),
                            RemotePosts::engineKey(BooruEngine::Danbooru));
@@ -2074,6 +2081,7 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
     });
     accForm->addRow(tr("Badge color:"), m_booruColorBtn);
     accForm->addRow(tr("Base URL:"), m_booruBase);
+    accForm->addRow(tr("Path:"), m_booruPath);
     auto *typeBox = new QWidget(this);
     {
         auto *booruTypeRow = new QHBoxLayout(typeBox);

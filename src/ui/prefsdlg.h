@@ -143,6 +143,7 @@ private:
     QListWidget *m_booruList = nullptr;
     QLineEdit *m_booruName = nullptr;
     QLineEdit *m_booruBase = nullptr;
+    QLineEdit *m_booruPath = nullptr;
     QComboBox *m_booruEngine = nullptr;
     QLineEdit *m_booruUser = nullptr;
     QLineEdit *m_booruSecret = nullptr;
