@@ -545,6 +545,9 @@ private slots:
     void importGenAiFiles();
     void importGenAiFolder();
     void importGenAiPaths(const QStringList &paths, const QString &source);
+    void classifyGenAiStaged();
+    void applyGenAiBucketsAndReview(const QHash<QString, QString> &buckets);
+    void onGenAiClassifyFinished(const QHash<QString, QString> &buckets);
     void startGenAiReview();
     void commitGenAiApproved();
     void finishGenAiImport();
@@ -561,6 +564,9 @@ private slots:
     void recategorizeGenAiTag(const QString &tag, const QString &bucket);
     GenAiTags::Vocabulary genAiVocabulary();
     GenAiTags::Options genAiTagOptions() const;
+    QHash<QString, QString> genAiCachedBuckets(const QStringList &tags);
+    GenAiTags::TagSet genAiExtractTags(const GenAi::Metadata &metadata,
+                                       const GenAiTags::Vocabulary &vocab);
     QString genAiSummary(const GenAi::Metadata &m) const;
     // ── LAN sharing ────────────────────────────────────────────
     void openShareDialog(); // LIVE badge: keep the remembered mode
@@ -811,6 +817,7 @@ private:
     VideoThumbGrabber *m_videoThumbs = nullptr;
     TagTypeFetcher *m_fetcher = nullptr;
     TagTypeFetcher *m_browseFetcher = nullptr; // remote untyped tags
+    TagTypeFetcher *m_genaiFetcher = nullptr;  // GenAI prompt tags
     qint64 m_lastClassifyUi = 0; // progress-UI throttle stamp (ms)
     QPointer<QDialog> m_classifyPop; // update-tags progress popup
     BrowserTab *m_manualTab = nullptr; // popup classify target (validated)
@@ -921,6 +928,7 @@ private:
     QProgressDialog *m_genaiProgress = nullptr;
     QVector<GenAiStore::StagedFile> m_genaiStaged;
     QVector<GenAiStore::StagedFile> m_genaiApproved;
+    QHash<QString, QString> m_genaiClassifyKnown;
     int m_genaiReviewIndex = 0;
     bool m_genaiAutoApprove = false;
     int m_genaiImportNew = 0;

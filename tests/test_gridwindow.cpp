@@ -21,6 +21,7 @@
 #include "statsdialog.h"
 #include "straydialog.h"
 #include "tabbar.h"
+#include "tagtypes.h"
 
 #include <QApplication>
 #include <QBuffer>
@@ -1455,6 +1456,82 @@ private slots:
         FavDb favs;
         QVERIFY(favs.open(dataDir));
         QCOMPARE(favs.count(), 0);
+    }
+
+    // GenAI import consults tag_types.db before the backend: cached
+    // Character/Copyright/Meta verdicts apply, cached Artist verdicts are
+    // demoted to General.
+    void genaiImportUsesCachedTagTypes() {
+        QTemporaryDir xdg;
+        QVERIFY(xdg.isValid());
+        qputenv("XDG_CONFIG_HOME", xdg.filePath(QStringLiteral("config")).toUtf8());
+        qputenv("XDG_DATA_HOME", xdg.filePath(QStringLiteral("data")).toUtf8());
+        qputenv("XDG_CACHE_HOME", xdg.filePath(QStringLiteral("cache")).toUtf8());
+
+        const QString dataDir = xdg.filePath(QStringLiteral("data/box"));
+        const QString mediaDir = dataDir + QStringLiteral("/genai");
+        const QString dbPath = dataDir + QStringLiteral("/genai.db");
+        QVERIFY(QDir().mkpath(mediaDir));
+
+        {
+            TagTypeCache cache;
+            QVERIFY(cache.open(dataDir + QStringLiteral("/tag_types.db")));
+            cache.put(QStringLiteral("lucky_star"), 3); // copyright
+            cache.put(QStringLiteral("wlop"), 1);       // artist
+            cache.put(QStringLiteral("best_quality"), 5); // meta
+            cache.close();
+        }
+
+        const QByteArray png = aiPng(
+            "masterpiece, best_quality, lucky_star, wlop, 1girl\n"
+            "Negative prompt: lowres\n"
+            "Steps: 20, Sampler: Euler a, CFG scale: 7, Seed: 42, "
+            "Size: 24x32, Model: ponyDiffusionV6XL, Version: v1.10.1");
+        const QString src = xdg.filePath(QStringLiteral("generated.png"));
+        {
+            QFile f(src);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            QCOMPARE(f.write(png), png.size());
+        }
+        const QString sha = fileContentSha256(src);
+        QVERIFY(!sha.isEmpty());
+
+        QVERIFY(QDir().mkpath(xdg.filePath(QStringLiteral("config/box"))));
+        {
+            QSettings c(xdg.filePath(QStringLiteral("config/box/settings.ini")),
+                        QSettings::IniFormat);
+            c.setValue(QStringLiteral("genai/tab"), true);
+            c.setValue(QStringLiteral("genai/mediaDir"), mediaDir);
+            c.setValue(QStringLiteral("genai/dbPath"), dbPath);
+            c.setValue(QStringLiteral("genai/reviewImport"), false);
+            c.setValue(QStringLiteral("storage/dataDir"), dataDir);
+            c.setValue(QStringLiteral("classify/backend"),
+                       QStringLiteral("off"));
+            c.setValue(QStringLiteral("startup/defaultTab"),
+                       QStringLiteral("welcome"));
+            c.sync();
+        }
+
+        MainWindow w(xdg.filePath(QStringLiteral("empty")), true);
+        w.resize(900, 620);
+        QVERIFY(QMetaObject::invokeMethod(&w, "openGenAiTab",
+                                          Qt::DirectConnection));
+        auto *grid = w.findChild<GridView *>();
+        QVERIFY(grid);
+        QVERIFY(QMetaObject::invokeMethod(
+            &w, "importGenAiPaths", Qt::DirectConnection,
+            Q_ARG(QStringList, QStringList{src}),
+            Q_ARG(QString, QString())));
+        QTRY_COMPARE(rowCount(grid), 1);
+
+        GenAiStore::Db db;
+        QVERIFY(db.open(dbPath));
+        const GenAiStore::Record rec = db.record(sha);
+        QVERIFY(rec.tags.contains(QStringLiteral("copyright:lucky_star")));
+        QVERIFY(rec.tags.contains(QStringLiteral("meta:best_quality")));
+        QVERIFY(rec.tags.contains(QStringLiteral("wlop")));
+        QVERIFY(!rec.tags.contains(QStringLiteral("artist:wlop")));
+        db.close();
     }
 
     // Tools -> Find duplicate media opens the review dialog without

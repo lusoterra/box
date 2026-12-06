@@ -693,7 +693,9 @@ instead of just exiting).
   - The plus menu/welcome/default-source open it only when `genai/tab` is
     on. It uses `genai.db` (default `<data>/genai.db`) and a media folder
     (default `<data>/genai`); neither is `store.db`, `hydrus.db`,
-    `downloads/` nor the scan cache. No network action is taken.
+    `downloads/` nor the scan cache. No browsing/download network;
+    prompt-tag classification uses the Taxonomy backend on import when it
+    is online (cache first, only misses fetched).
   - Import stages SHA-256 + parsed metadata + extracted tags first; every
     new file is reviewed in `GenAiTagDialog` before any bytes are copied
     (`Save all remaining automatically` skips the rest). Approved files
@@ -704,8 +706,11 @@ instead of just exiting).
     SwarmUI, TensorArt, Stability Matrix, Fooocus/Ruined Fooocus, Easy
     Diffusion, Draw Things, KusArt, Dezgo). Unknown tools stay as raw
     metadata. Tags: `GenAiTags::extract` with local vocabulary (tags.db,
-    hydrus namespace dictionary, manual overrides), explicit prompt
-    namespaces, model/lora groups and search-only prompt words.
+    hydrus namespace dictionary, manual overrides, `tag_types.db`), the
+    selected online backend for cache misses, explicit prompt namespaces,
+    model/lora groups and search-only prompt words. Artist verdicts are
+    demoted to General (`Options::dropArtist`), so GenAI has no artist
+    bucket.
   - `genai.db` rows drive the local-paged grid, MODEL/LORA/classic sidebar,
     suggestions and viewer groups. `Refresh AI metadata` re-reads the file
     and regenerates automatic tags but keeps `manual_override` tags.

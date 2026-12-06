@@ -41,7 +41,7 @@ opens the default source: online default boorus, the chosen local
 archive, or the Hydrus tab), `Favourites`
 (filled heart icon), `Downloads` (download icon; the online-booru Downloads view),
 `Hydrus` (only when the Hydrus tab is enabled under Preferences →
-Hydrus Tab), `GenAI` (only when the GenAI tab is enabled under Preferences →
+Hydrus), `GenAI` (only when the GenAI tab is enabled under Preferences →
 GenAI Tab), `Open archive` (folder picker for a read-only gallery-dl/LOSN
 archive), and a compact row: `Settings` (Preferences), `Statistics` (Info
 → Statistics report) and `Info` (About Box) - plus the `Always load
@@ -322,7 +322,7 @@ Copyright, General, Meta, then native categories from unusual boorus.
 
 ## 09-plus-menu - ＋ new-tab picker (`showPlusMenu`)
 `Home`, `Favourites`, `Downloads` (the online-booru Downloads view), `Hydrus` (only when the
-Hydrus tab is enabled in Preferences → Hydrus Tab), `GenAI` (only when the
+Hydrus tab is enabled in Preferences → Hydrus), `GenAI` (only when the
 GenAI tab is enabled in Preferences → GenAI Tab), then one entry per saved local archive (archive icon;
 added in Preferences → Library, each opens in its own tab), then `Open
 view-only folder…` (always: the read-only gallery-dl/LOSN archive browser;
@@ -462,7 +462,7 @@ threads collapse behind a show-all toggle).
 
 ## 12-prefs-general - Preferences → General
 Every page tab carries an icon: General (settings), Library (folder),
-Browse (globe), Hydrus Tab (Hydrus mark), GenAI Tab (GPU), Taxonomies
+Browse (globe), Hydrus (Hydrus mark), GenAI Tab (GPU), Taxonomies
 (tag) and Appearance (image).
 `Default tab`, `Language` (`System default`, `English (US)`, `English (UK)`,
 `Français`, `Português (Brasil)`, `Português (Portugal)`; pinned as
@@ -513,7 +513,7 @@ apps: post page or direct media; per-booru overrides live in the manager),
 `Default source` dropdown (what `Ctrl+T` / the welcome Browse button
 open): `Online boorus` shows the checklist (new tabs + fallbacks),
 `Local archive` shows a folder field + `Browse…` (the read-only archive
-tab root), and `Hydrus tab` (only when enabled in Preferences → Hydrus Tab)
+tab root), and `Hydrus tab` (only when enabled in Preferences → Hydrus)
 opens the Hydrus library. Then `Data
 folder` / `Download folder` (empty = XDG defaults under `box/`),
 `Ugoira downloads` (animated webp / animated jxl / keep zip; needs
@@ -553,7 +553,10 @@ blacklist locally instead of server `-tags`, for tag-capped accounts),
 for this booru, narrowed by the global mode), `Proxy`. Restoring the
 shipped presets asks three times: the list is easy to lose.
 
-## 15b-prefs-hydrus - Preferences → Hydrus Tab
+## 15b-prefs-hydrus - Preferences → Hydrus
+The note recommends running `hyd` (https://github.com/lusoterra/hyd), a
+minimal Hydrus-compatible server: leaner than the full client, with a few
+extra features and without the Hydrus network client.
 `Enable Hydrus tag lookups` and `Enable Hydrus tab` are independent
 switches (both off by default). Lookups add the stray-editor fetch button
 and the read-only context-menu lookup; the tab adds the `Hydrus` entry to
@@ -577,9 +580,13 @@ are kept unmasked and the tab says so. Manual edits are never masked.
 `Enable GenAI tab` (off by default) adds the `GenAI` entry to the `＋`
 menu, the welcome quick actions and the Default source picker. `Extract
 tags from the prompt`, `Use the local tag vocabulary to categorise prompt
-tags` (tags.db + Hydrus namespaces + manual overrides, no network) and
-`Review extracted tags before saving imports` (on by default: one tag
-editor per file, with `Save all remaining automatically`). `Media folder`
+tags` (tags.db + Hydrus namespaces + manual overrides + `tag_types.db`
+verdicts) and `Review extracted tags before saving imports` (on by
+default: one tag editor per file, with `Save all remaining
+automatically`). Prompt tags also use the Taxonomies backend on import
+when it is online; cached verdicts answer first and only misses are
+fetched. Artist verdicts land in General, so GenAI has no Artist section.
+`Media folder`
 and `Database` override `<data>/genai` and `<data>/genai.db`. The note
 lists the readers (PNG/JPEG/WebP EXIF/text) and parsers (A1111 family,
 NovelAI, ComfyUI, HuggingFace Space, InvokeAI, SwarmUI, TensorArt, Stability
@@ -595,9 +602,12 @@ scanning` checkbox, the custom base URL + format (Danbooru JSON /
 Gelbooru XML), `Update tag categories now` (refetches even cached
 verdicts) and a hint naming the active endpoint or "no network". Default
 is Off. The backend applies only to tags that arrive without a category;
-native booru categories are never changed. `Hydrus tags` reads the
-namespaced tags already stored in `hydrus.db` (creator/character/series/
-studio/meta), so it is fully offline.
+native booru categories are never changed. GenAI imports use the same
+backend whenever it is online (cache first, only misses fetched); their
+Artist verdicts are demoted to General. `Hydrus tags` reads the namespaced
+tags already stored
+in `hydrus.db` (creator/character/series/studio/meta), so it is fully
+offline.
 
 `Tag type overrides` (manual `tag → bucket`, wins over fetches and the
 classifier) stays visible. `Advanced tag mapping` (collapsed) holds

@@ -202,7 +202,9 @@ Post Record::toPost(const QString &mediaDir) const {
             s.ns == QStringLiteral("lora")) {
             custom[s.ns] << s.tag;
         } else if (s.ns == QStringLiteral("artist")) {
-            artist << s.tag;
+            // GenAI libraries have no artist role; old rows and manual tags
+            // stay searchable, displayed as General.
+            general << s.tag;
         } else if (s.ns == QStringLiteral("character")) {
             character << s.tag;
         } else if (s.ns == QStringLiteral("copyright")) {

@@ -53,6 +53,7 @@ private slots:
     void negativePromptIgnored();
     void dedupe();
     void searchTokens();
+    void dropArtistOption();
     void emptyMetadata();
 };
 
@@ -169,6 +170,20 @@ void TestGenAiTags::emptyMetadata() {
     QVERIFY(t.isEmpty());
     QVERIFY(t.flatTags().isEmpty());
     QVERIFY(t.allSearchTokens().isEmpty());
+}
+
+void TestGenAiTags::dropArtistOption() {
+    GenAi::Metadata m;
+    m.prompt = QStringLiteral("artist:wlop, 1girl");
+    QHash<QString, QString> cached;
+    cached.insert(QStringLiteral("wlop"), QStringLiteral("artist"));
+    GenAiTags::Options o;
+    o.dropArtist = true;
+    const GenAiTags::TagSet t =
+        GenAiTags::extract(m, GenAiTags::buildVocabulary(cached, {}, {}), o);
+    QVERIFY(t.artist.isEmpty());
+    QVERIFY(t.general.contains(QStringLiteral("wlop")));
+    QVERIFY(t.general.contains(QStringLiteral("1girl")));
 }
 
 QTEST_MAIN(TestGenAiTags)

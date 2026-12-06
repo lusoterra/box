@@ -9,6 +9,7 @@
 #include "genaitags.h"
 #include "queryor.h"
 #include "tabbar.h"
+#include "tagtypes.h"
 #include "uicons.h"
 
 #include <QApplication>
@@ -332,7 +333,145 @@ GenAiTags::Options MainWindow::genAiTagOptions() const {
     o.useVocabulary = m_settings.genaiUseVocabulary;
     o.includePromptWords = m_settings.genaiExtractTags;
     o.extractPromptTags = m_settings.genaiExtractTags;
+    // A generated image has no artist role; keep those tags searchable in
+    // General instead of growing an Artist section.
+    o.dropArtist = true;
     return o;
+}
+
+QHash<QString, QString> MainWindow::genAiCachedBuckets(const QStringList &tags) {
+    QHash<QString, QString> out;
+    if (tags.isEmpty())
+        return out;
+    const QString backend = classifyBackendKey(m_settings.classifyBackend);
+    if (backend == QStringLiteral("hydrus")) {
+        if (!m_settings.hydrusTagLookups && !m_settings.hydrusTab)
+            return out;
+        QSet<QString> set;
+        for (const QString &t : tags)
+            set.insert(t);
+        return hydrusBucketsFor(set);
+    }
+    TagTypeCache cache;
+    if (!cache.open(effectiveTagTypesDbPath(m_settings)))
+        return out;
+    for (const QString &tag : tags) {
+        int type = TagTypes::kTransientFailure;
+        if (!cache.get(tag, type))
+            continue;
+        if (type != TagTypes::kUnknownTag)
+            out.insert(tag, TagTypes::bucketForType(type));
+    }
+    cache.close();
+    return out;
+}
+
+GenAiTags::TagSet MainWindow::genAiExtractTags(
+    const GenAi::Metadata &metadata, const GenAiTags::Vocabulary &vocab) {
+    const GenAiTags::Options options = genAiTagOptions();
+    GenAiTags::TagSet tags = GenAiTags::extract(metadata, vocab, options);
+    QStringList candidates;
+    for (const QString &tag : tags.general) {
+        if (!vocab.known.contains(tag))
+            candidates << tag;
+    }
+    const QHash<QString, QString> cached = genAiCachedBuckets(candidates);
+    if (cached.isEmpty())
+        return tags;
+    GenAiTags::Vocabulary aug = vocab;
+    for (auto it = cached.begin(); it != cached.end(); ++it) {
+        const QString bucket = it.value() == QStringLiteral("artist")
+                                   ? QStringLiteral("general")
+                                   : it.value();
+        aug.bucketByTag.insert(it.key(), bucket);
+        aug.known.insert(it.key());
+    }
+    return GenAiTags::extract(metadata, aug, options);
+}
+
+void MainWindow::classifyGenAiStaged() {
+    if (m_genaiStaged.isEmpty()) {
+        startGenAiReview();
+        return;
+    }
+    const GenAiTags::Vocabulary vocab = genAiVocabulary();
+    QStringList candidates;
+    QSet<QString> seen;
+    for (const GenAiStore::StagedFile &s : m_genaiStaged) {
+        if (s.duplicate || !s.error.isEmpty())
+            continue;
+        for (const QString &tag : s.tags.general) {
+            if (vocab.known.contains(tag) || seen.contains(tag))
+                continue;
+            seen.insert(tag);
+            candidates << tag;
+        }
+    }
+    QHash<QString, QString> known = genAiCachedBuckets(candidates);
+    m_genaiClassifyKnown = known;
+    QStringList missing;
+    for (const QString &tag : candidates) {
+        if (!known.contains(tag))
+            missing << tag;
+    }
+    const QString backend = classifyBackendKey(m_settings.classifyBackend);
+    // Import is an explicit action, so an online backend is used even when
+    // the browsing/scanning auto switch is off. Cached verdicts still answer
+    // first, and only misses are fetched.
+    if (missing.isEmpty() || !classifyBackendIsOnline(backend)) {
+        applyGenAiBucketsAndReview(m_genaiClassifyKnown);
+        m_genaiClassifyKnown.clear();
+        return;
+    }
+    missing.sort();
+    statusBar()->showMessage(
+        tr("Classifying %1 AI prompt tag(s)…").arg(missing.size()));
+    m_genaiFetcher->setBackend(backend, m_settings.classifyCustomUrl,
+                               m_settings.classifyCustomFormat);
+    m_genaiFetcher->fetch(missing, effectiveTagTypesDbPath(m_settings));
+}
+
+void MainWindow::applyGenAiBucketsAndReview(
+    const QHash<QString, QString> &buckets) {
+    if (buckets.isEmpty()) {
+        startGenAiReview();
+        return;
+    }
+    GenAiTags::Vocabulary vocab = genAiVocabulary();
+    for (auto it = buckets.begin(); it != buckets.end(); ++it) {
+        const QString bucket = it.value() == QStringLiteral("artist")
+                                   ? QStringLiteral("general")
+                                   : it.value();
+        vocab.bucketByTag.insert(it.key(), bucket);
+        vocab.known.insert(it.key());
+    }
+    const GenAiTags::Options options = genAiTagOptions();
+    for (GenAiStore::StagedFile &s : m_genaiStaged) {
+        if (s.duplicate || !s.error.isEmpty())
+            continue;
+        s.tags = GenAiTags::extract(s.parsed.metadata, vocab, options);
+    }
+    startGenAiReview();
+}
+
+void MainWindow::onGenAiClassifyFinished(
+    const QHash<QString, QString> &buckets) {
+    m_scanBar->setVisible(false);
+    QHash<QString, QString> all = m_genaiClassifyKnown;
+    m_genaiClassifyKnown.clear();
+    for (auto it = buckets.begin(); it != buckets.end(); ++it)
+        all.insert(it.key(), it.value());
+    const QString backendError = m_genaiFetcher->backendError();
+    const int failed = m_genaiFetcher->failures();
+    if (!backendError.isEmpty())
+        statusBar()->showMessage(backendError, 12000);
+    else if (failed > 0)
+        statusBar()->showMessage(
+            tr("AI prompt tag classification: %1 failed (network), will "
+               "retry next import")
+                .arg(failed),
+            10000);
+    applyGenAiBucketsAndReview(all);
 }
 
 QString MainWindow::genAiSummary(const GenAi::Metadata &m) const {
@@ -446,8 +585,8 @@ void MainWindow::rebuildGenAiSidebar() {
 
     const QStringList preferred = {
         QStringLiteral("model"),     QStringLiteral("lora"),
-        QStringLiteral("artist"),    QStringLiteral("character"),
-        QStringLiteral("copyright"), QString(), QStringLiteral("meta"),
+        QStringLiteral("character"), QStringLiteral("copyright"),
+        QString(),                   QStringLiteral("meta"),
     };
     QStringList order;
     for (const QString &ns : preferred) {
@@ -589,7 +728,8 @@ void MainWindow::importGenAiPaths(const QStringList &paths,
                                   const QString &source) {
     if (!ensureGenAiDb())
         return;
-    if (m_genaiStageWatcher || m_genaiCommitWatcher) {
+    if (m_genaiStageWatcher || m_genaiCommitWatcher ||
+        (m_genaiFetcher && m_genaiFetcher->isActive())) {
         statusBar()->showMessage(
             tr("A GenAI import is already running."), 4000);
         return;
@@ -655,7 +795,7 @@ void MainWindow::importGenAiPaths(const QStringList &paths,
                     finishGenAiImport();
                     return;
                 }
-                startGenAiReview();
+                classifyGenAiStaged();
             });
     watcher->setFuture(QtConcurrent::run(&stageGenAiFiles, files, vocab,
                                         options, known));
@@ -786,6 +926,7 @@ void MainWindow::finishGenAiImport() {
     }
     m_genaiStaged.clear();
     m_genaiApproved.clear();
+    m_genaiClassifyKnown.clear();
     m_genaiReviewIndex = 0;
     m_genaiAutoApprove = false;
     if (BrowserTab *t = currentTab(); t && t->isGenAi)
@@ -960,7 +1101,6 @@ void MainWindow::editGenAiTags(const QVector<Post> &posts) {
     }
     const QString dir = effectiveGenAiDir(m_settings);
     const GenAiTags::Vocabulary vocab = genAiVocabulary();
-    const GenAiTags::Options options = genAiTagOptions();
     int changed = 0;
     for (const Post &p : posts) {
         GenAiStore::Record rec = genAiRecordFor(p);
@@ -968,8 +1108,8 @@ void MainWindow::editGenAiTags(const QVector<Post> &posts) {
             continue;
         const QString abs = QDir(dir).filePath(rec.fileName);
         const GenAi::Result parsed = GenAi::parseFile(abs);
-        GenAiTags::TagSet autoTags =
-            GenAiTags::extract(parsed.metadata, vocab, options);
+        const GenAiTags::TagSet autoTags =
+            genAiExtractTags(parsed.metadata, vocab);
         const QStringList autoFlat = autoTags.flatTags();
         GenAiTagDialog dlg(
             tr("Edit AI tags"), rec.fileName,
@@ -995,7 +1135,6 @@ void MainWindow::refreshGenAiMetadata(const QVector<Post> &posts) {
         return;
     const QString dir = effectiveGenAiDir(m_settings);
     const GenAiTags::Vocabulary vocab = genAiVocabulary();
-    const GenAiTags::Options options = genAiTagOptions();
     int refreshed = 0;
     int failed = 0;
     for (const Post &p : posts) {
@@ -1008,8 +1147,8 @@ void MainWindow::refreshGenAiMetadata(const QVector<Post> &posts) {
             continue;
         }
         const GenAi::Result parsed = GenAi::parseFile(abs);
-        GenAiTags::TagSet tags =
-            GenAiTags::extract(parsed.metadata, vocab, options);
+        const GenAiTags::TagSet tags =
+            genAiExtractTags(parsed.metadata, vocab);
         GenAiStore::Record updated = GenAiStore::fromParsed(
             rec.sha256, rec.fileName, rec.ext, rec.bytes, rec.source, parsed,
             tags, rec.addedMs);

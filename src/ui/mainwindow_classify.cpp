@@ -170,6 +170,9 @@ void MainWindow::applyClassifySettings() {
     if (m_browseFetcher)
         m_browseFetcher->setBackend(backend, m_settings.classifyCustomUrl,
                                     m_settings.classifyCustomFormat);
+    if (m_genaiFetcher)
+        m_genaiFetcher->setBackend(backend, m_settings.classifyCustomUrl,
+                                   m_settings.classifyCustomFormat);
 }
 
 void MainWindow::maybeClassifyBrowse(BrowserTab *t) {

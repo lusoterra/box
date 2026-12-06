@@ -82,7 +82,9 @@ void TestGenAiStore::toPostBuckets() {
     QCOMPARE(p.width, 832);
     QCOMPARE(p.height, 1216);
     QVERIFY(p.hasMeta);
-    QVERIFY(p.tagsArtist.contains(QStringLiteral("wlop")));
+    // GenAI has no artist role: old artist rows display in General.
+    QVERIFY(p.tagsArtist.isEmpty());
+    QVERIFY(p.tagsGeneral.contains(QStringLiteral("wlop")));
     QVERIFY(p.tagsCharacter.contains(QStringLiteral("izumi_konata")));
     QVERIFY(p.tagsCopyright.contains(QStringLiteral("lucky_star")));
     QVERIFY(p.tagsMeta.contains(QStringLiteral("best_quality")));

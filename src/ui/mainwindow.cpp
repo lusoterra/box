@@ -831,6 +831,7 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
       m_videoThumbs(new VideoThumbGrabber(this)),
       m_fetcher(new TagTypeFetcher(this)),
       m_browseFetcher(new TagTypeFetcher(this)),
+      m_genaiFetcher(new TagTypeFetcher(this)),
       m_imgCache(new ImageCache(this)),
       m_refresher(new PostRefresher(this)),
       m_downloads(new DownloadManager(this)) {
@@ -1561,6 +1562,22 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
     connect(m_browseFetcher, &TagTypeFetcher::resolved, this,
             &MainWindow::onBrowseClassifyPartial);
     connect(m_browseFetcher, &TagTypeFetcher::backoff, this, [this] {
+        statusBar()->showMessage(
+            tr("Tag API rate-limited - pausing briefly…"), 6000);
+    });
+    connect(m_genaiFetcher, &TagTypeFetcher::finished, this,
+            &MainWindow::onGenAiClassifyFinished);
+    connect(m_genaiFetcher, &TagTypeFetcher::progress, this,
+            [this](int done, int total) {
+                if (!classifyUiTick(done, total))
+                    return;
+                m_scanBar->setVisible(true);
+                m_scanBar->setRange(0, qMax(1, total));
+                m_scanBar->setValue(done);
+                statusBar()->showMessage(
+                    tr("Classifying AI prompt tags… %1 / %2").arg(done).arg(total));
+            });
+    connect(m_genaiFetcher, &TagTypeFetcher::backoff, this, [this] {
         statusBar()->showMessage(
             tr("Tag API rate-limited - pausing briefly…"), 6000);
     });

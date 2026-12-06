@@ -104,10 +104,12 @@
   `<sha256>.json` sidecars, parsed embedded generation metadata (A1111,
   NovelAI, ComfyUI, HuggingFace Space, InvokeAI, SwarmUI, TensorArt,
   Stability Matrix, Fooocus/Ruined Fooocus, Easy Diffusion, Draw Things,
-  KusArt, Dezgo), prompt tags and manual overrides. No network,
-  favourites, downloads, comments or Hydrus concepts. `MODEL`/`LORA`
-  groups are its special categories; `manual_override` protects tags from
-  `Refresh AI metadata`. `No metadata` = rows whose parse did not recognise
+  KusArt, Dezgo), prompt tags and manual overrides. Prompt-tag
+  classification uses the Taxonomy backend on import (cache first); Artist
+  verdicts go to General. No browsing or
+  download network, favourites, downloads, comments or Hydrus concepts.
+  `MODEL`/`LORA` groups are its special categories; `manual_override`
+  protects tags from `Refresh AI metadata`. `No metadata` = rows whose parse did not recognise
   a generation format. `review import` = the per-file tag dialog shown
   before approved files are copied.
 - view-only folder = the read-only archive reader (`openFolder` +

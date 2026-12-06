@@ -32,6 +32,9 @@ struct Options {
     bool useVocabulary = true;
     bool includePromptWords = true;
     bool extractPromptTags = true;
+    // GenAI prompts have no meaningful artist role: an artist verdict
+    // (explicit namespace or classifier) lands in General instead.
+    bool dropArtist = false;
     int maxPhraseWords = 6;
     int minWordLength = 2;
 };

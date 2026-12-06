@@ -184,7 +184,7 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
         makePage(tr("Library"), QStringLiteral("folder-open"));
     QVBoxLayout *browsePage = makePage(tr("Browse"), QStringLiteral("globe"));
     QVBoxLayout *hydrusPage =
-        makePage(tr("Hydrus Tab"), QStringLiteral("hydrus"));
+        makePage(tr("Hydrus"), QStringLiteral("hydrus"));
     QVBoxLayout *genaiPage =
         makePage(tr("GenAI Tab"), QStringLiteral("gpu"));
     QVBoxLayout *tagsPage = makePage(tr("Taxonomies"), QStringLiteral("tag"));
@@ -1486,6 +1486,14 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
     connect(m_hydrusTab, &QCheckBox::toggled, this,
             &PrefsDialog::updateApplyState);
     hydrusLay->addWidget(m_hydrusTab);
+    auto *hydrusRecommended = new QLabel(
+        tr("Recommended: run <a href=\"https://github.com/lusoterra/hyd\">hyd</a>, "
+           "a minimal Hydrus-compatible server. It is leaner, has a few extra "
+           "features and is not the full Hydrus network client."),
+        this);
+    hydrusRecommended->setWordWrap(true);
+    hydrusRecommended->setOpenExternalLinks(true);
+    hydrusLay->addWidget(hydrusRecommended);
     auto *hydrusForm = new QFormLayout();
     m_hydrusUrl = new QLineEdit(current.hydrusUrl, this);
     m_hydrusUrl->setPlaceholderText(QStringLiteral("http://127.0.0.1:45869"));

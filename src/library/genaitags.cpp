@@ -136,7 +136,7 @@ bool namespaceLike(const QString &ns) {
 
 class Builder {
 public:
-    explicit Builder(TagSet &out) : t(out) {}
+    Builder(TagSet &out, bool dropArtist) : t(out), m_dropArtist(dropArtist) {}
 
     void place(const QString &bucket, const QString &rawValue) {
         const QString v = normalizeValue(rawValue);
@@ -148,7 +148,7 @@ public:
         else if (bucket == QStringLiteral("lora"))
             t.lora << v;
         else if (bucket == QStringLiteral("artist"))
-            t.artist << v;
+            (m_dropArtist ? t.general : t.artist) << v;
         else if (bucket == QStringLiteral("character"))
             t.character << v;
         else if (bucket == QStringLiteral("copyright"))
@@ -179,6 +179,7 @@ public:
 
 private:
     TagSet &t;
+    bool m_dropArtist = false;
     QSet<QString> seen;
     QSet<QString> searchSeen;
 };
@@ -286,7 +287,7 @@ Vocabulary buildVocabulary(const QHash<QString, QString> &cached,
 TagSet extract(const GenAi::Metadata &metadata, const Vocabulary &vocab,
                const Options &options) {
     TagSet t;
-    Builder b(t);
+    Builder b(t, options.dropArtist);
 
     const QString model = normalizeValue(baseName(metadata.modelName));
     if (!model.isEmpty())
