@@ -93,14 +93,21 @@ void MainWindow::refreshViewerTags(const BrowserTab *t) {
     // posts categorise, some don't" report (it depended on whether the
     // batch beat the click).
     for (Post &cur : m_current) {
-        if (cur.isRemote) {
-            const QVector<Post> &fresh =
-                t->isFavourites ? t->localPosts : t->browseMerged;
-            for (const Post &p : fresh) {
-                if (p.isRemote && p.id == cur.id && p.siteKey == cur.siteKey) {
-                    cur = p;
-                    break;
-                }
+        const QVector<Post> &fresh =
+            t->isFavourites ? t->localPosts : t->browseMerged;
+        for (const Post &p : fresh) {
+            const bool remoteMatch =
+                cur.isRemote && p.isRemote && p.id == cur.id &&
+                p.siteKey == cur.siteKey;
+            // Downloads are scanned local rows (isRemote=false): key them
+            // by their on-disk file, otherwise the viewer kept the pre-
+            // classification General snapshot while Favourites healed.
+            const bool localMatch =
+                !cur.isRemote && !p.isRemote && !cur.absFile.isEmpty() &&
+                p.absFile == cur.absFile;
+            if (remoteMatch || localMatch) {
+                cur = p;
+                break;
             }
         }
     }

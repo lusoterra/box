@@ -23,6 +23,7 @@
 #include "tabbar.h"
 #include "tagtypes.h"
 
+#include <QAction>
 #include <QApplication>
 #include <QBuffer>
 #include <QCheckBox>
@@ -1454,6 +1455,78 @@ private slots:
         revealed.insert(QStringLiteral("key1"));
         delegate.setSpoiler(true, true, false, 60, 40, true, &revealed);
         QCOMPARE(render(), normal);
+    }
+
+    // Downloads are scanned local rows, not Favourites DB rows. Their
+    // cached classifier verdicts must reach the viewer's right-hand tags.
+    void downloadsClassifyLocalPosts() {
+        QTemporaryDir xdg;
+        QVERIFY(xdg.isValid());
+        qputenv("XDG_CONFIG_HOME", xdg.filePath("config").toUtf8());
+        qputenv("XDG_DATA_HOME", xdg.filePath("data").toUtf8());
+        qputenv("XDG_CACHE_HOME", xdg.filePath("cache").toUtf8());
+        const QString dataDir = xdg.filePath(QStringLiteral("data/box"));
+        const QString dlDir = dataDir + QStringLiteral("/downloads");
+        QVERIFY(QDir().mkpath(dlDir));
+        QImage img(16, 16, QImage::Format_RGB32);
+        img.fill(QColor(60, 130, 90));
+        const QString media = dlDir + QStringLiteral("/Gelbooru_test.png");
+        QVERIFY(img.save(media));
+        {
+            QFile f(media + QStringLiteral(".json"));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(R"({"id":7,"score":5,"rating":"general","tags":"hatsune_miku best_quality"})");
+        }
+        {
+            TagTypeCache cache;
+            QVERIFY(cache.open(dataDir + QStringLiteral("/tag_types.db")));
+            cache.put(QStringLiteral("hatsune_miku"), 4); // character
+            cache.put(QStringLiteral("best_quality"), 5);  // meta
+            cache.close();
+        }
+        QVERIFY(QDir().mkpath(xdg.filePath(QStringLiteral("config/box"))));
+        {
+            QSettings c(xdg.filePath(QStringLiteral("config/box/settings.ini")),
+                        QSettings::IniFormat);
+            c.setValue(QStringLiteral("storage/dataDir"), dataDir);
+            c.setValue(QStringLiteral("classify/backend"),
+                       QStringLiteral("danbooru"));
+            c.setValue(QStringLiteral("classify/auto"), true);
+            c.setValue(QStringLiteral("startup/defaultTab"),
+                       QStringLiteral("welcome"));
+            c.sync();
+        }
+        MainWindow w(xdg.filePath(QStringLiteral("empty")), true);
+        w.show();
+        QAction *downloads = nullptr;
+        for (QAction *a : w.findChildren<QAction *>()) {
+            QString text = a->text();
+            text.remove(u'&');
+            if (text.contains(QStringLiteral("Browse Downloads"))) {
+                downloads = a;
+                break;
+            }
+        }
+        QVERIFY(downloads);
+        downloads->trigger();
+        auto *grid = w.findChild<GridView *>();
+        auto *viewer = w.findChild<ViewerPage *>();
+        QVERIFY(grid);
+        QVERIFY(viewer);
+        bool filled = false;
+        for (int i = 0; i < 300 && !filled; ++i) {
+            QTest::qWait(20);
+            filled = rowCount(grid) >= 1;
+        }
+        QVERIFY(filled);
+        QVERIFY(QMetaObject::invokeMethod(
+            &w, "onGridActivated", Qt::DirectConnection,
+            Q_ARG(QModelIndex, grid->model()->index(0, 0))));
+        QTRY_VERIFY(viewer->isVisible());
+        const Post p = viewer->currentPost();
+        QVERIFY(p.tagsCharacter.contains(QStringLiteral("hatsune_miku")));
+        QVERIFY(p.tagsMeta.contains(QStringLiteral("best_quality")));
+        QVERIFY(!p.tagsGeneral.contains(QStringLiteral("hatsune_miku")));
     }
 
     // The default Appearance switch hides the global tag sidebar on the

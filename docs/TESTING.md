@@ -120,6 +120,8 @@ the dialog, scans exact copies, and exercises archive + Hydrus deletion
   review off, then checks the copied media, sidecar, DB metadata and tags.
   `gallerySpoilerPaint` and `viewerSpoilerBlur` prove the blur/dim paint
   differs from the normal render and that revealing restores it.
+  `downloadsClassifyLocalPosts` scans a real Downloads sidecar, applies
+  seeded classifier verdicts and checks the viewer's post buckets.
   `homeButtonsAppliedAtBoot` checks the welcome hidden-button list at
   startup.
 
