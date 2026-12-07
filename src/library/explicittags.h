@@ -176,7 +176,12 @@ inline QString normalizeRating(const QString &v) {
 // conservative. Existing higher ratings are never downgraded.
 inline std::pair<QString, bool> inferRatingFromTags(const QStringList &allTags,
                                                     const QString &rating) {
-    const QString current = normalizeRating(rating);
+    const QString source = rating.trimmed().toLower();
+    // "safe" is a real source rating on some engines (Philomena/Pony);
+    // normalizeRating only knows the four app buckets, so preserve it when
+    // no stronger tag verdict fires instead of downgrading it to general.
+    const bool keepSafe = source == QStringLiteral("safe");
+    const QString current = normalizeRating(source);
     if (current == QStringLiteral("explicit"))
         return {current, false};
     const QSet<QString> &explicitTags = activeExplicitTags();
@@ -196,7 +201,7 @@ inline std::pair<QString, bool> inferRatingFromTags(const QStringList &allTags,
     if (questionable &&
         current != QStringLiteral("questionable"))
         return {QStringLiteral("questionable"), true};
-    if (sensitive && current == QStringLiteral("general"))
+    if (sensitive && current == QStringLiteral("general") && !keepSafe)
         return {QStringLiteral("sensitive"), true};
-    return {current, false};
+    return {keepSafe ? QStringLiteral("safe") : current, false};
 }
