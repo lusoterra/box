@@ -64,6 +64,7 @@ add_unit_test(test_mediasize test_mediasize.cpp)
 add_unit_test(test_tagsuggest test_tagsuggest.cpp)
 add_unit_test(test_favicon test_favicon.cpp)
 add_unit_test(test_sidecarrefresh test_sidecarrefresh.cpp)
+add_unit_test(test_sidecarintegrity test_sidecarintegrity.cpp)
 add_unit_test(test_thumbloader test_thumbloader.cpp)
 target_compile_definitions(test_thumbloader PRIVATE
     TESTFILES_DIR="${CMAKE_SOURCE_DIR}/tests/files")

@@ -29,6 +29,10 @@ public:
 
     bool lookup(const QString &relPath, qint64 mtime, qint64 size, Post &post,
                 const QString &sideStamp = {});
+    // Sidecar-integrity fallback: the last stored parse for a path, even
+    // when the media/sidecar fingerprints no longer match. Used only to
+    // rebuild a sidecar deleted outside the app.
+    bool lookupAny(const QString &relPath, Post &post);
     void store(const QString &relPath, qint64 mtime, qint64 size, const Post &post,
                const QString &sideStamp = {});
 

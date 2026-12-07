@@ -70,6 +70,11 @@ public:
     // deduped): the downloads write the stem form (Site_md5.json),
     // gallery-dl writes the flat form (Site_md5.jpg.json). Pure.
     static QStringList sidecarPathsFor(const QString &absFile);
+    // Delete a media file and both sidecar layouts in one step. Sidecars
+    // are only removed when the media really went away (a failed delete
+    // must not strip metadata from a file that is still there). True when
+    // the path is gone afterwards.
+    static bool removeMediaAndSidecars(const QString &absFile);
 
     void enqueue(const QList<DownloadJob> &jobs);
     void cancel();

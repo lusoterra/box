@@ -255,6 +255,22 @@ bool ScanCache::lookup(const QString &relPath, qint64 mtime, qint64 size,
     return true;
 }
 
+bool ScanCache::lookupAny(const QString &relPath, Post &post) {
+    if (!m_open)
+        return false;
+    QSqlQuery q(QSqlDatabase::database(m_conn));
+    q.prepare(QStringLiteral("SELECT post FROM files WHERE path=?"));
+    q.addBindValue(relPath);
+    if (!q.exec() || !q.next())
+        return false;
+    const QJsonDocument doc =
+        QJsonDocument::fromJson(q.value(0).toString().toUtf8());
+    if (!doc.isObject())
+        return false;
+    postFromJson(doc.object(), post);
+    return true;
+}
+
 void ScanCache::store(const QString &relPath, qint64 mtime, qint64 size,
                       const Post &post, const QString &sideStamp) {
     if (!m_open)

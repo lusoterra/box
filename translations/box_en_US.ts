@@ -1541,391 +1541,391 @@ Only favorite entries are removed; downloaded files stay on disk. This cannot be
         <location filename="../tests/test_i18n.cpp" line="146"/>
         <location filename="../tests/test_i18n.cpp" line="147"/>
         <location filename="../tests/test_i18n.cpp" line="148"/>
-        <location filename="../src/ui/mainwindow.cpp" line="1064"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1068"/>
         <source>&amp;File</source>
         <translation>&amp;File</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1146"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1150"/>
         <source>&amp;Close Folder</source>
         <translation>&amp;Close Folder</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1130"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1134"/>
         <source>Import LoliSnatcher backup…</source>
         <translation>Import LoliSnatcher backup…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1126"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1130"/>
         <source>Browse &amp;Downloads</source>
         <translation>Browse &amp;Downloads</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1167"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1171"/>
         <source>Load Custom &amp;Stylesheet…</source>
         <translation>Load Custom &amp;Stylesheet…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1163"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1167"/>
         <source>&amp;Edit</source>
         <translation>&amp;Edit</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1164"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1168"/>
         <source>&amp;Preferences…</source>
         <translation>&amp;Preferences…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1344"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1348"/>
         <source>Newest</source>
         <translation>Newest</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1345"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1349"/>
         <source>Oldest</source>
         <translation>Oldest</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1346"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1350"/>
         <source>Top Rated</source>
         <translation>Top Rated</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1347"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1351"/>
         <source>Low Rated</source>
         <translation>Low Rated</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1348"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1352"/>
         <source>Random</source>
         <translation>Random</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1377"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1381"/>
         <source>Clear</source>
         <translation>Clear</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1381"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1385"/>
         <source>Re-scan folder</source>
         <translation>Re-scan folder</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1382"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1386"/>
         <source>Boorus…</source>
         <translation>Boorus…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1383"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1387"/>
         <source>Choose boorus for this tab</source>
         <translation>Choose boorus for this tab</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1456"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1460"/>
         <source>Infinite scroll loads more as you reach the bottom</source>
         <translation>Infinite scroll loads more as you reach the bottom</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1560"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1564"/>
         <location filename="../src/ui/mainwindow_sidebar2.cpp" line="94"/>
         <source>COPYRIGHT</source>
         <translation>COPYRIGHT</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1559"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1563"/>
         <location filename="../src/ui/mainwindow_sidebar2.cpp" line="94"/>
         <source>CHARACTERS</source>
         <translation>CHARACTERS</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1095"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1099"/>
         <source>Open &amp;folder…</source>
         <translation>Open &amp;folder…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1096"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1100"/>
         <source>Browse all recent &amp;folders…</source>
         <translation>Browse all recent &amp;folders…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1102"/>
-        <location filename="../src/ui/mainwindow.cpp" line="1117"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1106"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1121"/>
         <source>Open history</source>
         <translation>Open history</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1102"/>
-        <location filename="../src/ui/mainwindow.cpp" line="1117"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1106"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1121"/>
         <source>Folder:</source>
         <translation>Folder:</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1132"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1136"/>
         <source>Export library CSV…</source>
         <translation>Export library CSV…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1134"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1138"/>
         <source>Import library CSV…</source>
         <translation>Import library CSV…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1136"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1140"/>
         <source>Download/Add Stray…</source>
         <translation>Download/Add Stray…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1140"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1144"/>
         <source>Redownload missing files…</source>
         <translation>Redownload missing files…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1145"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1149"/>
         <source>&amp;Tabs</source>
         <translation>&amp;Tabs</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1147"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1151"/>
         <source>Start &amp;fresh session</source>
         <translation>Start &amp;fresh session</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1149"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1153"/>
         <source>New &amp;remote tab</source>
         <translation>New &amp;remote tab</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1152"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1156"/>
         <source>Open &amp;Downloads</source>
         <translation>Open &amp;Downloads</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1156"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1160"/>
         <source>&amp;Favourites</source>
         <translation>&amp;Favorites</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1112"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1116"/>
         <source>Open &amp;history…</source>
         <translation>Open &amp;history…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1170"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1174"/>
         <source>&amp;Tools</source>
         <translation>&amp;Tools</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1172"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1176"/>
         <source>Find &amp;duplicate media…</source>
         <translation>Find &amp;duplicate media…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1177"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1181"/>
         <source>Share library on LAN (API only)…</source>
         <translation>Share library on LAN (API only)…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1179"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1183"/>
         <source>Share library on LAN (browser gallery + API)…</source>
         <translation>Share library on LAN (browser gallery + API)…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1182"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1186"/>
         <source>&amp;Info</source>
         <translation>&amp;Info</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1183"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1187"/>
         <source>&amp;Statistics…</source>
         <translation>&amp;Statistics…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1185"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1189"/>
         <source>&amp;About Box</source>
         <translation>&amp;About Box</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1186"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1190"/>
         <source>&amp;Keyboard shortcuts…</source>
         <translation>&amp;Keyboard shortcuts…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1189"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1193"/>
         <source>&amp;Documentation…</source>
         <translation>&amp;Documentation…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1250"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1254"/>
         <source>Search tags… (-exclude, ~(a b) = either)</source>
         <translation>Search tags… (-exclude, ~(a b) = either)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1317"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1321"/>
         <source>Filter by content rating: All, General, Sensitive, Questionable or Explicit. Applied by the server on remote tabs, client-side on favourites, local archives and downloads.</source>
         <translation>Filter by content rating: All, General, Sensitive, Questionable or Explicit. Applied by the server on remote tabs, client-side on favorites, local archives and downloads.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1323"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1327"/>
         <source>Filter by source or folder (the archive&apos;s own categories).</source>
         <translation>Filter by source or folder (the archive&apos;s own categories).</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1326"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1330"/>
         <source>Downloads only: filter the grid by file extension - Images, GIFs (gif/webp/jxl), Anything animated (adds mp4/webm) or Videos. Uses the file itself, not tags.</source>
         <translation>Downloads only: filter the grid by file extension - Images, GIFs (gif/webp/jxl), Anything animated (adds mp4/webm) or Videos. Uses the file itself, not tags.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1329"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1333"/>
         <source>All media</source>
         <translation>All media</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1330"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1334"/>
         <source>Images</source>
         <translation>Images</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1331"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1335"/>
         <source>GIFs</source>
         <translation>GIFs</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1332"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1336"/>
         <source>Anything animated</source>
         <translation>Anything animated</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1333"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1337"/>
         <source>Videos</source>
         <translation>Videos</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1339"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1343"/>
         <source>Sort the grid: Recently added, Newest/Oldest by post id, Top/Low Rated by score, or Random. Remote tabs use the booru&apos;s native order where available; local tabs, favourites and downloads sort the whole list locally.</source>
         <translation>Sort the grid: Recently added, Newest/Oldest by post id, Top/Low Rated by score, or Random. Remote tabs use the booru&apos;s native order where available; local tabs, favorites and downloads sort the whole list locally.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1369"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1373"/>
         <source>Post size in grid</source>
         <translation>Post size in grid</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1389"/>
-        <location filename="../src/ui/mainwindow.cpp" line="1423"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1393"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1427"/>
         <source>Import…</source>
         <translation>Import…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1391"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1395"/>
         <source>Add files, a folder, or gallery URLs to the Hydrus library</source>
         <translation>Add files, a folder, or gallery URLs to the Hydrus library</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1394"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1398"/>
         <source>Refresh tags</source>
         <translation>Refresh tags</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1396"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1400"/>
         <source>Query Hydrus again for the selection (or the whole tab). Manually edited posts are skipped; use the post menu&apos;s Force refresh to include them.</source>
         <translation>Query Hydrus again for the selection (or the whole tab). Manually edited posts are skipped; use the post menu&apos;s Force refresh to include them.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1412"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1416"/>
         <source>Not on Hydrus</source>
         <translation>Not on Hydrus</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1415"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1419"/>
         <source>Show only posts whose last Hydrus lookup found nothing, manual tags included</source>
         <translation>Show only posts whose last Hydrus lookup found nothing, manual tags included</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1425"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1429"/>
         <source>Add PNG/JPEG/WebP files or a folder to the GenAI library</source>
         <translation>Add PNG/JPEG/WebP files or a folder to the GenAI library</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1428"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1432"/>
         <source>Refresh metadata</source>
         <translation>Refresh metadata</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1430"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1434"/>
         <source>Re-read embedded metadata for the selection (or the whole tab). Manual tag edits are kept.</source>
         <translation>Re-read embedded metadata for the selection (or the whole tab). Manual tag edits are kept.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1445"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1449"/>
         <source>No metadata</source>
         <translation>No metadata</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1448"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1452"/>
         <source>Show only imported files without recognised generation metadata</source>
         <translation>Show only imported files without recognized generation metadata</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1465"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1469"/>
         <source>Download (9999)</source>
         <translation>Download (9999)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1506"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1510"/>
         <source>AI</source>
         <translation>AI</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1510"/>
-        <location filename="../src/ui/mainwindow.cpp" line="1517"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1514"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1521"/>
         <source>Hide AI-generated content</source>
         <translation>Hide AI-generated content</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1516"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1520"/>
         <source>Show AI-generated content</source>
         <translation>Show AI-generated content</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1558"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1562"/>
         <location filename="../src/ui/mainwindow_sidebar2.cpp" line="94"/>
         <source>ARTISTS</source>
         <translation>ARTISTS</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1561"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1565"/>
         <location filename="../src/ui/mainwindow_sidebar2.cpp" line="94"/>
         <source>TAGS</source>
         <translation>TAGS</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1562"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1566"/>
         <location filename="../src/ui/mainwindow_sidebar2.cpp" line="95"/>
         <source>META</source>
         <translation>META</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1606"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1610"/>
         <source>Loading tags…</source>
         <translation>Loading tags…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1763"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1767"/>
         <source>Gelbooru rejected the API credentials - check User ID + key in Preferences → Booru manager</source>
         <translation>Gelbooru rejected the API credentials - check User ID + key in Preferences → Booru manager</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1791"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1795"/>
         <source>Classifying AI prompt tags… %1 / %2</source>
         <translation>Classifying AI prompt tags… %1 / %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1846"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1850"/>
         <source>Favourited %1 download(s)</source>
         <translation>Favorited %1 download(s)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1930"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1934"/>
         <source>Delete the downloaded file?
 %1
 (Favourites are kept).</source>
@@ -1934,78 +1934,78 @@ Only favorite entries are removed; downloaded files stay on disk. This cannot be
 (Favorites are kept).</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1932"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1936"/>
         <location filename="../src/ui/mainwindow_gridmenu.cpp" line="614"/>
         <source>Delete</source>
         <translation>Delete</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1947"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1951"/>
         <location filename="../src/ui/mainwindow_downloads.cpp" line="465"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="372"/>
         <source>Deleted %1</source>
         <translation>Deleted %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1966"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1970"/>
         <source>Notes not cached: read-only library folder</source>
         <translation>Notes not cached: read-only library folder</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1972"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1976"/>
         <source>Cached %1 note(s) in the sidecar</source>
         <translation>Cached %1 note(s) in the sidecar</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1990"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1994"/>
         <source>Media failed - click for details</source>
         <translation>Media failed - click for details</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1991"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1995"/>
         <source>Media failed on %1 - click for details</source>
         <translation>Media failed on %1 - click for details</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1995"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1999"/>
         <source>Media load failed</source>
         <translation>Media load failed</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="2052"/>
+        <location filename="../src/ui/mainwindow.cpp" line="2056"/>
         <source>Wall hit - refreshing clearance…</source>
         <translation>Wall hit - refreshing clearance…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="2082"/>
+        <location filename="../src/ui/mainwindow.cpp" line="2086"/>
         <source>Clearance refreshed - retrying media…</source>
         <translation>Clearance refreshed - retrying media…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="2203"/>
+        <location filename="../src/ui/mainwindow.cpp" line="2207"/>
         <location filename="../src/ui/mainwindow_tabs.cpp" line="631"/>
         <location filename="../src/ui/mainwindow_misc2.cpp" line="199"/>
         <source>Home</source>
         <translation>Home</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="2205"/>
+        <location filename="../src/ui/mainwindow.cpp" line="2209"/>
         <source>Welcome</source>
         <translation>Welcome</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="2319"/>
+        <location filename="../src/ui/mainwindow.cpp" line="2323"/>
         <location filename="../src/ui/mainwindow_share.cpp" line="417"/>
         <source>LIVE</source>
         <translation>LIVE</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="2398"/>
+        <location filename="../src/ui/mainwindow.cpp" line="2402"/>
         <source>Download cancelled - quit cancelled.</source>
         <translation>Download canceled - quit canceled.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="2411"/>
+        <location filename="../src/ui/mainwindow.cpp" line="2415"/>
         <source>Ready</source>
         <translation>Ready</translation>
     </message>
@@ -2108,7 +2108,7 @@ Only favorite entries are removed; downloaded files stay on disk. This cannot be
         <translation>Favorites</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="2301"/>
+        <location filename="../src/ui/mainwindow.cpp" line="2305"/>
         <location filename="../src/ui/mainwindow_tabs.cpp" line="349"/>
         <location filename="../src/ui/mainwindow_favtab.cpp" line="186"/>
         <location filename="../src/ui/mainwindow_favtab.cpp" line="199"/>
@@ -2117,35 +2117,35 @@ Only favorite entries are removed; downloaded files stay on disk. This cannot be
         <translation>Downloads</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1065"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1069"/>
         <source>&amp;Open</source>
         <translation>&amp;Open</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1138"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1142"/>
         <source>Update downloaded sidecars…</source>
         <translation>Update downloaded sidecars…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1343"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1347"/>
         <source>Recently added</source>
         <translation>Recently added</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1769"/>
-        <location filename="../src/ui/mainwindow.cpp" line="1779"/>
-        <location filename="../src/ui/mainwindow.cpp" line="1795"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1773"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1783"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1799"/>
         <location filename="../src/ui/mainwindow_misc.cpp" line="213"/>
         <source>Tag API rate-limited - pausing briefly…</source>
         <translation>Tag API rate-limited - pausing briefly…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="2355"/>
+        <location filename="../src/ui/mainwindow.cpp" line="2359"/>
         <source>Downloads finished: %1 ok, %2 failed</source>
         <translation>Downloads finished: %1 ok, %2 failed</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="2359"/>
+        <location filename="../src/ui/mainwindow.cpp" line="2363"/>
         <source> (%1 already downloaded)</source>
         <translation> (%1 already downloaded)</translation>
     </message>
@@ -2720,17 +2720,17 @@ Start the batch?</translation>
         <translation>Box will quit when the remaining download(s) finish.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_close.cpp" line="175"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="177"/>
         <source>Downloads in progress</source>
         <translation>Downloads in progress</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_close.cpp" line="176"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="178"/>
         <source>%1 file(s) are still downloading.</source>
         <translation>%1 file(s) are still downloading.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_close.cpp" line="179"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="181"/>
         <source>Choose how Box should stop. Unfinished entries stay in the
 download journal so the next launch can continue them;
 aborting deletes the partial files.</source>
@@ -2739,47 +2739,47 @@ download journal so the next launch can continue them;
 aborting deletes the partial files.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_close.cpp" line="183"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="185"/>
         <source>Abort and quit</source>
         <translation>Abort and quit</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_close.cpp" line="185"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="187"/>
         <source>Finish current, then quit</source>
         <translation>Finish current, then quit</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_close.cpp" line="188"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="190"/>
         <source>Finish all, then quit</source>
         <translation>Finish all, then quit</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_close.cpp" line="190"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="192"/>
         <source>Keep downloading</source>
         <translation>Keep downloading</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_close.cpp" line="202"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="204"/>
         <source>Finishing the current download(s), then quitting…</source>
         <translation>Finishing the current download(s), then quitting…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_close.cpp" line="206"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="208"/>
         <source>Downloading the remaining queue, then quitting…</source>
         <translation>Downloading the remaining queue, then quitting…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_close.cpp" line="226"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="229"/>
         <source>Unfinished downloads</source>
         <translation>Unfinished downloads</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_close.cpp" line="227"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="230"/>
         <source>%1 file(s) from a previous session were not finished.</source>
         <translation>%1 file(s) from a previous session were not finished.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_close.cpp" line="230"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="233"/>
         <source>Destination: %1
 
 Continue resumes the queue (already completed files are skipped). Removing the history leaves the files already on disk alone but forgets the rest.</source>
@@ -2788,68 +2788,68 @@ Continue resumes the queue (already completed files are skipped). Removing the h
 Continue resumes the queue (already completed files are skipped). Removing the history leaves the files already on disk alone but forgets the rest.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_close.cpp" line="235"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="238"/>
         <source>Continue downloads</source>
         <translation>Continue downloads</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_close.cpp" line="237"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="240"/>
         <source>Remove history and continue</source>
         <translation>Remove history and continue</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_close.cpp" line="240"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="243"/>
         <source>Close Box</source>
         <translation>Close Box</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_close.cpp" line="424"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="428"/>
         <source>Click to see the full server response</source>
         <translation>Click to see the full server response</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_close.cpp" line="467"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="471"/>
         <source>GenAI media is already stored in the GenAI library</source>
         <translation>GenAI media is already stored in the GenAI library</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_close.cpp" line="468"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="472"/>
         <source>Hydrus media is already stored in the Hydrus library</source>
         <translation>Hydrus media is already stored in the Hydrus library</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_close.cpp" line="474"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="478"/>
         <source>Select a post to download first</source>
         <translation>Select a post to download first</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_close.cpp" line="494"/>
-        <location filename="../src/ui/mainwindow_close.cpp" line="508"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="498"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="512"/>
         <source>No post selected</source>
         <translation>No post selected</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_close.cpp" line="499"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="503"/>
         <source>This post has no web page link</source>
         <translation>This post has no web page link</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_close.cpp" line="520"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="524"/>
         <source>Select posts first</source>
         <translation>Select posts first</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_close.cpp" line="537"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="541"/>
         <source>Download (%1)</source>
         <translation>Download (%1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_close.cpp" line="601"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="605"/>
         <source>Variants of #%1 opened in a new tab</source>
         <translation>Variants of #%1 opened in a new tab</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_close.cpp" line="630"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="634"/>
         <source>Search in new tab</source>
         <translation>Search in new tab</translation>
     </message>
@@ -2860,7 +2860,7 @@ Continue resumes the queue (already completed files are skipped). Removing the h
         <translation>Tag classification: %1 failed (network), will retry next scan</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="2214"/>
+        <location filename="../src/ui/mainwindow.cpp" line="2218"/>
         <source>New tab</source>
         <translation>New tab</translation>
     </message>
@@ -2884,7 +2884,7 @@ Continue resumes the queue (already completed files are skipped). Removing the h
         <translation> · %1 failed, will retry</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="1315"/>
+        <location filename="../src/ui/mainwindow.cpp" line="1319"/>
         <location filename="../src/ui/mainwindow_misc2.cpp" line="416"/>
         <source>All</source>
         <translation>All</translation>
@@ -2906,7 +2906,7 @@ Continue resumes the queue (already completed files are skipped). Removing the h
     </message>
     <message>
         <location filename="../src/ui/mainwindow_tagmenu.cpp" line="170"/>
-        <location filename="../src/ui/mainwindow_close.cpp" line="626"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="630"/>
         <source>Add to search</source>
         <translation>Add to search</translation>
     </message>
@@ -2918,35 +2918,35 @@ Continue resumes the queue (already completed files are skipped). Removing the h
     <message>
         <location filename="../src/ui/mainwindow_tagmenu.cpp" line="186"/>
         <location filename="../src/ui/mainwindow_tagmenu.cpp" line="252"/>
-        <location filename="../src/ui/mainwindow_close.cpp" line="648"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="652"/>
         <source>Artist</source>
         <translation>Artist</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_tagmenu.cpp" line="186"/>
         <location filename="../src/ui/mainwindow_tagmenu.cpp" line="253"/>
-        <location filename="../src/ui/mainwindow_close.cpp" line="649"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="653"/>
         <source>Character</source>
         <translation>Character</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_tagmenu.cpp" line="187"/>
         <location filename="../src/ui/mainwindow_tagmenu.cpp" line="254"/>
-        <location filename="../src/ui/mainwindow_close.cpp" line="650"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="654"/>
         <source>Copyright</source>
         <translation>Copyright</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_tagmenu.cpp" line="187"/>
         <location filename="../src/ui/mainwindow_tagmenu.cpp" line="255"/>
-        <location filename="../src/ui/mainwindow_close.cpp" line="651"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="655"/>
         <source>Meta</source>
         <translation>Meta</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_tagmenu.cpp" line="188"/>
         <location filename="../src/ui/mainwindow_tagmenu.cpp" line="256"/>
-        <location filename="../src/ui/mainwindow_close.cpp" line="652"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="656"/>
         <location filename="../src/ui/mainwindow_misc2.cpp" line="417"/>
         <source>General</source>
         <translation>General</translation>
@@ -2993,7 +2993,7 @@ Continue resumes the queue (already completed files are skipped). Removing the h
     </message>
     <message>
         <location filename="../src/ui/mainwindow_tagmenu.cpp" line="250"/>
-        <location filename="../src/ui/mainwindow_close.cpp" line="646"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="650"/>
         <source>Categorize tag as</source>
         <translation>Categorize tag as</translation>
     </message>
@@ -3039,14 +3039,14 @@ Continue resumes the queue (already completed files are skipped). Removing the h
     <message>
         <location filename="../src/ui/mainwindow_result.cpp" line="165"/>
         <location filename="../src/ui/mainwindow_tagmenu.cpp" line="178"/>
-        <location filename="../src/ui/mainwindow_close.cpp" line="620"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="624"/>
         <source>Remove from favourite tags</source>
         <translation>Remove from favorite tags</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_result.cpp" line="166"/>
         <location filename="../src/ui/mainwindow_tagmenu.cpp" line="179"/>
-        <location filename="../src/ui/mainwindow_close.cpp" line="621"/>
+        <location filename="../src/ui/mainwindow_close.cpp" line="625"/>
         <source>Add to favourite tags</source>
         <translation>Add to favorite tags</translation>
     </message>
@@ -4330,6 +4330,66 @@ This removes Box&apos;s copy from the GenAI media folder, its sidecar and its ge
         <location filename="../src/ui/mainwindow_genai.cpp" line="1427"/>
         <source>Removes Box&apos;s GenAI media copy, its sidecar and its genai.db row; the original source file is unchanged</source>
         <translation>Removes Box&apos;s GenAI media copy, its sidecar and its genai.db row; the original source file is unchanged</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_integrity.cpp" line="92"/>
+        <source>Orphan sidecars</source>
+        <translation>Orphan sidecars</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_integrity.cpp" line="93"/>
+        <source>%1 sidecar(s) in the download folder have no media file.</source>
+        <translation>%1 sidecar(s) in the download folder have no media file.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_integrity.cpp" line="96"/>
+        <source>The recorded posts can be downloaded again, or the orphan JSON files can be deleted. Keeping them leaves the folder untouched.</source>
+        <translation>The recorded posts can be downloaded again, or the orphan JSON files can be deleted. Keeping them leaves the folder untouched.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_integrity.cpp" line="100"/>
+        <source>%1 sidecar(s) have no downloadable media URL and are kept either way.</source>
+        <translation>%1 sidecar(s) have no downloadable media URL and are kept either way.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_integrity.cpp" line="111"/>
+        <source>Examples: %1</source>
+        <translation>Examples: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_integrity.cpp" line="117"/>
+        <source>Redownload posts</source>
+        <translation>Redownload posts</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_integrity.cpp" line="119"/>
+        <source>Delete sidecars</source>
+        <translation>Delete sidecars</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_integrity.cpp" line="120"/>
+        <source>Keep</source>
+        <translation type="unfinished">Keep</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_integrity.cpp" line="128"/>
+        <source>Re-downloading %1 orphaned post(s)…</source>
+        <translation>Re-downloading %1 orphaned post(s)…</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_integrity.cpp" line="137"/>
+        <source>Deleted %1 orphan sidecar(s)</source>
+        <translation>Deleted %1 orphan sidecar(s)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_integrity.cpp" line="178"/>
+        <source>Rebuilt %1 missing sidecar(s)</source>
+        <translation>Rebuilt %1 missing sidecar(s)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_integrity.cpp" line="184"/>
+        <source>Could not rebuild %1 sidecar(s)</source>
+        <translation>Could not rebuild %1 sidecar(s)</translation>
     </message>
 </context>
 <context>

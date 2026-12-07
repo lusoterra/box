@@ -266,6 +266,17 @@ QStringList DownloadManager::sidecarPathsFor(const QString &absFile) {
     return dedup;
 }
 
+bool DownloadManager::removeMediaAndSidecars(const QString &absFile) {
+    if (absFile.isEmpty())
+        return false;
+    const bool gone = !QFileInfo::exists(absFile) || QFile::remove(absFile);
+    if (!gone)
+        return false;
+    for (const QString &sidecar : sidecarPathsFor(absFile))
+        QFile::remove(sidecar);
+    return true;
+}
+
 QList<DownloadJob> DownloadManager::plan(const QVector<Post> &posts,
                                          const QString &destDir) {
     QList<DownloadJob> jobs;

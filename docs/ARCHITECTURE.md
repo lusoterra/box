@@ -629,6 +629,17 @@ instead of just exiting).
     reads the sidecar (or in-memory API object) into a summary/tag page
     plus a raw JSON tree; `Show in folder` uses FileManager1 D-Bus with
     per-file-manager `--select` fallbacks (`desktopfiles.h`).
+  - Startup sidecar hygiene (`src/library/sidecarintegrity.{h,cpp}`,
+    `mainwindow_integrity.cpp`): the download root is walked once after
+    relink. Orphan JSONs (validated sidecar keys, neither `<stem>.json`
+    nor `<media>.json` has a parent) prompt Redownload posts / Delete
+    sidecars / Keep. Sidecar-less media are rebuilt automatically from
+    the favourite row, `ScanCache::lookupAny` (last stored parse), or
+    filename md5 + extension; stem layout, never overwriting an existing
+    sidecar. App-side deletes use
+    `DownloadManager::removeMediaAndSidecars` so unfavouriting with
+    "delete file" on cannot create new orphans; the startup pass remains
+    the fallback for external deletions.
   - Tab switches re-use the rows already held by the tab; only
     `refreshFavTabs()` re-lists `store.db` (every fav/download/import
     path calls it), and `relinkFavourites()` runs once per launch

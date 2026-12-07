@@ -58,6 +58,16 @@ to the corner at the chosen size (moving the window does not count).
 File > Open lists the last folders (plus a full-history picker) for
 mouse-driven reopening.
 
+After the unfinished-download offer, launch checks the download folder
+for sidecar drift (`SidecarIntegrity`). JSON sidecars with no media in
+either layout open the `Orphan sidecars` prompt: `Redownload posts`
+(fetches the recorded media URLs again), `Delete sidecars` (removes the
+orphan JSON files) or `Keep` (default, leaves them untouched). Media
+files with no sidecar in either layout get one rebuilt automatically
+from their favourite row, the scan cache's last post, or their
+filename/folder provenance, so the Downloads grid renders them with
+metadata instead of a bare file.
+
 Tabs are single-purpose: a browse tab holds boorus only (one site or
 several = multibooru), while Favourites, Downloads, Hydrus and each local
 archive get their own tab. Those source kinds cannot be mixed. A mixed
@@ -218,7 +228,10 @@ local file or booru md5 is available (read-only lookup by content hash),
 and `Show in folder` (file manager opens with the file
 selected). Multi-row `Unfavourite` and any multi-post `Download` ask for
 confirmation first (count + destination; unfavourite also warns when
-the settings delete files); `Delete from disk…` always confirms.
+the settings delete files); `Delete from disk…` always confirms. When
+unfavouriting deletes the downloaded file, both sidecar layouts (stem
+and flat) are removed with it. Startup sidecar hygiene still covers
+deletions made outside the app.
 Unfavouriting (single or multi) removes the affected cards in place
 instead of clearing and rebuilding the grid: scroll position and
 thumbnails stay put, other open Favourites tabs lose only those rows,

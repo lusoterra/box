@@ -262,6 +262,35 @@ private slots:
         QVERIFY(DownloadManager::plan({}, QStringLiteral("/d")).isEmpty());
     }
 
+    void removeMediaAlsoRemovesBothSidecars() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString media = dir.filePath(QStringLiteral("Site/Site_ab12.jpg"));
+        QVERIFY(QDir().mkpath(QFileInfo(media).absolutePath()));
+        QFile f(media);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("x");
+        f.close();
+        const QString stem = dir.filePath(QStringLiteral("Site/Site_ab12.json"));
+        const QString flat = media + QStringLiteral(".json");
+        for (const QString &sidecar : {stem, flat}) {
+            QFile s(sidecar);
+            QVERIFY(s.open(QIODevice::WriteOnly));
+            s.write("{}");
+        }
+        QVERIFY(DownloadManager::removeMediaAndSidecars(media));
+        QVERIFY(!QFile::exists(media));
+        QVERIFY(!QFile::exists(stem));
+        QVERIFY(!QFile::exists(flat));
+        // Already gone: still true, and no stale sidecar survives.
+        QFile orphan(media + QStringLiteral(".json"));
+        QVERIFY(orphan.open(QIODevice::WriteOnly));
+        orphan.write("{}");
+        orphan.close();
+        QVERIFY(DownloadManager::removeMediaAndSidecars(media));
+        QVERIFY(!QFile::exists(media + QStringLiteral(".json")));
+    }
+
     void batchCollisionsDisambiguated() {        // Two id-less rows with plain URLs: previously both planned as
         // Site_0.ext and the second download overwrote the first.
         const Post a =

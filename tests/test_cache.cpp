@@ -41,6 +41,11 @@ private slots:
         // Mtime/size change => miss.
         Post miss;
         QVERIFY(!c2.lookup(QStringLiteral("img.jpg"), 101, 200, miss));
+        // Sidecar regeneration still gets the last parse by path.
+        Post any;
+        QVERIFY(c2.lookupAny(QStringLiteral("img.jpg"), any));
+        QCOMPARE(any.id, qint64(42));
+        QVERIFY(!c2.lookupAny(QStringLiteral("missing.jpg"), any));
         c2.close();
         c.close();
         setAppCacheDirOverride(QString());

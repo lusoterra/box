@@ -116,6 +116,8 @@ void MainWindow::closeEvent(QCloseEvent *e) {
     if (m_viewer)
         m_viewer->stopPlayback();
     cancelScan();
+    if (m_sidecarCheckCancel)
+        m_sidecarCheckCancel->store(true);
     m_downloads->shutdown(); // keep the journal for the next launch
     m_fetcher->cancel();
     m_browseFetcher->cancel();
@@ -214,6 +216,7 @@ void MainWindow::maybeResumeDownloads() {
         m_downloads ? m_downloads->persistedJobs() : QList<DownloadJob>();
     if (pending.isEmpty()) {
         relinkFavourites();
+        checkDownloadFolderSidecars();
         return;
     }
     const QString dest =
@@ -254,6 +257,7 @@ void MainWindow::maybeResumeDownloads() {
         m_downloads->resumePersistedQueue();
     }
     relinkFavourites();
+    checkDownloadFolderSidecars();
 }
 
 bool MainWindow::eventFilter(QObject *o, QEvent *e) {

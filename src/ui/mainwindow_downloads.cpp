@@ -460,7 +460,7 @@ void MainWindow::maybeDeleteUnfavFile(const Post &post) {
         return;
     if (!dlRoot.isEmpty() && !abs.isEmpty() &&
         (abs == dlRoot || abs.startsWith(dlRoot + u'/'))) {
-        if (QFile::remove(abs)) {
+        if (DownloadManager::removeMediaAndSidecars(abs)) {
             invalidateDownloadIndex();
             statusBar()->showMessage(tr("Deleted %1").arg(abs), 6000);
         }

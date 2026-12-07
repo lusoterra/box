@@ -164,6 +164,12 @@
 - sidecar = `<media>.json` next to a file: gallery-dl native/flat object or
   LOSN `<stem>.json`; parsed by `MetaParser`. Download sidecars =
   pretty-printed raw API objects written by `completeJob`.
+- orphan sidecar = valid sidecar JSON with no media file in either layout
+  (media deleted outside the app). Startup offers redownload / delete /
+  keep (`SidecarIntegrity`, `src/library/sidecarintegrity.h`).
+- sidecar regen = automatic rebuild for media with no sidecar from the
+  favourite row, the scan cache's last parse, or filename md5 + extension
+  (stem layout; never overwrites).
 - drag mode = `DragLinkMode` (`src/engines/boorutypes.h`): direct media
   URL vs post page for post drags; global `dragLinkMode`, per-booru
   `BooruSite.dragLinkMode` (Inherit follows global).

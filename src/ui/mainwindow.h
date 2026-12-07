@@ -7,6 +7,7 @@
 #include "index.h"
 #include "remotesource.h"
 #include "settings.h"
+#include "sidecarintegrity.h"
 #include "sidecarrefresh.h"
 #include "faviconcache.h"
 #include "straydialog.h"
@@ -30,6 +31,7 @@
 
 #include <functional>
 #include <memory>
+#include <atomic>
 
 class QComboBox;
 class QDialog;
@@ -300,6 +302,13 @@ private slots:
     void runClassifyPopup();
     void reload();
     void relinkFavourites(); // match unlinked favs to files on disk
+    // Launch hygiene for the download root: orphan sidecars prompt
+    // Redownload / Delete / Keep; media with no sidecar gets one rebuilt.
+    void checkDownloadFolderSidecars();
+    void offerOrphanSidecars(
+        const QList<SidecarIntegrity::OrphanSidecar> &orphans);
+    void rebuildMissingSidecars(
+        const QList<SidecarIntegrity::MissingSidecar> &missing);
     // Manual re-pull of favourited files deleted outside the app
     // (File menu; moves already healed by relinkFavourites). No schema
     // needed: local_path is the was-downloaded flag, the fav row the
@@ -883,6 +892,12 @@ private:
     bool m_favRelinked = false;
     // Download-folder inventory for the download badge (see downloadDiskIndex).
     DownloadedIndex m_dlIndex;
+    // Startup sidecar hygiene workers (scan, then rebuild).
+    QFutureWatcher<SidecarIntegrity::Report> *m_sidecarCheckWatcher = nullptr;
+    QFutureWatcher<SidecarIntegrity::RebuildResult> *m_sidecarRebuildWatcher =
+        nullptr;
+    std::shared_ptr<std::atomic<bool>> m_sidecarCheckCancel =
+        std::make_shared<std::atomic<bool>>(false);
     // Explicit-unfavourite vetoes (site#pid): an in-flight or future
     // download finishing must not re-favourite the row. Cleared by an
     // explicit favourite or an explicit download request for the post.
