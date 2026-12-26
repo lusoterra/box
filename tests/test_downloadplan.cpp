@@ -429,6 +429,43 @@ private slots:
         }
     }
 
+    void queueJournalShrinksWhenEmpty() {
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        const QString db = tmp.filePath(QStringLiteral("queue.db"));
+        QJsonObject raw;
+        raw[QStringLiteral("padding")] = QString(4096, QLatin1Char('x'));
+        QList<DownloadJob> jobs;
+        for (int i = 0; i < 120; ++i) {
+            DownloadJob job;
+            job.fileName = QStringLiteral("Gelbooru_%1.png").arg(i);
+            job.filePath =
+                QStringLiteral("/dl/Gelbooru/Gelbooru_%1.png").arg(i);
+            job.jsonPath = QStringLiteral("/dl/Gelbooru/Gelbooru_%1.json").arg(i);
+            job.post = remotePost(
+                QStringLiteral("Gelbooru"),
+                QStringLiteral("https://img.example/%1.png").arg(i), raw);
+            job.post.id = i + 1;
+            jobs.append(job);
+        }
+        {
+            DownloadQueueStore store(db);
+            QVERIFY(store.isOpen());
+            QVERIFY(store.add(jobs));
+            QCOMPARE(store.count(), jobs.size());
+            QVERIFY(QFileInfo(db).size() > 200 * 1024);
+            QVERIFY(store.clear());
+            QCOMPARE(store.count(), 0);
+            QVERIFY2(QFileInfo(db).size() < 64 * 1024,
+                     qPrintable(QString::number(QFileInfo(db).size())));
+            // Removing the last in-flight row compacts the same way.
+            QVERIFY(store.add({jobs.first()}));
+            QVERIFY(store.removeUrl(jobs.first().post.fileUrl));
+            QCOMPARE(store.count(), 0);
+            QVERIFY(QFileInfo(db).size() < 64 * 1024);
+        }
+    }
+
     void cancelUrlsDropsQueued() {
         // Explicit unfavourite mid-batch: queued jobs vanish silently
         // (no file, no fileFinished); flying jobs fail on their own.

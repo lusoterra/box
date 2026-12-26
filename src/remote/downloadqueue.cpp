@@ -141,6 +141,22 @@ bool DownloadQueueStore::open() {
         return false;
     }
     QSqlQuery q(db);
+    // The journal only holds unfinished jobs. SQLite keeps freed pages in
+    // the file by default, so a large batch used to leave a multi-MB
+    // download_queue.db behind after every job finished. FULL auto-vacuum
+    // returns pages on each delete; stamp existing DBs with VACUUM once
+    // (also shrinks a leftover bloated file on the next launch).
+    int autoVacuum = 0;
+    if (q.exec(QStringLiteral("PRAGMA auto_vacuum")) && q.next())
+        autoVacuum = q.value(0).toInt();
+    q.finish();
+    if (autoVacuum != 1) {
+        if (!q.exec(QStringLiteral("PRAGMA auto_vacuum=FULL")) ||
+            !q.exec(QStringLiteral("VACUUM"))) {
+            qWarning() << "download queue: cannot enable auto-vacuum"
+                       << q.lastError();
+        }
+    }
     if (!q.exec(QStringLiteral(
             "CREATE TABLE IF NOT EXISTS jobs ("
             "id INTEGER PRIMARY KEY AUTOINCREMENT,"

@@ -504,12 +504,15 @@ instead of just exiting).
     job is parked and the cache fetch pinned (`ImageCache::pin`), so the
     bytes land once and stepping to another post cannot abort them.
   - Every accepted job is journaled in `download_queue.db`
-    (`downloadqueue.*`); completion/skip/failure deletes the row. A
-    later launch offers Continue / Remove history / Close Box for the
-    leftovers. Enqueues while a batch runs append instead of cancelling
-    it. Each lifecycle signal is also recorded in memory
-    (`DownloadManager::LogEvent`), so a `DownloadsDialog` opened late
-    replays the files already handled instead of starting empty.
+    (`downloadqueue.*`); completion/skip/failure deletes the row. The DB
+    uses SQLite `auto_vacuum=FULL` (existing files are VACUUMed on open)
+    so an emptied journal shrinks back to a few pages instead of keeping
+    the high-water mark of the last batch. A later launch offers Continue
+    / Remove history / Close Box for the leftovers. Enqueues while a batch
+    runs append instead of cancelling it. Each lifecycle signal is also
+    recorded in memory (`DownloadManager::LogEvent`), so a
+    `DownloadsDialog` opened late replays the files already handled
+    instead of starting empty.
   - Closing the app mid-download asks Abort and quit / Finish current,
     then quit / Finish all, then quit / Keep downloading. Abort deletes
     `.part` files + journal; finish-current leaves the rest of the queue
