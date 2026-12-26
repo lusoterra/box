@@ -149,6 +149,7 @@ void MainWindow::startVirtualSearch(BrowserTab *t, const QString &key) {
     m_virtualKey = key;
     m_virtualPosts.clear();
     m_virtualPostsReady = false;
+    const QString dataDir = effectiveDataDir(m_settings);
     const QString dlDir = effectiveDownloadDir(m_settings);
     const bool useCache = m_settings.indexCache;
     auto *watcher = new QFutureWatcher<QVector<Post>>(this);
@@ -174,9 +175,9 @@ void MainWindow::startVirtualSearch(BrowserTab *t, const QString &key) {
         key == kSrcFavourites ? tr("Loading favourites…")
                               : tr("Scanning downloads…"));
     if (key == kSrcFavourites) {
-        watcher->setFuture(QtConcurrent::run([] {
+        watcher->setFuture(QtConcurrent::run([dataDir] {
             FavDb db;
-            if (!db.open())
+            if (!db.open(dataDir))
                 return QVector<Post>();
             return db.list();
         }));
@@ -195,6 +196,7 @@ void MainWindow::startFavouritesLoad(BrowserTab *t) {
     }
     auto *watcher = new QFutureWatcher<QVector<Post>>(this);
     m_favLoadWatcher = watcher;
+    const QString dataDir = effectiveDataDir(m_settings);
     connect(watcher, &QFutureWatcher<QVector<Post>>::finished, this,
             [this, watcher, t] {
                 if (watcher != m_favLoadWatcher) {
@@ -212,9 +214,9 @@ void MainWindow::startFavouritesLoad(BrowserTab *t) {
                 t->favouritesLoaded = true;
                 finishActivateTab(static_cast<int>(idx));
             });
-    watcher->setFuture(QtConcurrent::run([] {
+    watcher->setFuture(QtConcurrent::run([dataDir] {
         FavDb db;
-        if (!db.open())
+        if (!db.open(dataDir))
             return QVector<Post>();
         return db.list();
     }));

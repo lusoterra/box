@@ -613,6 +613,55 @@ private slots:
         QCOMPARE(grid->model()->rowCount(), 1);
     }
 
+    // Favourites must open from the configured data folder even on the
+    // async tab path (the DB lives beside downloads, never in the default
+    // location when storage/dataDir is set).
+    void favouritesLoadFromCustomDataDir() {
+        QTemporaryDir xdg;
+        QTemporaryDir custom;
+        QVERIFY(xdg.isValid());
+        QVERIFY(custom.isValid());
+        qputenv("XDG_CONFIG_HOME", xdg.filePath("config").toUtf8());
+        qputenv("XDG_DATA_HOME", xdg.filePath("data").toUtf8());
+        qputenv("XDG_CACHE_HOME", xdg.filePath("cache").toUtf8());
+        QDir().mkpath(xdg.filePath("config/box"));
+        {
+            QSettings ini(xdg.filePath("config/box/settings.ini"),
+                          QSettings::IniFormat);
+            ini.setValue(QStringLiteral("storage/dataDir"), custom.path());
+            ini.setValue(QStringLiteral("classify/enabled"), false);
+            ini.sync();
+        }
+        {
+            FavDb db;
+            QVERIFY(db.open(custom.path()));
+            Post p;
+            p.isRemote = true;
+            p.siteName = QStringLiteral("gelbooru");
+            p.siteKey = QStringLiteral("gelbooru");
+            p.id = 7103104;
+            p.ext = QStringLiteral("jpg");
+            p.rating = QStringLiteral("general");
+            p.tags = QStringLiteral("solo");
+            p.tagsGeneral = p.tags;
+            p.fileUrl = QStringLiteral("https://img.example/abc.jpg");
+            p.previewUrl = p.fileUrl;
+            p.postUrl =
+                QStringLiteral("https://gelbooru.com/index.php?page=post&s=view&id=7103104");
+            QVERIFY(db.add(p));
+        }
+        const QString archive = xdg.filePath("archive");
+        QDir().mkpath(archive);
+        MainWindow w(archive, true);
+        w.show();
+        QVERIFY(QMetaObject::invokeMethod(&w, "openFavTab"));
+        GridView *grid = w.findChild<GridView *>();
+        QVERIFY(grid);
+        for (int i = 0; i < 300 && rowCount(grid) < 1; ++i)
+            QTest::qWait(10);
+        QCOMPARE(rowCount(grid), 1);
+    }
+
     // Unfavouriting from the grid must drop just that card (no model
     // reset / flash), not refill the tab.
     void unfavouriteRemovesRowInPlace() {
