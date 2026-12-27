@@ -961,6 +961,7 @@ private:
     QStringList m_hydrusCurrentRawTags;
     qint64 m_hydrusCurrentFileId = 0;
     bool m_hydrusLookupActive = false;
+    bool m_hydrusSkipMissingPrompts = false;
     QString m_hydrusImportCleanupDir;
     // Gallery-dl URL import (Hydrus tab) runs one flight at a time and
     // stages every downloaded media file at the end.

@@ -14,15 +14,20 @@ class HydrusTagDialog : public QDialog {
     Q_OBJECT
 public:
     // `prompt` is the sentence above the editor (import fallback vs edit).
+    // `allowSkipAll` adds a Skip all button for batch imports where Hydrus
+    // does not know several files: reject the current file and suppress the
+    // remaining prompts.
     HydrusTagDialog(const QString &fileName, const QString &prompt,
                     const QStringList &tags, const QString &previewPath = {},
-                    QWidget *parent = nullptr);
+                    bool allowSkipAll = false, QWidget *parent = nullptr);
 
     // Normalized (lowercase, spaces -> '_', deduped, sorted).
     QStringList tags() const;
+    bool skipAllRequested() const { return m_skipAll; }
 
 private:
     QPlainTextEdit *m_edit = nullptr;
+    bool m_skipAll = false;
 };
 
 // Before/after view for a forced refresh of a manually edited post.

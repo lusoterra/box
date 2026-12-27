@@ -821,7 +821,9 @@ never modified), `Show in folder`, `Copy file path`, `Copy file
 refresh buttons. Import flow: SHA-256 copy as `<sha256>.<ext>` ->
 Hydrus lookup -> native tags (masked below the configured count when
 hydd's `/hyd/tag_counts` is available) or a per-file manual tag dialog (preview + tags)
-when Hydrus does not know the file; files already in the folder but
+when Hydrus does not know the file; a batch import with more missing files
+to come adds `Skip all` to that dialog (leaves this and the remaining files
+untagged and stops asking); files already in the folder but
 missing from the DB are indexed untagged on open. If counts are
 unavailable (official client/PTR, extension disabled, or still building),
 every fetched tag is kept and the status bar/summary explains that

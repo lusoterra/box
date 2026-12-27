@@ -931,6 +931,7 @@ void MainWindow::startHydrusLookups(const QList<HydrusLookupJob> &jobs) {
     m_hydrusCountsWarned = false;
     m_hydrusAwaitingCounts = false;
     m_hydrusLookupActive = true;
+    m_hydrusSkipMissingPrompts = false;
     m_hydrusLookupRefresh =
         std::all_of(jobs.begin(), jobs.end(),
                     [](const HydrusLookupJob &j) { return j.refresh; });
@@ -1000,18 +1001,24 @@ void MainWindow::startHydrusLookups(const QList<HydrusLookupJob> &jobs) {
             });
     connect(client, &Hydrus::Client::notFound, this, [this](Hydrus::HashKind) {
         const HydrusLookupJob job = m_hydrusCurrentJob;
-        if (job.promptMissing) {
+        if (job.promptMissing && !m_hydrusSkipMissingPrompts) {
             const HydrusStore::Record rec = m_hydrusDb.record(job.sha256);
+            int remainingPrompts = 0;
+            for (const HydrusLookupJob &queued : m_hydrusLookupQueue)
+                if (queued.promptMissing)
+                    ++remainingPrompts;
             HydrusTagDialog dlg(
                 rec.fileName,
                 tr("Hydrus does not know this file (yet). Add tags now? "
                    "You can also do this later from the post's menu."),
                 rec.tags,
                 QDir(effectiveHydrusDir(m_settings)).filePath(rec.fileName),
-                this);
+                remainingPrompts > 0, this);
             if (dlg.exec() == QDialog::Accepted) {
                 m_hydrusDb.updateManualTags(job.sha256, dlg.tags());
                 ++m_hydrusLookupManual;
+            } else if (dlg.skipAllRequested()) {
+                m_hydrusSkipMissingPrompts = true;
             }
         }
         m_hydrusDb.markMissed(job.sha256);
@@ -1201,7 +1208,7 @@ void MainWindow::editHydrusTags(const QVector<Post> &posts) {
             tr("%1 posts").arg(records.size()),
             tr("Saving replaces the tags on all %1 selected posts.")
                 .arg(records.size()),
-            commonTags(tagLists), QString(), this);
+            commonTags(tagLists), QString(), false, this);
         if (dlg.exec() == QDialog::Accepted) {
             const QStringList tags = dlg.tags();
             for (const HydrusStore::Record &r : records)
@@ -1221,7 +1228,7 @@ void MainWindow::editHydrusTags(const QVector<Post> &posts) {
                     : QString(),
                 r.tags,
                 QDir(effectiveHydrusDir(m_settings)).filePath(r.fileName),
-                this);
+                false, this);
             if (dlg.exec() != QDialog::Accepted)
                 continue;
             if (m_hydrusDb.updateManualTags(r.sha256, dlg.tags())) {

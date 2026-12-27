@@ -1136,42 +1136,42 @@ Try the legacy %2 hash? (Old hydrus databases kept SHA-1/MD5 indexes for a while
 <context>
     <name>HydrusRefreshPreviewDialog</name>
     <message>
-        <location filename="../src/ui/hydrustagdialog.cpp" line="77"/>
+        <location filename="../src/ui/hydrustagdialog.cpp" line="89"/>
         <source>Refresh Hydrus tags</source>
         <translation>Refresh Hydrus tags</translation>
     </message>
     <message>
-        <location filename="../src/ui/hydrustagdialog.cpp" line="89"/>
+        <location filename="../src/ui/hydrustagdialog.cpp" line="101"/>
         <source>This post was edited by hand. Keep the current tags or replace them with the freshly fetched Hydrus tags.</source>
         <translation>This post was edited by hand. Keep the current tags or replace them with the freshly fetched Hydrus tags.</translation>
     </message>
     <message>
-        <location filename="../src/ui/hydrustagdialog.cpp" line="91"/>
+        <location filename="../src/ui/hydrustagdialog.cpp" line="103"/>
         <source>Current tags versus the freshly fetched Hydrus tags (after tag masking).</source>
         <translation>Current tags versus the freshly fetched Hydrus tags (after tag masking).</translation>
     </message>
     <message>
-        <location filename="../src/ui/hydrustagdialog.cpp" line="110"/>
+        <location filename="../src/ui/hydrustagdialog.cpp" line="122"/>
         <source>Current tags</source>
         <translation>Current tags</translation>
     </message>
     <message>
-        <location filename="../src/ui/hydrustagdialog.cpp" line="111"/>
+        <location filename="../src/ui/hydrustagdialog.cpp" line="123"/>
         <source>Refreshed from Hydrus</source>
         <translation>Refreshed from Hydrus</translation>
     </message>
     <message>
-        <location filename="../src/ui/hydrustagdialog.cpp" line="114"/>
+        <location filename="../src/ui/hydrustagdialog.cpp" line="126"/>
         <source>Keep current</source>
         <translation>Keep current</translation>
     </message>
     <message>
-        <location filename="../src/ui/hydrustagdialog.cpp" line="117"/>
+        <location filename="../src/ui/hydrustagdialog.cpp" line="129"/>
         <source>Use refreshed tags</source>
         <translation>Use refreshed tags</translation>
     </message>
     <message>
-        <location filename="../src/ui/hydrustagdialog.cpp" line="118"/>
+        <location filename="../src/ui/hydrustagdialog.cpp" line="130"/>
         <source>Cancel</source>
         <translation>Cancel</translation>
     </message>
@@ -1179,14 +1179,24 @@ Try the legacy %2 hash? (Old hydrus databases kept SHA-1/MD5 indexes for a while
 <context>
     <name>HydrusTagDialog</name>
     <message>
-        <location filename="../src/ui/hydrustagdialog.cpp" line="18"/>
+        <location filename="../src/ui/hydrustagdialog.cpp" line="19"/>
         <source>Hydrus tags</source>
         <translation>Hydrus tags</translation>
     </message>
     <message>
-        <location filename="../src/ui/hydrustagdialog.cpp" line="40"/>
+        <location filename="../src/ui/hydrustagdialog.cpp" line="41"/>
         <source>One tag per line. Namespaced tags keep their Hydrus namespace (creator:alice, character:bob, series:…, species:…). Plain lines are General.</source>
         <translation>One tag per line. Namespaced tags keep their Hydrus namespace (creator:alice, character:bob, series:…, species:…). Plain lines are General.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/hydrustagdialog.cpp" line="59"/>
+        <source>Skip all</source>
+        <translation>Skip all</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/hydrustagdialog.cpp" line="61"/>
+        <source>Leave this and every remaining file without tags; no more tag prompts during this import</source>
+        <translation>Leave this and every remaining file without tags; no more tag prompts during this import</translation>
     </message>
 </context>
 <context>
@@ -2642,7 +2652,7 @@ Start the batch?</translation>
     <message>
         <location filename="../src/ui/mainwindow_scan.cpp" line="251"/>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="300"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1201"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1208"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="310"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1135"/>
         <source>%1 posts</source>
@@ -3191,8 +3201,8 @@ Your settings also delete their downloaded files.</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_gridmenu.cpp" line="385"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1415"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1478"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1422"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1485"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1410"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1479"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="294"/>
@@ -3201,8 +3211,8 @@ Your settings also delete their downloaded files.</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_gridmenu.cpp" line="405"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1428"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1483"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1435"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1490"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1423"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1484"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="303"/>
@@ -3234,8 +3244,8 @@ Your settings also delete their downloaded files.</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_gridmenu.cpp" line="431"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1410"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1473"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1417"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1480"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1405"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1474"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="342"/>
@@ -3269,8 +3279,8 @@ Your settings also delete their downloaded files.</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_gridmenu.cpp" line="523"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1398"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1461"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1405"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1468"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1393"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1462"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="353"/>
@@ -3550,14 +3560,14 @@ Your settings also delete their downloaded files.</translation>
         <translation>Unrecognised</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1440"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1447"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1435"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="255"/>
         <source>Exit fullscreen</source>
         <translation>Exit fullscreen</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1440"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1447"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1435"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="255"/>
         <source>Fullscreen</source>
@@ -3569,8 +3579,8 @@ Your settings also delete their downloaded files.</translation>
         <translation>Open post page</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1421"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1488"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1428"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1495"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1416"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="1489"/>
         <location filename="../src/ui/mainwindow_viewer.cpp" line="308"/>
@@ -3802,21 +3812,21 @@ Window
     </message>
     <message>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="825"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1108"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1115"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="944"/>
         <source>Imported %1 file(s)</source>
         <translation>Imported %1 file(s)</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="827"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1110"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1117"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="946"/>
         <source>, %1 already present</source>
         <translation>, %1 already present</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_hydrus.cpp" line="829"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1112"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1119"/>
         <location filename="../src/ui/mainwindow_genai.cpp" line="950"/>
         <source>, %1 failed</source>
         <translation>, %1 failed</translation>
@@ -3827,92 +3837,92 @@ Window
         <translation> · querying Hydrus tags…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="988"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="989"/>
         <source>hydd /hyd/tag_counts is disabled; reload to retry</source>
         <translation>hydd /hyd/tag_counts is disabled; reload to retry</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="991"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="992"/>
         <source>hydd is still building tag counts</source>
         <translation>hydd is still building tag counts</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="995"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="996"/>
         <source>Hydrus tag counts unavailable (%1); tags are kept unmasked.</source>
         <translation>Hydrus tag counts unavailable (%1); tags are kept unmasked.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1007"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1012"/>
         <source>Hydrus does not know this file (yet). Add tags now? You can also do this later from the post&apos;s menu.</source>
         <translation>Hydrus does not know this file (yet). Add tags now? You can also do this later from the post&apos;s menu.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1027"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1034"/>
         <source>Hydrus lookup failed: %1</source>
         <translation>Hydrus lookup failed: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1047"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1054"/>
         <source>Querying Hydrus tags… %1 / %2</source>
         <translation>Querying Hydrus tags… %1 / %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1101"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1108"/>
         <source>Refreshed Hydrus tags for %1 post(s)</source>
         <translation>Refreshed Hydrus tags for %1 post(s)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1104"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1111"/>
         <source>, %1 manual edit(s) skipped</source>
         <translation>, %1 manual edit(s) skipped</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1106"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1113"/>
         <source>, %1 still not on Hydrus</source>
         <translation>, %1 still not on Hydrus</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1114"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1121"/>
         <source>, %1 tagged by hand</source>
         <translation>, %1 tagged by hand</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1116"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1123"/>
         <source>, %1 without Hydrus tags</source>
         <translation>, %1 without Hydrus tags</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1119"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1126"/>
         <source>, %1 masked tag(s)</source>
         <translation>, %1 masked tag(s)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1121"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1128"/>
         <source>, tag masking skipped (%1)</source>
         <translation>, tag masking skipped (%1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1123"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1130"/>
         <source>counts unavailable</source>
         <translation>counts unavailable</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1126"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1133"/>
         <source>, %1 lookup error(s)</source>
         <translation>, %1 lookup error(s)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1168"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1175"/>
         <source>Indexed %1 existing Hydrus file(s)</source>
         <translation>Indexed %1 existing Hydrus file(s)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1183"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1190"/>
         <source>Edit Hydrus tags</source>
         <translation>Edit Hydrus tags</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1202"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1209"/>
         <source>Saving replaces the tags on all %1 selected posts.</source>
         <translation>Saving replaces the tags on all %1 selected posts.</translation>
     </message>
@@ -3921,37 +3931,37 @@ Window
         <translation type="vanished">Edit tags for %1 posts? One editor opens per post.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1219"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1226"/>
         <source>These tags were edited by hand. Saving keeps them protected from automatic refreshes.</source>
         <translation>These tags were edited by hand. Saving keeps them protected from automatic refreshes.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1238"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1245"/>
         <source>Saved Hydrus tags for %1 post(s)</source>
         <translation>Saved Hydrus tags for %1 post(s)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1248"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1255"/>
         <source>A Hydrus lookup is already running.</source>
         <translation>A Hydrus lookup is already running.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1269"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1276"/>
         <source>Nothing to refresh: %1 manually edited post(s) were skipped (use Force refresh to include them).</source>
         <translation>Nothing to refresh: %1 manually edited post(s) were skipped (use Force refresh to include them).</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1272"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1279"/>
         <source>Nothing to refresh.</source>
         <translation>Nothing to refresh.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1278"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1285"/>
         <source>Force refresh Hydrus tags</source>
         <translation>Force refresh Hydrus tags</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1279"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1286"/>
         <source>%1 manually edited post(s) are included. Each one shows its current and refreshed tags before anything is replaced.
 
 Continue?</source>
@@ -3960,12 +3970,12 @@ Continue?</source>
 Continue?</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1302"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1309"/>
         <source>Delete Hydrus media</source>
         <translation>Delete Hydrus media</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1303"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1310"/>
         <source>Delete %1 file(s) from the Hydrus tab?
 
 This removes Box&apos;s copy from the Hydrus media folder and its hydrus.db row. Hydrus itself is not modified.</source>
@@ -3974,36 +3984,36 @@ This removes Box&apos;s copy from the Hydrus media folder and its hydrus.db row.
 This removes Box&apos;s copy from the Hydrus media folder and its hydrus.db row. Hydrus itself is not modified.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1348"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1355"/>
         <source>Deleted %1 Hydrus file(s); %2 failed</source>
         <translation>Deleted %1 Hydrus file(s); %2 failed</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1352"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1359"/>
         <source>Deleted %1 Hydrus file(s)</source>
         <translation>Deleted %1 Hydrus file(s)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1380"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1446"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1387"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1453"/>
         <source>Edit Hydrus tags…</source>
         <translation>Edit Hydrus tags…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1386"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1451"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1393"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1458"/>
         <source>Refresh Hydrus tags</source>
         <translation>Refresh Hydrus tags</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1392"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1456"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1399"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1463"/>
         <source>Force refresh Hydrus tags…</source>
         <translation>Force refresh Hydrus tags…</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1400"/>
-        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1463"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1407"/>
+        <location filename="../src/ui/mainwindow_hydrus.cpp" line="1470"/>
         <source>Removes Box&apos;s Hydrus media copy and its hydrus.db row; Hydrus itself is unchanged</source>
         <translation>Removes Box&apos;s Hydrus media copy and its hydrus.db row; Hydrus itself is unchanged</translation>
     </message>

@@ -13,7 +13,8 @@
 
 HydrusTagDialog::HydrusTagDialog(const QString &fileName, const QString &prompt,
                                  const QStringList &tags,
-                                 const QString &previewPath, QWidget *parent)
+                                 const QString &previewPath, bool allowSkipAll,
+                                 QWidget *parent)
     : QDialog(parent) {
     setWindowTitle(tr("Hydrus tags"));
     setModal(true);
@@ -53,6 +54,17 @@ HydrusTagDialog::HydrusTagDialog(const QString &fileName, const QString &prompt,
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Save |
                                              QDialogButtonBox::Cancel,
                                          this);
+    if (allowSkipAll) {
+        QPushButton *skipAll = buttons->addButton(
+            tr("Skip all"), QDialogButtonBox::ActionRole);
+        skipAll->setToolTip(
+            tr("Leave this and every remaining file without tags; no more "
+               "tag prompts during this import"));
+        connect(skipAll, &QPushButton::clicked, this, [this] {
+            m_skipAll = true;
+            reject();
+        });
+    }
     connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
     lay->addWidget(buttons);

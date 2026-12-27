@@ -2489,6 +2489,28 @@ private slots:
         QCOMPARE(dlg.selectedUrl(), lan.url);
     }
 
+    // Batch Hydrus import: the missing-file tag prompt gets a Skip all
+    // button only when another prompt follows, and it reports the request.
+    void hydrusTagDialogSkipAll() {
+        HydrusTagDialog plain(QStringLiteral("a.png"), QStringLiteral("Import"),
+                              {QStringLiteral("tag")});
+        QVERIFY(!plain.skipAllRequested());
+        for (QPushButton *b : plain.findChildren<QPushButton *>())
+            QVERIFY(b->text() != QStringLiteral("Skip all"));
+
+        HydrusTagDialog batch(QStringLiteral("a.png"), QStringLiteral("Import"),
+                              {QStringLiteral("tag")}, QString(), true);
+        QPushButton *skip = nullptr;
+        for (QPushButton *b : batch.findChildren<QPushButton *>())
+            if (b->text() == QStringLiteral("Skip all"))
+                skip = b;
+        QVERIFY(skip);
+        QVERIFY(!batch.skipAllRequested());
+        skip->click();
+        QVERIFY(batch.skipAllRequested());
+        QCOMPARE(batch.result(), int(QDialog::Rejected));
+    }
+
     // Multi-post tag editing asks one-by-one (the historical default) vs
     // one editor with the same tag set for every selected post.
     void bulkTagEditChoice() {
