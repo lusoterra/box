@@ -20,11 +20,13 @@ public:
     // `autoTags` is what the prompt heuristics produced (Re-extract resets
     // to it); `currentTags` is the editable starting set. `reviewMode`
     // shows the Skip/Cancel actions and the save-all-remaining checkbox.
+    // `bulkEdit` is one shared editor for several posts: no prompt/re-extract
+    // button, the title/summary explain that every post gets this tag set.
     GenAiTagDialog(const QString &title, const QString &fileName,
                    const QString &summary, const QString &prompt,
                    const QStringList &autoTags, const QStringList &currentTags,
                    bool reviewMode, const QString &previewPath = {},
-                   QWidget *parent = nullptr);
+                   bool bulkEdit = false, QWidget *parent = nullptr);
 
     QStringList tags() const;
     Action action() const { return m_action; }

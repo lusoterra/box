@@ -811,7 +811,9 @@ anything else), each with its own colour; clicking a tag adds its
 namespaced token. Cards honour the same grid size/aspect/stagger
 settings; thumbnails stay session-only (never in the booru media cache).
 Right-click a card or the open post: `Edit Hydrus tags…` (preview +
-tags), `Refresh Hydrus tags`, `Force refresh Hydrus tags…` (includes manual edits and previews
+tags; selecting several asks `Edit every post` vs `One by one`, default
+one by one; every-post opens one editor prefilled with the tags shared by
+all selected rows and saves that set on each), `Refresh Hydrus tags`, `Force refresh Hydrus tags…` (includes manual edits and previews
 each before/after), `Delete from disk…` (removes Box's copy from the
 Hydrus media folder and its `hydrus.db` row; the Hydrus client library is
 never modified), `Show in folder`, `Copy file path`, `Copy file
@@ -841,7 +843,10 @@ Sidebar sections are MODEL, LORA, CHARACTER, COPYRIGHT, GENERAL, META and
 any other prompt namespace. Right-click a card or the open post: `View AI
 metadata…` (summary, prompts with Copy, tags, raw JSON), `Edit AI tags
 (sidecar)…` (edits Box's sidecar + genai.db, never the image's embedded
-metadata), `Refresh AI metadata` (re-reads the image into the sidecar),
+metadata; selecting several asks `Edit every post` vs `One by one`,
+default one by one; every-post opens one editor prefilled with the tags
+shared by all selected rows and saves that set on each), `Refresh AI
+metadata` (re-reads the image into the sidecar),
 `Delete from disk…` (Box's copy + sidecar + row only), `Show in folder`,
 `Copy file path`, `Copy file (clipboard)`, `Open file`. The viewer hides
 favourite/download/comment/refresh actions and shows MODEL/LORA groups; no

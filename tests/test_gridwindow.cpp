@@ -4,6 +4,7 @@
 // asserts far rows share the single placeholder pixmap (one cache key)
 // while near rows carry real thumbs - i.e. memory stays flat.
 #include "mainwindow.h"
+#include "bulktagedit.h"
 #include "cookiegrab.h"
 #include "dedupdialog.h"
 #include "dialogtitle.h"
@@ -2486,6 +2487,71 @@ private slots:
         QCOMPARE(tree->topLevelItem(2)->text(1),
                  QStringLiteral("This computer only"));
         QCOMPARE(dlg.selectedUrl(), lan.url);
+    }
+
+    // Multi-post tag editing asks one-by-one (the historical default) vs
+    // one editor with the same tag set for every selected post.
+    void bulkTagEditChoice() {
+        QTimer guard;
+        guard.setSingleShot(true);
+        connect(&guard, &QTimer::timeout, [] {
+            if (auto *m = QApplication::activeModalWidget())
+                m->close();
+        });
+
+        auto clickChoice = [&](const QString &label, bool *defaulted) {
+            QTimer::singleShot(50, [label, defaulted] {
+                for (QWidget *w : QApplication::topLevelWidgets()) {
+                    auto *box = qobject_cast<QMessageBox *>(w);
+                    if (!box || !box->isVisible())
+                        continue;
+                    for (QAbstractButton *b : box->buttons()) {
+                        if (b->text() != label)
+                            continue;
+                        if (defaulted) {
+                            auto *pb = qobject_cast<QPushButton *>(b);
+                            *defaulted = pb && pb->isDefault();
+                        }
+                        b->click();
+                        return;
+                    }
+                }
+            });
+        };
+
+        bool sawOne = false;
+        clickChoice(QStringLiteral("One by one"), &sawOne);
+        guard.start(2000);
+        QCOMPARE(askBulkTagEditMode(nullptr, QStringLiteral("Edit tags"), 3),
+                 BulkTagEditMode::OneByOne);
+        guard.stop();
+        QVERIFY(sawOne);
+
+        clickChoice(QStringLiteral("Edit every post"), nullptr);
+        guard.start(2000);
+        QCOMPARE(askBulkTagEditMode(nullptr, QStringLiteral("Edit tags"), 3),
+                 BulkTagEditMode::AllAtOnce);
+        guard.stop();
+
+        clickChoice(QStringLiteral("Cancel"), nullptr);
+        guard.start(2000);
+        QCOMPARE(askBulkTagEditMode(nullptr, QStringLiteral("Edit tags"), 3),
+                 BulkTagEditMode::Cancel);
+        guard.stop();
+    }
+
+    void commonTagsKeepsSharedSubset() {
+        QCOMPARE(commonTags({}), QStringList());
+        QCOMPARE(commonTags({{QStringLiteral("a"), QStringLiteral("b")}}),
+                 (QStringList{QStringLiteral("a"), QStringLiteral("b")}));
+        QCOMPARE(commonTags({{QStringLiteral("a"), QStringLiteral("b"),
+                              QStringLiteral("c")},
+                             {QStringLiteral("b"), QStringLiteral("c"),
+                              QStringLiteral("d")}}),
+                 (QStringList{QStringLiteral("b"), QStringLiteral("c")}));
+        QCOMPARE(commonTags({{QStringLiteral("a")},
+                             {QStringLiteral("b")}}),
+                 QStringList());
     }
 
     // Every dialog (custom, message/progress/input) must be wide enough

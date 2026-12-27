@@ -445,7 +445,7 @@ instead of just exiting).
     `metatext` (untrusted DText/BBCode/Markdown -> escaped Qt rich text
     with http(s)/mailto-only links, relative targets resolved per entry;
     used by the commentary popup and comment bodies);
-    `prefsdlg` (tabbed preferences; booru editor/detect/probe + swatches/`harvestInto` split to `src/ui/prefsdlg_booru.cpp`); `straydialog` (Download/Add Stray + stray tag editors); `hydrusdialog` (Hydrus fetch flow + read-only tag view); `hydrustagdialog` (Hydrus tab manual namespace editor + force-refresh preview);
+    `prefsdlg` (tabbed preferences; booru editor/detect/probe + swatches/`harvestInto` split to `src/ui/prefsdlg_booru.cpp`); `straydialog` (Download/Add Stray + stray tag editors); `bulktagedit` (multi-post tag edit choice: every post vs one by one, plus shared-tag intersection); `hydrusdialog` (Hydrus fetch flow + read-only tag view); `hydrustagdialog` (Hydrus tab manual namespace editor + force-refresh preview);
     `statsdialog` (Info -> Statistics: favourites/download sizes, cache
     tree, tag vocabulary and ranked tags/artists/characters/series/boorus;
     DB side read on the UI thread, download/cache walk on a worker via

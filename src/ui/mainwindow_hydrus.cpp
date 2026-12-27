@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 
+#include "bulktagedit.h"
 #include "desktopfiles.h"
 #include "filehash.h"
 #include "gallerydl.h"
@@ -1177,33 +1178,59 @@ void MainWindow::maybeScanHydrusOrphans(bool force) {
 void MainWindow::editHydrusTags(const QVector<Post> &posts) {
     if (posts.isEmpty() || !ensureHydrusDb())
         return;
+    BulkTagEditMode mode = BulkTagEditMode::OneByOne;
     if (posts.size() > 1) {
-        if (QMessageBox::question(
-                this, tr("Edit Hydrus tags"),
-                tr("Edit tags for %1 posts? One editor opens per post.")
-                    .arg(posts.size())) != QMessageBox::Yes)
+        mode = askBulkTagEditMode(this, tr("Edit Hydrus tags"), posts.size());
+        if (mode == BulkTagEditMode::Cancel)
             return;
     }
     int changed = 0;
-    for (const Post &p : posts) {
-        HydrusStore::Record r = hydrusRecordFor(p);
-        if (r.sha256.isEmpty())
-            continue;
+    if (mode == BulkTagEditMode::AllAtOnce) {
+        QVector<HydrusStore::Record> records;
+        QVector<QStringList> tagLists;
+        for (const Post &p : posts) {
+            HydrusStore::Record r = hydrusRecordFor(p);
+            if (r.sha256.isEmpty())
+                continue;
+            records.append(r);
+            tagLists.append(HydrusStore::normalizeTags(r.tags));
+        }
+        if (records.isEmpty())
+            return;
         HydrusTagDialog dlg(
-            r.fileName,
-            r.manualOverride
-                ? tr("These tags were edited by hand. Saving keeps them "
-                     "protected from automatic refreshes.")
-                : QString(),
-            r.tags,
-            QDir(effectiveHydrusDir(m_settings)).filePath(r.fileName), this);
-        if (dlg.exec() != QDialog::Accepted)
-            continue;
-        if (m_hydrusDb.updateManualTags(r.sha256, dlg.tags())) {
-            ++changed;
-            // A manual tag set is user-owned content, but it is still a
-            // row the server has never seen: leave m_hydrusMissing alone
-            // so "Not on Hydrus" keeps finding it (manual tags or not).
+            tr("%1 posts").arg(records.size()),
+            tr("Saving replaces the tags on all %1 selected posts.")
+                .arg(records.size()),
+            commonTags(tagLists), QString(), this);
+        if (dlg.exec() == QDialog::Accepted) {
+            const QStringList tags = dlg.tags();
+            for (const HydrusStore::Record &r : records)
+                if (m_hydrusDb.updateManualTags(r.sha256, tags))
+                    ++changed;
+        }
+    } else {
+        for (const Post &p : posts) {
+            HydrusStore::Record r = hydrusRecordFor(p);
+            if (r.sha256.isEmpty())
+                continue;
+            HydrusTagDialog dlg(
+                r.fileName,
+                r.manualOverride
+                    ? tr("These tags were edited by hand. Saving keeps them "
+                         "protected from automatic refreshes.")
+                    : QString(),
+                r.tags,
+                QDir(effectiveHydrusDir(m_settings)).filePath(r.fileName),
+                this);
+            if (dlg.exec() != QDialog::Accepted)
+                continue;
+            if (m_hydrusDb.updateManualTags(r.sha256, dlg.tags())) {
+                ++changed;
+                // A manual tag set is user-owned content, but it is still
+                // a row the server has never seen: leave m_hydrusMissing
+                // alone so "Not on Hydrus" keeps finding it (manual tags or
+                // not).
+            }
         }
     }
     if (changed > 0) {

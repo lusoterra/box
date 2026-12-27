@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 
+#include "bulktagedit.h"
 #include "desktopfiles.h"
 #include "filehash.h"
 #include "genaimetadata.h"
@@ -828,7 +829,8 @@ void MainWindow::startGenAiReview() {
         GenAiTagDialog dlg(
             tr("Review AI tags"), shortFile(s),
             genAiSummary(s.parsed.metadata), s.parsed.metadata.prompt,
-            s.tags.flatTags(), s.tags.flatTags(), true, s.source, this);
+            s.tags.flatTags(), s.tags.flatTags(), true, s.source, false,
+            this);
         const int rc = dlg.exec();
         if (rc != QDialog::Accepted ||
             dlg.action() == GenAiTagDialog::Action::Cancel) {
@@ -1100,36 +1102,71 @@ void MainWindow::showGenAiMetadata(const Post &post) {
 void MainWindow::editGenAiTags(const QVector<Post> &posts) {
     if (posts.isEmpty() || !ensureGenAiDb())
         return;
+    BulkTagEditMode mode = BulkTagEditMode::OneByOne;
     if (posts.size() > 1) {
-        if (QMessageBox::question(
-                this, tr("Edit AI tags (sidecar)"),
-                tr("Edit tags for %1 posts? One editor opens per post. Only "
-                   "Box's sidecar and genai.db change; the images are never "
-                   "modified.")
-                    .arg(posts.size())) != QMessageBox::Yes)
+        mode = askBulkTagEditMode(this, tr("Edit AI tags (sidecar)"),
+                                  posts.size());
+        if (mode == BulkTagEditMode::Cancel)
             return;
     }
     const QString dir = effectiveGenAiDir(m_settings);
     const GenAiTags::Vocabulary vocab = genAiVocabulary();
     int changed = 0;
-    for (const Post &p : posts) {
-        GenAiStore::Record rec = genAiRecordFor(p);
-        if (rec.sha256.isEmpty())
-            continue;
-        const QString abs = QDir(dir).filePath(rec.fileName);
-        const GenAi::Result parsed = GenAi::parseFile(abs);
-        const GenAiTags::TagSet autoTags =
-            genAiExtractTags(parsed.metadata, vocab);
-        const QStringList autoFlat = autoTags.flatTags();
+    if (mode == BulkTagEditMode::AllAtOnce) {
+        QVector<GenAiStore::Record> records;
+        QVector<QStringList> tagLists;
+        for (const Post &p : posts) {
+            GenAiStore::Record rec = genAiRecordFor(p);
+            if (rec.sha256.isEmpty())
+                continue;
+            records.append(rec);
+            QStringList normalized;
+            for (const QString &tag : rec.tags) {
+                const QString t = GenAiTags::normalizeTag(tag);
+                if (!t.isEmpty())
+                    normalized << t;
+            }
+            tagLists.append(normalized);
+        }
+        if (records.isEmpty())
+            return;
+        const QStringList shared = commonTags(tagLists);
         GenAiTagDialog dlg(
-            tr("Edit AI tags (sidecar)"), rec.fileName,
-            genAiSummary(parsed.metadata), parsed.metadata.prompt, autoFlat,
-            rec.tags, false, abs, this);
-        if (dlg.exec() != QDialog::Accepted)
-            continue;
-        if (m_genaiDb.updateManualTags(rec.sha256, dlg.tags())) {
-            GenAiStore::updateSidecarTags(dir, rec.fileName, dlg.tags(), true);
-            ++changed;
+            tr("Edit AI tags (sidecar)"), tr("%1 posts").arg(records.size()),
+            tr("Saving replaces the tags on every selected post. Only Box's "
+               "sidecar and genai.db change; the images are never modified."),
+            QString(), shared, shared, false, QString(), true, this);
+        if (dlg.exec() == QDialog::Accepted) {
+            const QStringList tags = dlg.tags();
+            for (const GenAiStore::Record &rec : records) {
+                if (m_genaiDb.updateManualTags(rec.sha256, tags)) {
+                    GenAiStore::updateSidecarTags(dir, rec.fileName, tags,
+                                                  true);
+                    ++changed;
+                }
+            }
+        }
+    } else {
+        for (const Post &p : posts) {
+            GenAiStore::Record rec = genAiRecordFor(p);
+            if (rec.sha256.isEmpty())
+                continue;
+            const QString abs = QDir(dir).filePath(rec.fileName);
+            const GenAi::Result parsed = GenAi::parseFile(abs);
+            const GenAiTags::TagSet autoTags =
+                genAiExtractTags(parsed.metadata, vocab);
+            const QStringList autoFlat = autoTags.flatTags();
+            GenAiTagDialog dlg(
+                tr("Edit AI tags (sidecar)"), rec.fileName,
+                genAiSummary(parsed.metadata), parsed.metadata.prompt,
+                autoFlat, rec.tags, false, abs, false, this);
+            if (dlg.exec() != QDialog::Accepted)
+                continue;
+            if (m_genaiDb.updateManualTags(rec.sha256, dlg.tags())) {
+                GenAiStore::updateSidecarTags(dir, rec.fileName, dlg.tags(),
+                                              true);
+                ++changed;
+            }
         }
     }
     if (changed > 0) {

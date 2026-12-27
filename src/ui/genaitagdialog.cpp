@@ -45,7 +45,7 @@ GenAiTagDialog::GenAiTagDialog(const QString &title, const QString &fileName,
                                const QStringList &autoTags,
                                const QStringList &currentTags,
                                bool reviewMode, const QString &previewPath,
-                               QWidget *parent)
+                               bool bulkEdit, QWidget *parent)
     : QDialog(parent), m_autoTags(autoTags), m_initialTags(currentTags) {
     setWindowTitle(title);
     setModal(true);
@@ -100,12 +100,14 @@ GenAiTagDialog::GenAiTagDialog(const QString &title, const QString &fileName,
     outer->addLayout(boxes, 1);
 
     auto *bottom = new QHBoxLayout();
-    auto *reextract = new QPushButton(tr("Re-extract automatic tags"), this);
-    reextract->setToolTip(
-        tr("Reset the boxes to the tags extracted from the prompt."));
-    connect(reextract, &QPushButton::clicked, this,
-            &GenAiTagDialog::reextract);
-    bottom->addWidget(reextract);
+    if (!bulkEdit) {
+        auto *reextract = new QPushButton(tr("Re-extract automatic tags"), this);
+        reextract->setToolTip(
+            tr("Reset the boxes to the tags extracted from the prompt."));
+        connect(reextract, &QPushButton::clicked, this,
+                &GenAiTagDialog::reextract);
+        bottom->addWidget(reextract);
+    }
     m_status = new QLabel(this);
     m_status->setStyleSheet(QStringLiteral("color:#4a5068;"));
     bottom->addWidget(m_status, 1);
