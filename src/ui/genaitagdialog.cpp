@@ -59,34 +59,31 @@ GenAiTagDialog::GenAiTagDialog(const QString &title, const QString &fileName,
     head->setWordWrap(true);
     outer->addWidget(head);
 
-    if (!previewPath.isEmpty()) {
-        auto *preview = new MediaPreview(this);
-        preview->setFile(previewPath);
-        preview->setFixedHeight(180);
-        outer->addWidget(preview);
-    }
-
+    auto *content = new QWidget(this);
+    auto *cl = new QVBoxLayout(content);
+    cl->setContentsMargins(0, 0, 0, 0);
     if (!prompt.trimmed().isEmpty()) {
-        auto *promptBox = new QGroupBox(tr("Prompt"), this);
+        auto *promptBox = new QGroupBox(tr("Prompt"), content);
         auto *pl = new QVBoxLayout(promptBox);
         auto *edit = new QPlainTextEdit(prompt, promptBox);
         edit->setReadOnly(true);
         edit->setMaximumHeight(110);
         edit->setLineWrapMode(QPlainTextEdit::WidgetWidth);
         pl->addWidget(edit);
-        outer->addWidget(promptBox);
+        cl->addWidget(promptBox);
     }
 
     auto *boxes = new QGridLayout();
     boxes->setHorizontalSpacing(8);
     boxes->setVerticalSpacing(6);
-    auto addBox = [this, boxes](const QString &label, QPlainTextEdit **out,
-                                bool small, int row, int col) {
-        auto *l = new QLabel(label, this);
+    auto addBox = [this, boxes, content](const QString &label,
+                                         QPlainTextEdit **out, bool small,
+                                         int row, int col) {
+        auto *l = new QLabel(label, content);
         l->setStyleSheet(QStringLiteral(
             "color:#4a5068;font-size:10px;font-weight:bold;"));
         boxes->addWidget(l, row, col);
-        *out = makeBox(this, small);
+        *out = makeBox(content, small);
         boxes->addWidget(*out, row + 1, col);
     };
     addBox(tr("MODEL"), &m_model, true, 0, 0);
@@ -97,7 +94,19 @@ GenAiTagDialog::GenAiTagDialog(const QString &title, const QString &fileName,
     addBox(tr("META"), &m_meta, false, 4, 1);
     boxes->setColumnStretch(0, 1);
     boxes->setColumnStretch(1, 1);
-    outer->addLayout(boxes, 1);
+    cl->addLayout(boxes, 1);
+
+    if (!previewPath.isEmpty()) {
+        auto *preview = new MediaPreview(this);
+        preview->setFile(previewPath);
+        auto *body = new QVBoxLayout();
+        body->addWidget(preview);
+        body->addWidget(content, 1);
+        outer->addLayout(body, 1);
+        installResponsivePreviewLayout(preview, body, content);
+    } else {
+        outer->addWidget(content, 1);
+    }
 
     auto *bottom = new QHBoxLayout();
     if (!bulkEdit) {

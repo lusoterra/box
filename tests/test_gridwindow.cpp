@@ -10,6 +10,7 @@
 #include "dialogtitle.h"
 #include "downloadmanager.h"
 #include "filehash.h"
+#include "genaitagdialog.h"
 #include "hydrusdialog.h"
 #include "genaistore.h"
 #include "hydrusstore.h"
@@ -1599,6 +1600,130 @@ private slots:
         QCOMPARE(preview.file(), path);
         preview.clear();
         QVERIFY(label->pixmap().isNull());
+    }
+
+    // Portrait previews sit left of the tag boxes, landscape/square keep
+    // the old top placement; clicking opens a larger popup and double-
+    // clicking the popup enters fullscreen.
+    void mediaPreviewPortraitLayoutAndPopup() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QImage landscape(160, 90, QImage::Format_RGB32);
+        landscape.fill(QColor(180, 90, 60));
+        const QString lp = dir.filePath(QStringLiteral("landscape.png"));
+        QVERIFY(landscape.save(lp));
+        QImage square(100, 100, QImage::Format_RGB32);
+        square.fill(QColor(90, 180, 60));
+        const QString sp = dir.filePath(QStringLiteral("square.png"));
+        QVERIFY(square.save(sp));
+        QImage portrait(90, 160, QImage::Format_RGB32);
+        portrait.fill(QColor(60, 90, 180));
+        const QString pp = dir.filePath(QStringLiteral("portrait.png"));
+        QVERIFY(portrait.save(pp));
+
+        MediaPreview preview;
+        QVERIFY(!preview.isPortrait());
+        preview.setFile(sp);
+        QVERIFY(!preview.isPortrait());
+        preview.setFile(lp);
+        QVERIFY(!preview.isPortrait());
+        bool portraitSignaled = false;
+        connect(&preview, &MediaPreview::orientationChanged, &preview,
+                [&](bool portrait) {
+                    if (portrait)
+                        portraitSignaled = true;
+                });
+        preview.setFile(pp);
+        QVERIFY(preview.isPortrait());
+        QVERIFY(portraitSignaled);
+
+        preview.resize(220, 300);
+        preview.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&preview));
+        bool sawPopup = false;
+        bool fullscreen = false;
+        QTimer probe;
+        probe.setSingleShot(true);
+        probe.setInterval(50);
+        connect(&probe, &QTimer::timeout, [&] {
+            auto *popup =
+                qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if (!popup)
+                return;
+            sawPopup = true;
+            QTest::mouseDClick(popup, Qt::LeftButton);
+            QCoreApplication::processEvents();
+            fullscreen = popup->isFullScreen();
+            popup->close();
+        });
+        probe.start();
+        QTest::mouseClick(&preview, Qt::LeftButton, Qt::NoModifier,
+                          preview.rect().center());
+        probe.stop();
+        QVERIFY(sawPopup);
+        QVERIFY(fullscreen);
+        preview.close();
+
+        const auto previewRect = [](MediaPreview *p, QWidget *dlg) {
+            return QRect(p->mapTo(dlg, QPoint(0, 0)), p->size());
+        };
+        {
+            HydrusTagDialog dlg(QStringLiteral("portrait.png"), QString(),
+                                {}, pp, false);
+            dlg.show();
+            QTest::qWait(20);
+            auto *p = dlg.findChild<MediaPreview *>();
+            auto *box = dlg.findChild<QPlainTextEdit *>();
+            QVERIFY(p && box);
+            const QRect pr = previewRect(p, &dlg);
+            const QRect br(box->mapTo(&dlg, QPoint(0, 0)), box->size());
+            QVERIFY2(pr.right() <= br.left(),
+                     qPrintable(QStringLiteral("%1 > %2")
+                                    .arg(pr.right())
+                                    .arg(br.left())));
+            dlg.close();
+        }
+        {
+            HydrusTagDialog dlg(QStringLiteral("landscape.png"), QString(),
+                                {}, lp, false);
+            dlg.show();
+            QTest::qWait(20);
+            auto *p = dlg.findChild<MediaPreview *>();
+            auto *box = dlg.findChild<QPlainTextEdit *>();
+            QVERIFY(p && box);
+            const QRect pr = previewRect(p, &dlg);
+            const QRect br(box->mapTo(&dlg, QPoint(0, 0)), box->size());
+            QVERIFY(pr.bottom() <= br.top());
+            dlg.close();
+        }
+        {
+            StrayTagEdit edit;
+            edit.absFile = pp;
+            StrayTagDialog dlg(QStringLiteral("portrait.png"), QString(),
+                               Hydrus::Config(), edit);
+            dlg.show();
+            QTest::qWait(20);
+            auto *p = dlg.findChild<MediaPreview *>();
+            auto *box = dlg.findChild<QPlainTextEdit *>();
+            QVERIFY(p && box);
+            QVERIFY(previewRect(p, &dlg).right() <=
+                    QRect(box->mapTo(&dlg, QPoint(0, 0)), box->size()).left());
+            dlg.close();
+        }
+        {
+            GenAiTagDialog dlg(QStringLiteral("Edit"), QStringLiteral("p.png"),
+                               QString(), QString(), {},
+                               {QStringLiteral("tag")}, false, pp, false,
+                               nullptr);
+            dlg.show();
+            QTest::qWait(20);
+            auto *p = dlg.findChild<MediaPreview *>();
+            auto *box = dlg.findChild<QPlainTextEdit *>();
+            QVERIFY(p && box);
+            QVERIFY(previewRect(p, &dlg).right() <=
+                    QRect(box->mapTo(&dlg, QPoint(0, 0)), box->size()).left());
+            dlg.close();
+        }
     }
 
     // Downloads are scanned local rows, not Favourites DB rows. Their

@@ -125,23 +125,20 @@ StrayTagDialog::StrayTagDialog(const QString &fileName, const QString &tags,
         tr("Space-separated tags. Buckets are assigned automatically when "
            "you save; reopen to fix anything miscategorized."),
         this));
-    if (!m_absFile.isEmpty()) {
-        auto *preview = new MediaPreview(this);
-        preview->setFile(m_absFile);
-        preview->setFixedHeight(170);
-        lay->addWidget(preview);
-    }
-    m_edit = new QPlainTextEdit(this);
+    auto *content = new QWidget(this);
+    auto *cl = new QVBoxLayout(content);
+    cl->setContentsMargins(0, 0, 0, 0);
+    m_edit = new QPlainTextEdit(content);
     m_edit->setPlainText(tags);
     m_edit->setTabChangesFocus(true); // Tab leaves the box (Save/Cancel),
                                       // it must never become tag text
-    lay->addWidget(m_edit, 1);
-    m_status = new QLabel(this);
+    cl->addWidget(m_edit, 1);
+    m_status = new QLabel(content);
     m_status->setStyleSheet(QStringLiteral("color:#4a5068;"));
     m_status->setWordWrap(true);
-    lay->addWidget(m_status);
+    cl->addWidget(m_status);
     auto *hydrusRow = new QHBoxLayout();
-    m_hydrusBtn = new QPushButton(tr("Fetch from Hydrus"), this);
+    m_hydrusBtn = new QPushButton(tr("Fetch from Hydrus"), content);
     m_hydrusBtn->setToolTip(
         tr("Look this file up by SHA-256 in Hydrus and merge its tags"));
     m_hydrusBtn->setVisible(m_hydrus.enabled);
@@ -150,7 +147,18 @@ StrayTagDialog::StrayTagDialog(const QString &fileName, const QString &tags,
             &StrayTagDialog::fetchFromHydrus);
     hydrusRow->addWidget(m_hydrusBtn);
     hydrusRow->addStretch(1);
-    lay->addLayout(hydrusRow);
+    cl->addLayout(hydrusRow);
+    if (!m_absFile.isEmpty()) {
+        auto *preview = new MediaPreview(this);
+        preview->setFile(m_absFile);
+        auto *body = new QVBoxLayout();
+        body->addWidget(preview);
+        body->addWidget(content, 1);
+        lay->addLayout(body, 1);
+        installResponsivePreviewLayout(preview, body, content, 220, 170);
+    } else {
+        lay->addWidget(content, 1);
+    }
     auto *row = new QHBoxLayout();
     auto *saveBtn = new QPushButton(tr("Save"), this);
     connect(saveBtn, &QPushButton::clicked, this, &QDialog::accept);

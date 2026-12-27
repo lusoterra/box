@@ -691,53 +691,53 @@ Their JSON sidecars are removed too%3%4.</translation>
 <context>
     <name>GalleryDlDialog</name>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="631"/>
+        <location filename="../src/ui/straydialog.cpp" line="639"/>
         <source>gallery-dl</source>
         <translation>gallery-dl</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="634"/>
+        <location filename="../src/ui/straydialog.cpp" line="642"/>
         <source>Starting gallery-dl…</source>
         <translation>Starting gallery-dl…</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="643"/>
+        <location filename="../src/ui/straydialog.cpp" line="651"/>
         <source>Open folder</source>
         <translation>Open folder</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="648"/>
+        <location filename="../src/ui/straydialog.cpp" line="656"/>
         <source>Cancel</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="651"/>
+        <location filename="../src/ui/straydialog.cpp" line="659"/>
         <source>Close</source>
         <translation>Close</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="655"/>
+        <location filename="../src/ui/straydialog.cpp" line="663"/>
         <source>Browse in app</source>
         <translation>Browse in app</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="657"/>
+        <location filename="../src/ui/straydialog.cpp" line="665"/>
         <source>Open the download folder as a library tab</source>
         <translation>Open the download folder as a library tab</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="695"/>
+        <location filename="../src/ui/straydialog.cpp" line="703"/>
         <source>Done: %1 new file(s) in _Stray.</source>
         <translation>Done: %1 new file(s) in _Stray.</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="696"/>
+        <location filename="../src/ui/straydialog.cpp" line="704"/>
         <source>Finished: %1 new file(s).</source>
         <translation>Finished: %1 new file(s).</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="698"/>
-        <location filename="../src/ui/straydialog.cpp" line="699"/>
+        <location filename="../src/ui/straydialog.cpp" line="706"/>
+        <location filename="../src/ui/straydialog.cpp" line="707"/>
         <source>Failed.</source>
         <translation>Failed.</translation>
     </message>
@@ -946,17 +946,17 @@ Their JSON sidecars are removed too%3%4.</translation>
 <context>
     <name>GenAiTagDialog</name>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="70"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="66"/>
         <source>Prompt</source>
         <translation>Prompt</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="92"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="89"/>
         <source>MODEL</source>
         <translation>MODEL</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="93"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="90"/>
         <source>LORA</source>
         <translation>LORA</translation>
     </message>
@@ -965,67 +965,67 @@ Their JSON sidecars are removed too%3%4.</translation>
         <translation type="vanished">ARTIST</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="94"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="91"/>
         <source>CHARACTER</source>
         <translation>CHARACTER</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="95"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="92"/>
         <source>COPYRIGHT</source>
         <translation>COPYRIGHT</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="96"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="93"/>
         <source>GENERAL</source>
         <translation>GENERAL</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="97"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="94"/>
         <source>META</source>
         <translation>META</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="104"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="113"/>
         <source>Re-extract automatic tags</source>
         <translation>Re-extract automatic tags</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="106"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="115"/>
         <source>Reset the boxes to the tags extracted from the prompt.</source>
         <translation>Reset the boxes to the tags extracted from the prompt.</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="115"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="124"/>
         <source>Save all remaining automatically</source>
         <translation>Save all remaining automatically</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="118"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="127"/>
         <source>Stop asking for this import; the remaining files are saved with their extracted tags.</source>
         <translation>Stop asking for this import; the remaining files are saved with their extracted tags.</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="125"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="134"/>
         <source>Cancel import</source>
         <translation>Cancel import</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="126"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="135"/>
         <source>Cancel</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="135"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="144"/>
         <source>Skip file</source>
         <translation>Skip file</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="142"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="151"/>
         <source>Save</source>
         <translation>Save</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="153"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="162"/>
         <source>Editing stored tags</source>
         <translation>Editing stored tags</translation>
     </message>
@@ -1034,12 +1034,12 @@ Their JSON sidecars are removed too%3%4.</translation>
         <translation type="obsolete">Checked tags are saved as manual overrides</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="164"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="173"/>
         <source>space-separated tags</source>
         <translation>space-separated tags</translation>
     </message>
     <message>
-        <location filename="../src/ui/genaitagdialog.cpp" line="248"/>
+        <location filename="../src/ui/genaitagdialog.cpp" line="257"/>
         <source>Reset to extracted tags</source>
         <translation>Reset to extracted tags</translation>
     </message>
@@ -1136,42 +1136,42 @@ Try the legacy %2 hash? (Old hydrus databases kept SHA-1/MD5 indexes for a while
 <context>
     <name>HydrusRefreshPreviewDialog</name>
     <message>
-        <location filename="../src/ui/hydrustagdialog.cpp" line="89"/>
+        <location filename="../src/ui/hydrustagdialog.cpp" line="97"/>
         <source>Refresh Hydrus tags</source>
         <translation>Refresh Hydrus tags</translation>
     </message>
     <message>
-        <location filename="../src/ui/hydrustagdialog.cpp" line="101"/>
+        <location filename="../src/ui/hydrustagdialog.cpp" line="109"/>
         <source>This post was edited by hand. Keep the current tags or replace them with the freshly fetched Hydrus tags.</source>
         <translation>This post was edited by hand. Keep the current tags or replace them with the freshly fetched Hydrus tags.</translation>
     </message>
     <message>
-        <location filename="../src/ui/hydrustagdialog.cpp" line="103"/>
+        <location filename="../src/ui/hydrustagdialog.cpp" line="111"/>
         <source>Current tags versus the freshly fetched Hydrus tags (after tag masking).</source>
         <translation>Current tags versus the freshly fetched Hydrus tags (after tag masking).</translation>
     </message>
     <message>
-        <location filename="../src/ui/hydrustagdialog.cpp" line="122"/>
+        <location filename="../src/ui/hydrustagdialog.cpp" line="130"/>
         <source>Current tags</source>
         <translation>Current tags</translation>
     </message>
     <message>
-        <location filename="../src/ui/hydrustagdialog.cpp" line="123"/>
+        <location filename="../src/ui/hydrustagdialog.cpp" line="131"/>
         <source>Refreshed from Hydrus</source>
         <translation>Refreshed from Hydrus</translation>
     </message>
     <message>
-        <location filename="../src/ui/hydrustagdialog.cpp" line="126"/>
+        <location filename="../src/ui/hydrustagdialog.cpp" line="134"/>
         <source>Keep current</source>
         <translation>Keep current</translation>
     </message>
     <message>
-        <location filename="../src/ui/hydrustagdialog.cpp" line="129"/>
+        <location filename="../src/ui/hydrustagdialog.cpp" line="137"/>
         <source>Use refreshed tags</source>
         <translation>Use refreshed tags</translation>
     </message>
     <message>
-        <location filename="../src/ui/hydrustagdialog.cpp" line="130"/>
+        <location filename="../src/ui/hydrustagdialog.cpp" line="138"/>
         <source>Cancel</source>
         <translation>Cancel</translation>
     </message>
@@ -1184,17 +1184,17 @@ Try the legacy %2 hash? (Old hydrus databases kept SHA-1/MD5 indexes for a while
         <translation>Hydrus tags</translation>
     </message>
     <message>
-        <location filename="../src/ui/hydrustagdialog.cpp" line="41"/>
+        <location filename="../src/ui/hydrustagdialog.cpp" line="38"/>
         <source>One tag per line. Namespaced tags keep their Hydrus namespace (creator:alice, character:bob, series:…, species:…). Plain lines are General.</source>
         <translation>One tag per line. Namespaced tags keep their Hydrus namespace (creator:alice, character:bob, series:…, species:…). Plain lines are General.</translation>
     </message>
     <message>
-        <location filename="../src/ui/hydrustagdialog.cpp" line="59"/>
+        <location filename="../src/ui/hydrustagdialog.cpp" line="67"/>
         <source>Skip all</source>
         <translation>Skip all</translation>
     </message>
     <message>
-        <location filename="../src/ui/hydrustagdialog.cpp" line="61"/>
+        <location filename="../src/ui/hydrustagdialog.cpp" line="69"/>
         <source>Leave this and every remaining file without tags; no more tag prompts during this import</source>
         <translation>Leave this and every remaining file without tags; no more tag prompts during this import</translation>
     </message>
@@ -4439,17 +4439,22 @@ This removes Box&apos;s copy from the GenAI media folder, its sidecar and its ge
 <context>
     <name>MediaPreview</name>
     <message>
-        <location filename="../src/ui/mediapreview.cpp" line="25"/>
-        <location filename="../src/ui/mediapreview.cpp" line="42"/>
-        <location filename="../src/ui/mediapreview.cpp" line="51"/>
-        <location filename="../src/ui/mediapreview.cpp" line="80"/>
+        <location filename="../src/ui/mediapreview.cpp" line="99"/>
+        <location filename="../src/ui/mediapreview.cpp" line="118"/>
+        <location filename="../src/ui/mediapreview.cpp" line="127"/>
+        <location filename="../src/ui/mediapreview.cpp" line="156"/>
         <source>No preview</source>
         <translation>No preview</translation>
     </message>
     <message>
-        <location filename="../src/ui/mediapreview.cpp" line="57"/>
+        <location filename="../src/ui/mediapreview.cpp" line="133"/>
         <source>Loading video preview…</source>
         <translation>Loading video preview…</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mediapreview.cpp" line="234"/>
+        <source>Preview</source>
+        <translation type="unfinished">Preview</translation>
     </message>
 </context>
 <context>
@@ -7889,147 +7894,147 @@ Scanned read-only; nothing is written.</translation>
 <context>
     <name>StrayMassTagDialog</name>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="307"/>
+        <location filename="../src/ui/straydialog.cpp" line="315"/>
         <source>Mass edit stray tags (%1)</source>
         <translation>Mass edit stray tags (%1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="326"/>
+        <location filename="../src/ui/straydialog.cpp" line="334"/>
         <source>Pick a file on the left, then edit its tags by category (artist, character, copyright, general, meta). Paste adds tokens to General; Copy from URL steals buckets from a booru post. Copy to all duplicates the current file to every file.</source>
         <translation>Pick a file on the left, then edit its tags by category (artist, character, copyright, general, meta). Paste adds tokens to General; Copy from URL steals buckets from a booru post. Copy to all duplicates the current file to every file.</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="353"/>
+        <location filename="../src/ui/straydialog.cpp" line="361"/>
         <source>Artist:</source>
         <translation>Artist:</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="354"/>
+        <location filename="../src/ui/straydialog.cpp" line="362"/>
         <source>Character:</source>
         <translation>Character:</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="355"/>
+        <location filename="../src/ui/straydialog.cpp" line="363"/>
         <source>Copyright:</source>
         <translation>Copyright:</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="356"/>
+        <location filename="../src/ui/straydialog.cpp" line="364"/>
         <source>General:</source>
         <translation>General:</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="357"/>
+        <location filename="../src/ui/straydialog.cpp" line="365"/>
         <source>Meta:</source>
         <translation>Meta:</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="362"/>
+        <location filename="../src/ui/straydialog.cpp" line="370"/>
         <source>Paste tags:</source>
         <translation>Paste tags:</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="364"/>
+        <location filename="../src/ui/straydialog.cpp" line="372"/>
         <source>space/comma separated</source>
         <translation>space/comma separated</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="366"/>
+        <location filename="../src/ui/straydialog.cpp" line="374"/>
         <source>Tokens are added to the current file&apos;s General box</source>
         <translation>Tokens are added to the current file&apos;s General box</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="368"/>
+        <location filename="../src/ui/straydialog.cpp" line="376"/>
         <source>Add pasted</source>
         <translation>Add pasted</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="370"/>
+        <location filename="../src/ui/straydialog.cpp" line="378"/>
         <source>Copy to all</source>
         <translation>Copy to all</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="372"/>
+        <location filename="../src/ui/straydialog.cpp" line="380"/>
         <source>Duplicate the current file&apos;s categories to every listed file</source>
         <translation>Duplicate the current file&apos;s categories to every listed file</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="377"/>
+        <location filename="../src/ui/straydialog.cpp" line="385"/>
         <source>Copy from URL:</source>
         <translation>Copy from URL:</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="381"/>
+        <location filename="../src/ui/straydialog.cpp" line="389"/>
         <source>Booru post link: buckets are merged into the current file</source>
         <translation>Booru post link: buckets are merged into the current file</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="383"/>
+        <location filename="../src/ui/straydialog.cpp" line="391"/>
         <source>Fetch</source>
         <translation>Fetch</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="387"/>
+        <location filename="../src/ui/straydialog.cpp" line="395"/>
         <source>Fetch tags from Hydrus</source>
         <translation>Fetch tags from Hydrus</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="389"/>
+        <location filename="../src/ui/straydialog.cpp" line="397"/>
         <source>Hash the current file (SHA-256, then legacy SHA-1/MD5) and merge Hydrus tags into the buckets</source>
         <translation>Hash the current file (SHA-256, then legacy SHA-1/MD5) and merge Hydrus tags into the buckets</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="402"/>
+        <location filename="../src/ui/straydialog.cpp" line="410"/>
         <source>Save all</source>
         <translation>Save all</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="405"/>
+        <location filename="../src/ui/straydialog.cpp" line="413"/>
         <source>Cancel</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="446"/>
+        <location filename="../src/ui/straydialog.cpp" line="454"/>
         <source>Copied to %1 file(s).</source>
         <translation>Copied to %1 file(s).</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="451"/>
+        <location filename="../src/ui/straydialog.cpp" line="459"/>
         <source>Paste a post link first.</source>
         <translation>Paste a post link first.</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="456"/>
+        <location filename="../src/ui/straydialog.cpp" line="464"/>
         <source>Fetching tags…</source>
         <translation>Fetching tags…</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="463"/>
+        <location filename="../src/ui/straydialog.cpp" line="471"/>
         <source>Fetch failed: %1</source>
         <translation>Fetch failed: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="464"/>
+        <location filename="../src/ui/straydialog.cpp" line="472"/>
         <source>no result</source>
         <translation>no result</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="499"/>
+        <location filename="../src/ui/straydialog.cpp" line="507"/>
         <source>Merged %1 tag(s) from the post.</source>
         <translation>Merged %1 tag(s) from the post.</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="549"/>
+        <location filename="../src/ui/straydialog.cpp" line="557"/>
         <source>No file to look up.</source>
         <translation>No file to look up.</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="606"/>
+        <location filename="../src/ui/straydialog.cpp" line="614"/>
         <source>Found %1 tag(s) in Hydrus (%2); added %3 to %4.</source>
         <translation>Found %1 tag(s) in Hydrus (%2); added %3 to %4.</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="613"/>
+        <location filename="../src/ui/straydialog.cpp" line="621"/>
         <source>No Hydrus tags found for this file.</source>
         <translation>No Hydrus tags found for this file.</translation>
     </message>
@@ -8070,32 +8075,32 @@ Scanned read-only; nothing is written.</translation>
         <translation>Space-separated tags. Buckets are assigned automatically when you save; reopen to fix anything miscategorised.</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="144"/>
+        <location filename="../src/ui/straydialog.cpp" line="141"/>
         <source>Fetch from Hydrus</source>
         <translation>Fetch from Hydrus</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="146"/>
+        <location filename="../src/ui/straydialog.cpp" line="143"/>
         <source>Look this file up by SHA-256 in Hydrus and merge its tags</source>
         <translation>Look this file up by SHA-256 in Hydrus and merge its tags</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="155"/>
+        <location filename="../src/ui/straydialog.cpp" line="163"/>
         <source>Save</source>
         <translation>Save</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="157"/>
+        <location filename="../src/ui/straydialog.cpp" line="165"/>
         <source>Cancel</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="241"/>
+        <location filename="../src/ui/straydialog.cpp" line="249"/>
         <source>Found %1 tag(s) in Hydrus (%2); added %3, categorised by Hydrus namespace.</source>
         <translation>Found %1 tag(s) in Hydrus (%2); added %3, categorised by Hydrus namespace.</translation>
     </message>
     <message>
-        <location filename="../src/ui/straydialog.cpp" line="248"/>
+        <location filename="../src/ui/straydialog.cpp" line="256"/>
         <source>No Hydrus tags found for this file.</source>
         <translation>No Hydrus tags found for this file.</translation>
     </message>

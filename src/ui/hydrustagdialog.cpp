@@ -26,31 +26,39 @@ HydrusTagDialog::HydrusTagDialog(const QString &fileName, const QString &prompt,
     f.setBold(true);
     title->setFont(f);
     lay->addWidget(title);
-    if (!previewPath.isEmpty()) {
-        auto *preview = new MediaPreview(this);
-        preview->setFile(previewPath);
-        preview->setFixedHeight(180);
-        lay->addWidget(preview);
-    }
+    auto *content = new QWidget(this);
+    auto *cl = new QVBoxLayout(content);
+    cl->setContentsMargins(0, 0, 0, 0);
     if (!prompt.isEmpty()) {
-        auto *p = new QLabel(prompt, this);
+        auto *p = new QLabel(prompt, content);
         p->setWordWrap(true);
-        lay->addWidget(p);
+        cl->addWidget(p);
     }
     auto *hint = new QLabel(
         tr("One tag per line. Namespaced tags keep their Hydrus namespace "
            "(creator:alice, character:bob, series:…, species:…). Plain "
            "lines are General."),
-        this);
+        content);
     hint->setWordWrap(true);
     hint->setStyleSheet(QStringLiteral("color:#4a5068;"));
-    lay->addWidget(hint);
-    m_edit = new QPlainTextEdit(this);
+    cl->addWidget(hint);
+    m_edit = new QPlainTextEdit(content);
     m_edit->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
     m_edit->setPlaceholderText(QStringLiteral("creator:alice\ncharacter:bob\n"
                                              "plain_tag"));
     m_edit->setPlainText(HydrusStore::normalizeTags(tags).join(u'\n'));
-    lay->addWidget(m_edit, 1);
+    cl->addWidget(m_edit, 1);
+    if (!previewPath.isEmpty()) {
+        auto *preview = new MediaPreview(this);
+        preview->setFile(previewPath);
+        auto *body = new QVBoxLayout();
+        body->addWidget(preview);
+        body->addWidget(content, 1);
+        lay->addLayout(body, 1);
+        installResponsivePreviewLayout(preview, body, content);
+    } else {
+        lay->addWidget(content, 1);
+    }
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Save |
                                              QDialogButtonBox::Cancel,
                                          this);

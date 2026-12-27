@@ -796,7 +796,11 @@ instead of just exiting).
 - `mediapreview` (`src/ui/mediapreview.*`): memory-only first-frame
   preview for GenAI/Hydrus/stray import and tag dialogs. Stills and
   animated pictures use `QImageReader`, videos use `VideoThumbGrabber`;
-  never writes a cache file.
+  never writes a cache file. Portrait media (height > width) reflows the
+  tag dialogs left of the editor boxes via `installResponsivePreviewLayout`
+  while landscape/square keep the top strip. Clicking a loaded preview
+  opens a larger image popup (higher-res still decode); double-clicking
+  the popup toggles fullscreen.
 - Tag classification (`src/library/tagtypes.h` `TagTypeFetcher`): ONE
   user-selected backend, never a hidden waterfall. Keys:
   `off` (default), `hydrus` (local namespaces), `danbooru`, `gelbooru`,

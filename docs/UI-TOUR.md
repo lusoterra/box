@@ -775,7 +775,9 @@ API refuses anonymous calls (Gelbooru 401) the page itself is read
 (`og:image` + typed tag list). Unreadable links are reported once,
 without queues of wall pages.
 Grid right-click `Edit tags…` on strays: one stray opens the one-box
-editor with a media preview (still, GIF first frame or video frame) plus a
+editor with a media preview (still, GIF first frame or video frame; portrait
+previews sit left of the tag box, landscape/square stay above; click opens
+a larger popup, double-click the popup toggles fullscreen) plus a
 flat tag box (a Hydrus fetch writes its namespaced tags straight into the
 matching buckets on save, manual additions stay General) with `Fetch from
 Hydrus` (when Hydrus tag lookups are enabled: hashes the file SHA-256,
@@ -811,7 +813,8 @@ anything else), each with its own colour; clicking a tag adds its
 namespaced token. Cards honour the same grid size/aspect/stagger
 settings; thumbnails stay session-only (never in the booru media cache).
 Right-click a card or the open post: `Edit Hydrus tags…` (preview +
-tags; selecting several asks `Edit every post` vs `One by one`, default
+tags; portrait previews move left of the boxes, clicking opens a larger
+popup and double-clicking it toggles fullscreen; selecting several asks `Edit every post` vs `One by one`, default
 one by one; every-post opens one editor prefilled with the tags shared by
 all selected rows and saves that set on each), `Refresh Hydrus tags`, `Force refresh Hydrus tags…` (includes manual edits and previews
 each before/after), `Delete from disk…` (removes Box's copy from the
@@ -845,7 +848,8 @@ Sidebar sections are MODEL, LORA, CHARACTER, COPYRIGHT, GENERAL, META and
 any other prompt namespace. Right-click a card or the open post: `View AI
 metadata…` (summary, prompts with Copy, tags, raw JSON), `Edit AI tags
 (sidecar)…` (edits Box's sidecar + genai.db, never the image's embedded
-metadata; selecting several asks `Edit every post` vs `One by one`,
+metadata; portrait previews move left of the boxes, clicking opens a
+larger popup and double-clicking it toggles fullscreen; selecting several asks `Edit every post` vs `One by one`,
 default one by one; every-post opens one editor prefilled with the tags
 shared by all selected rows and saves that set on each), `Refresh AI
 metadata` (re-reads the image into the sidecar),
