@@ -228,18 +228,21 @@ local file or booru md5 is available (read-only lookup by content hash),
 and `Show in folder` (file manager opens with the file
 selected). The post menu also has `Override rating` (General / Sensitive
 / Questionable / Explicit plus `Use source rating`) for one or many
-selected posts; the sidecar and favourites row keep the choice, and later
-Hydrus overrides or booru refetches ask whether to keep or replace it.
+selected posts; the sidecar and favourites row keep the choice, and the
+same rating/override syncs across matching Favourites and Downloads cards
+even when the download link drifted. Later Hydrus overrides or booru
+refetches ask whether to keep or replace it.
 Downloaded posts add `Override tags from Hydrus` (replace the post's
 tags with its Hydrus tags, written to the sidecar) and `Redownload tags
 from booru` (re-fetch from each post's origin booru and clear the Hydrus
 tag override); both act on every selected post. Multi-row `Unfavourite`
 and any multi-post `Download` ask for confirmation first (count +
 destination; unfavourite also warns when the settings delete files);
-`Delete from disk…` always confirms. When
-unfavouriting deletes the downloaded file, both sidecar layouts (stem
-and flat) are removed with it. Startup sidecar hygiene still covers
-deletions made outside the app.
+`Delete from disk…` always confirms; deleting refreshes the open
+Favourites/Downloads/local views immediately and drops vanished download
+rows from cached lists. When unfavouriting deletes the downloaded file,
+both sidecar layouts (stem and flat) are removed with it. Startup sidecar
+hygiene still covers deletions made outside the app.
 Unfavouriting (single or multi) removes the affected cards in place
 instead of clearing and rebuilding the grid: scroll position and
 thumbnails stay put, other open Favourites tabs lose only those rows,
@@ -516,7 +519,8 @@ et al), `Blur radius` in native pixels, `Dim` as native 0-255 alpha,
 `Re-blur after` in seconds, `Unblurring another card blurs the previous
 one`, `Trail reveal (multiple posts stay unblurred, each re-blurs after
 the delay)` - moving over cards leaves a trail even in Click mode, `Animate blur and reveal`, and grid reveal `Click the
-card`/`Hover`. Leaving all posts or unfocusing the window starts the
+card`/`Hover`. Ctrl-click and Shift-click prioritize selection over
+unblurring (modified clicks never reveal a card). Leaving all posts or unfocusing the window starts the
 re-blur timer; clicking anywhere in the window off a post blurs
 everything immediately. Trail reveal keeps earlier cards unblurred until
 their own timer expires. Opening a mature post in the viewer reveals it;

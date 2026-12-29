@@ -269,7 +269,11 @@ instead of just exiting).
     `MetaParser` applies both after native parsing; `writeRefreshedSidecar`
     preserves them unless a redownload clears the tag override (or the user
     chooses to replace a rating override); `SidecarRefresh::mergePreserved`
-    keeps both.
+    keeps both. `postSyncKeys()` (path/url/md5/site+id) keeps matching
+    Favourites and Downloads rows in sync across overrides, and deletes
+    through `refreshAfterDelete()` verify/prune cached rows and reload the
+    active view. Download completion links favourites at the manager's
+    recorded final path (md5 renames/suffixes included).
   - Drag/drop import: `MainWindow::eventFilter` intercepts local-URL
     drops anywhere in the window (`handleDroppedLocalPaths`,
     `mainwindow_stray.cpp`), expands folders, then offers stray vs Hydrus
@@ -764,7 +768,8 @@ instead of just exiting).
   native 0-255 alpha; `blur/revealDelay` is the auto re-blur delay for
   leaving posts/window unfocus and the per-card `blur/trail` lifetime
   (`m_spoilerTrailTimer`), and clicking anywhere in the window off a post
-  re-blurs every card instantly. Card corners follow `grid/cardRadius`
+  re-blurs every card instantly; Ctrl/Shift-click selects instead of
+  revealing. Card corners follow `grid/cardRadius`
   (0 = square). `ViewerPage` applies a `QGraphicsBlurEffect` + dim
   foreground to the current media item with a 160 ms `QVariantAnimation`;
   opening a post reveals it, `step()` blurs the next mature post

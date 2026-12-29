@@ -1844,6 +1844,356 @@ private slots:
         QVERIFY(!p.tagsGeneral.contains(QStringLiteral("hatsune_miku")));
     }
 
+    void ratingOverrideSyncsFavouriteAndDownloads() {
+        QTemporaryDir xdg;
+        QVERIFY(xdg.isValid());
+        qputenv("XDG_CONFIG_HOME", xdg.filePath("config").toUtf8());
+        qputenv("XDG_DATA_HOME", xdg.filePath("data").toUtf8());
+        qputenv("XDG_CACHE_HOME", xdg.filePath("cache").toUtf8());
+        const QString dataDir = xdg.filePath(QStringLiteral("data/box"));
+        const QString dlDir = dataDir + QStringLiteral("/downloads");
+        QVERIFY(QDir().mkpath(dlDir + QStringLiteral("/Gelbooru")));
+        QVERIFY(QDir().mkpath(xdg.filePath(QStringLiteral("config/box"))));
+        QImage img(16, 16, QImage::Format_RGB32);
+        img.fill(QColor(60, 130, 90));
+        const QString md5 = QStringLiteral("0123456789abcdef0123456789abcdef");
+        const QString media =
+            dlDir + QStringLiteral("/Gelbooru/Gelbooru_") + md5 +
+            QStringLiteral(".png");
+        QVERIFY(img.save(media));
+        const QString sidecar = dlDir + QStringLiteral("/Gelbooru/Gelbooru_") +
+                                md5 + QStringLiteral(".json");
+        {
+            QFile f(sidecar);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            const QByteArray json =
+                "{\"id\":7,"
+                "\"md5\":\"0123456789abcdef0123456789abcdef\","
+                "\"rating\":\"general\",\"tags\":\"solo\","
+                "\"post_url\":\"https://gelbooru.com/index.php?page=post&s=view&id=7\","
+                "\"file_url\":\"https://gelbooru.com/images/x.png\","
+                "\"file_ext\":\"png\",\"score\":3}";
+            f.write(json);
+        }
+        {
+            QSettings c(xdg.filePath(QStringLiteral("config/box/settings.ini")),
+                        QSettings::IniFormat);
+            c.setValue(QStringLiteral("storage/dataDir"), dataDir);
+            c.setValue(QStringLiteral("downloads/dir"), dlDir);
+            c.setValue(QStringLiteral("classify/enabled"), false);
+            c.sync();
+        }
+        FavDb db;
+        QVERIFY(db.open(dataDir));
+        Post p;
+        p.isRemote = true;
+        p.siteName = QStringLiteral("Gelbooru");
+        p.siteKey = QStringLiteral("gelbooru");
+        p.id = 7;
+        p.ext = QStringLiteral("png");
+        p.rating = QStringLiteral("general");
+        p.tags = QStringLiteral("solo");
+        p.fileUrl = QStringLiteral("https://gelbooru.com/images/x.png");
+        p.postUrl = QStringLiteral("https://gelbooru.com/index.php?page=post&s=view&id=7");
+        QVERIFY(db.add(p));
+        QVERIFY(db.setLocalPath(QStringLiteral("Gelbooru"), 7, media));
+        db.close();
+        MainWindow w(xdg.filePath(QStringLiteral("empty")), true);
+        w.show();
+        QAction *downloads = nullptr;
+        for (QAction *a : w.findChildren<QAction *>()) {
+            QString text = a->text();
+            text.remove(u'&');
+            if (text.contains(QStringLiteral("Browse Downloads"))) {
+                downloads = a;
+                break;
+            }
+        }
+        QVERIFY(downloads);
+        downloads->trigger();
+        auto *grid = w.findChild<GridView *>();
+        QVERIFY(grid);
+        auto waitRows = [&](int n) {
+            for (int i = 0; i < 400; ++i) {
+                if (grid->model() && grid->model()->rowCount() >= n)
+                    return true;
+                QTest::qWait(5);
+            }
+            return false;
+        };
+        QVERIFY(waitRows(1));
+        QCOMPARE(grid->model()->data(grid->model()->index(0, 0),
+                                     Qt::UserRole + 1).toString(),
+                 QStringLiteral("general"));
+        QVERIFY(QMetaObject::invokeMethod(&w, "openFavTab"));
+        QVERIFY(waitRows(1));
+        Post target;
+        target.isRemote = false;
+        target.siteName = QStringLiteral("Gelbooru");
+        target.id = 7;
+        target.ext = QStringLiteral("png");
+        target.rating = QStringLiteral("general");
+        target.tags = QStringLiteral("solo");
+        target.absFile = media;
+        target.file = media;
+        qRegisterMetaType<QVector<Post>>("QVector<Post>");
+        QVector<Post> targets{target};
+        QVERIFY(QMetaObject::invokeMethod(
+            &w, "setPostRatingOverride", Qt::DirectConnection,
+            Q_ARG(QVector<Post>, targets), Q_ARG(QString, QStringLiteral("explicit"))));
+        {
+            QFile f(sidecar);
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            const QJsonObject o = QJsonDocument::fromJson(f.readAll()).object();
+            QCOMPARE(o.value(QStringLiteral("box_rating_override")).toString(),
+                     QStringLiteral("explicit"));
+        }
+        // Switch back to the downloads tab (bar 2: archive + downloads).
+        QVERIFY(QMetaObject::invokeMethod(&w, "onTabChanged", Q_ARG(int, 2)));
+        QVERIFY(waitRows(1));
+        QCOMPARE(grid->model()->data(grid->model()->index(0, 0),
+                                     Qt::UserRole + 1).toString(),
+                 QStringLiteral("explicit"));
+    }
+
+    void ratingOverrideSyncsUnlinkedFavouriteAndDownloads() {
+        QTemporaryDir xdg;
+        QVERIFY(xdg.isValid());
+        qputenv("XDG_CONFIG_HOME", xdg.filePath("config").toUtf8());
+        qputenv("XDG_DATA_HOME", xdg.filePath("data").toUtf8());
+        qputenv("XDG_CACHE_HOME", xdg.filePath("cache").toUtf8());
+        const QString dataDir = xdg.filePath(QStringLiteral("data/box"));
+        const QString dlDir = dataDir + QStringLiteral("/downloads");
+        QVERIFY(QDir().mkpath(dlDir + QStringLiteral("/Gelbooru")));
+        QVERIFY(QDir().mkpath(xdg.filePath(QStringLiteral("config/box"))));
+        QImage img(16, 16, QImage::Format_RGB32);
+        img.fill(QColor(60, 130, 90));
+        const QString md5 = QStringLiteral("0123456789abcdef0123456789abcdef");
+        const QString media =
+            dlDir + QStringLiteral("/Gelbooru/Gelbooru_") + md5 +
+            QStringLiteral(".png");
+        QVERIFY(img.save(media));
+        const QString sidecar = dlDir + QStringLiteral("/Gelbooru/Gelbooru_") +
+                                md5 + QStringLiteral(".json");
+        {
+            QFile f(sidecar);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write("{\"id\":7,"
+                    "\"md5\":\"0123456789abcdef0123456789abcdef\","
+                    "\"rating\":\"general\",\"tags\":\"solo\","
+                    "\"post_url\":\"https://gelbooru.com/index.php?page=post&s=view&id=7\","
+                    "\"file_url\":\"https://gelbooru.com/images/x.png\","
+                    "\"file_ext\":\"png\",\"score\":3}");
+        }
+        {
+            QSettings c(xdg.filePath(QStringLiteral("config/box/settings.ini")),
+                        QSettings::IniFormat);
+            c.setValue(QStringLiteral("storage/dataDir"), dataDir);
+            c.setValue(QStringLiteral("downloads/dir"), dlDir);
+            c.setValue(QStringLiteral("classify/enabled"), false);
+            c.sync();
+        }
+        FavDb db;
+        QVERIFY(db.open(dataDir));
+        Post p;
+        p.isRemote = true;
+        p.siteName = QStringLiteral("Gelbooru");
+        p.siteKey = QStringLiteral("gelbooru");
+        p.id = 7;
+        p.ext = QStringLiteral("png");
+        p.rating = QStringLiteral("general");
+        p.tags = QStringLiteral("solo");
+        p.fileUrl = QStringLiteral("https://gelbooru.com/images/x.png");
+        p.postUrl =
+            QStringLiteral("https://gelbooru.com/index.php?page=post&s=view&id=7");
+        QVERIFY(db.add(p));
+        // Deliberately leave local_path unset: the cross-view sync must still
+        // find the download and heal the link.
+        db.close();
+        MainWindow w(xdg.filePath(QStringLiteral("empty")), true);
+        w.show();
+        QAction *downloads = nullptr;
+        for (QAction *a : w.findChildren<QAction *>()) {
+            QString text = a->text();
+            text.remove(u'&');
+            if (text.contains(QStringLiteral("Browse Downloads"))) {
+                downloads = a;
+                break;
+            }
+        }
+        QVERIFY(downloads);
+        downloads->trigger();
+        auto *grid = w.findChild<GridView *>();
+        QVERIFY(grid);
+        auto waitRows = [&](int n) {
+            for (int i = 0; i < 400; ++i) {
+                if (grid->model() && grid->model()->rowCount() >= n)
+                    return true;
+                QTest::qWait(5);
+            }
+            return false;
+        };
+        QVERIFY(waitRows(1));
+        QVERIFY(QMetaObject::invokeMethod(&w, "openFavTab"));
+        QVERIFY(waitRows(1));
+        qRegisterMetaType<QVector<Post>>("QVector<Post>");
+        Post favTarget = p; // remote-only favourite snapshot
+        QVERIFY(QMetaObject::invokeMethod(
+            &w, "setPostRatingOverride", Qt::DirectConnection,
+            Q_ARG(QVector<Post>, QVector<Post>{favTarget}),
+            Q_ARG(QString, QStringLiteral("explicit"))));
+        {
+            QFile f(sidecar);
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            const QJsonObject o = QJsonDocument::fromJson(f.readAll()).object();
+            QCOMPARE(o.value(QStringLiteral("box_rating_override")).toString(),
+                     QStringLiteral("explicit"));
+        }
+        FavDb check;
+        QVERIFY(check.open(dataDir));
+        {
+            const QVector<Post> favs = check.list(-1);
+            QCOMPARE(favs.size(), 1);
+            QCOMPARE(favs.first().rating, QStringLiteral("explicit"));
+            QVERIFY(favs.first().ratingOverridden);
+            QCOMPARE(check.localPaths().value(favIdentity(p)), media);
+        }
+        check.close();
+        // Switching to Downloads shows the override immediately.
+        QVERIFY(QMetaObject::invokeMethod(&w, "onTabChanged", Q_ARG(int, 2)));
+        QVERIFY(waitRows(1));
+        QCOMPARE(grid->model()
+                     ->data(grid->model()->index(0, 0), Qt::UserRole + 1)
+                     .toString(),
+                 QStringLiteral("explicit"));
+        // Clearing the override from the Downloads row updates Favourites.
+        Post dlTarget;
+        dlTarget.isRemote = false;
+        dlTarget.siteName = QStringLiteral("Gelbooru");
+        dlTarget.category = QStringLiteral("Gelbooru");
+        dlTarget.id = 7;
+        dlTarget.ext = QStringLiteral("png");
+        dlTarget.rating = QStringLiteral("explicit");
+        dlTarget.ratingOverridden = true;
+        dlTarget.tags = QStringLiteral("solo");
+        dlTarget.absFile = media;
+        dlTarget.file = media;
+        dlTarget.fileUrl = QStringLiteral("https://gelbooru.com/images/x.png");
+        dlTarget.postUrl =
+            QStringLiteral("https://gelbooru.com/index.php?page=post&s=view&id=7");
+        QVERIFY(QMetaObject::invokeMethod(
+            &w, "setPostRatingOverride", Qt::DirectConnection,
+            Q_ARG(QVector<Post>, QVector<Post>{dlTarget}),
+            Q_ARG(QString, QString())));
+        {
+            QFile f(sidecar);
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            const QJsonObject o = QJsonDocument::fromJson(f.readAll()).object();
+            QVERIFY(!o.contains(QStringLiteral("box_rating_override")));
+        }
+        QVERIFY(check.open(dataDir));
+        {
+            const QVector<Post> favs = check.list(-1);
+            QCOMPARE(favs.size(), 1);
+            QCOMPARE(favs.first().rating, QStringLiteral("general"));
+            QVERIFY(!favs.first().ratingOverridden);
+        }
+        check.close();
+        QCOMPARE(grid->model()
+                     ->data(grid->model()->index(0, 0), Qt::UserRole + 1)
+                     .toString(),
+                 QStringLiteral("general"));
+    }
+
+    void deleteAutoRefreshesDownloadsView() {
+        QTemporaryDir xdg;
+        QVERIFY(xdg.isValid());
+        qputenv("XDG_CONFIG_HOME", xdg.filePath("config").toUtf8());
+        qputenv("XDG_DATA_HOME", xdg.filePath("data").toUtf8());
+        qputenv("XDG_CACHE_HOME", xdg.filePath("cache").toUtf8());
+        const QString dataDir = xdg.filePath(QStringLiteral("data/box"));
+        const QString dlDir = dataDir + QStringLiteral("/downloads");
+        QVERIFY(QDir().mkpath(dlDir + QStringLiteral("/Gelbooru")));
+        QVERIFY(QDir().mkpath(xdg.filePath(QStringLiteral("config/box"))));
+        QImage img(16, 16, QImage::Format_RGB32);
+        img.fill(QColor(60, 130, 90));
+        const QString md5 = QStringLiteral("0123456789abcdef0123456789abcdef");
+        const QString media =
+            dlDir + QStringLiteral("/Gelbooru/Gelbooru_") + md5 +
+            QStringLiteral(".png");
+        QVERIFY(img.save(media));
+        {
+            QFile f(media + QStringLiteral(".json"));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write("{\"id\":7,\"rating\":\"general\",\"tags\":\"solo\"}");
+        }
+        {
+            QSettings c(xdg.filePath(QStringLiteral("config/box/settings.ini")),
+                        QSettings::IniFormat);
+            c.setValue(QStringLiteral("storage/dataDir"), dataDir);
+            c.setValue(QStringLiteral("downloads/dir"), dlDir);
+            c.setValue(QStringLiteral("classify/enabled"), false);
+            c.sync();
+        }
+        MainWindow w(xdg.filePath(QStringLiteral("empty")), true);
+        w.show();
+        QAction *downloads = nullptr;
+        for (QAction *a : w.findChildren<QAction *>()) {
+            QString text = a->text();
+            text.remove(u'&');
+            if (text.contains(QStringLiteral("Browse Downloads"))) {
+                downloads = a;
+                break;
+            }
+        }
+        QVERIFY(downloads);
+        downloads->trigger();
+        auto *grid = w.findChild<GridView *>();
+        QVERIFY(grid);
+        auto waitRows = [&](int n) {
+            for (int i = 0; i < 400; ++i) {
+                if (grid->model() && grid->model()->rowCount() >= n)
+                    return true;
+                QTest::qWait(5);
+            }
+            return false;
+        };
+        QVERIFY(waitRows(1));
+        QVERIFY(QFile::remove(media));
+        QVERIFY(QFile::remove(media + QStringLiteral(".json")));
+        QVERIFY(QMetaObject::invokeMethod(
+            &w, "refreshAfterDelete", Qt::DirectConnection,
+            Q_ARG(QStringList, QStringList{media})));
+        QCOMPARE(rowCount(grid), 0);
+    }
+
+    void modifiedClickPrefersSelectionOverReveal() {
+        QStandardItemModel model;
+        auto *item = new QStandardItem(QStringLiteral("card"));
+        item->setData(QStringLiteral("explicit"), Qt::UserRole + 1);
+        model.appendRow(item);
+        GridView view;
+        view.setModel(&model);
+        view.resize(400, 300);
+        view.show();
+        QTest::qWait(30);
+        QSignalSpy spy(&view, &GridView::spoilerClicked);
+        const QModelIndex idx = model.index(0, 0);
+        const QPoint pos = view.visualRect(idx).center();
+        QTest::mouseClick(view.viewport(), Qt::LeftButton,
+                          Qt::ControlModifier, pos);
+        QCOMPARE(spy.count(), 0);
+        QVERIFY(view.selectionModel()->isSelected(idx));
+        spy.clear();
+        QTest::mouseClick(view.viewport(), Qt::LeftButton, Qt::ShiftModifier,
+                          pos);
+        QCOMPARE(spy.count(), 0);
+        spy.clear();
+        QTest::mouseClick(view.viewport(), Qt::LeftButton, Qt::NoModifier,
+                          pos);
+        QCOMPARE(spy.count(), 1);
+    }
+
     // The default Appearance switch hides the global tag sidebar on the
     // viewer page and restores it on Back to grid.
     void viewerHidesGlobalSidebar() {

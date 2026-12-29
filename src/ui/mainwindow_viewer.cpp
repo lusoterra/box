@@ -383,13 +383,15 @@ void MainWindow::showViewerContextMenu(const Post &post,
                 if (path.isEmpty() || !QFileInfo::exists(path))
                     return;
                 const QFileInfo fi(path);
+                const auto favByPath = favKeysByPath(m_favDb.localPaths());
+                const auto favKeys = favKeysFor(post, favByPath);
                 QFile::remove(path);
                 for (const QString &sp :
                      DownloadManager::sidecarPathsFor(path))
                     QFile::remove(sp);
-                invalidateDownloadIndex();
-                updateViewerBadges();
-                repaintFavMarks();
+                for (const auto &key : favKeys)
+                    m_favDb.setLocalPath(key.first, key.second, QString());
+                refreshAfterDelete({path});
                 statusBar()->showMessage(tr("Deleted %1").arg(fi.fileName()),
                                         4000);
             }

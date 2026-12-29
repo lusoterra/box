@@ -1,8 +1,10 @@
 #include "mainwindow.h"
 
 #include "explicittags.h"
+#include "downloadmanager.h"
 #include "hydrusdialog.h"
 #include "hydrusstore.h"
+#include "losnimport.h"
 #include "metaparser.h"
 #include "remotesource.h"
 #include "sidecarrefresh.h"
@@ -25,6 +27,114 @@
 #include <QMap>
 #include <QMenu>
 
+namespace {
+QString syncCanon(const QString &path) {
+    if (path.isEmpty())
+        return {};
+    const QFileInfo fi(path);
+    const QString c = fi.canonicalFilePath();
+    return c.isEmpty() ? fi.absoluteFilePath() : c;
+}
+
+QString syncMd5Hex(QString m) {
+    m = m.trimmed().toLower();
+    if (m.size() != 32)
+        return {};
+    for (const QChar c : m) {
+        const ushort u = c.unicode();
+        if (!((u >= u'0' && u <= u'9') || (u >= u'a' && u <= u'f')))
+            return {};
+    }
+    return m;
+}
+
+QString syncMd5For(const Post &p) {
+    if (const QString m = syncMd5Hex(p.md5); !m.isEmpty())
+        return m;
+    for (const char *key : {"md5", "checksumMD5"}) {
+        if (const QString m = syncMd5Hex(
+                p.rawJson.value(QLatin1String(key)).toString());
+            !m.isEmpty())
+            return m;
+    }
+    if (!p.fileUrl.isEmpty()) {
+        if (const QString m = syncMd5Hex(LosnImport::md5FromFileUrl(p.fileUrl));
+            !m.isEmpty())
+            return m;
+    }
+    const QString stem = QFileInfo(p.absFile).completeBaseName();
+    const qsizetype cut = stem.lastIndexOf(u'_');
+    if (cut > 0 && cut + 1 < stem.size()) {
+        if (const QString m = syncMd5Hex(stem.mid(cut + 1)); !m.isEmpty())
+            return m;
+    }
+    return {};
+}
+
+QString syncSiteKey(const Post &p) {
+    if (!p.siteKey.isEmpty())
+        return p.siteKey;
+    if (const BooruSite *e = RemotePosts::entryForPost(p))
+        return e->key;
+    if (!p.siteName.isEmpty()) {
+        if (const QString k = RemotePosts::keyForLabel(p.siteName); !k.isEmpty())
+            return k;
+    }
+    if (!p.category.isEmpty()) {
+        if (const QString k = RemotePosts::keyForLabel(p.category); !k.isEmpty())
+            return k;
+        if (const BooruSite *e =
+                RemotePosts::entryForHost(p.category.toLower()))
+            return e->key;
+    }
+    if (!p.absFile.isEmpty()) {
+        const QString dir = QFileInfo(p.absFile).dir().dirName();
+        if (!dir.isEmpty()) {
+            if (const QString k = RemotePosts::keyForLabel(dir); !k.isEmpty())
+                return k;
+            if (const BooruSite *e =
+                    RemotePosts::entryForHost(dir.toLower()))
+                return e->key;
+        }
+    }
+    if (!p.siteName.isEmpty())
+        return p.siteName.trimmed().toLower();
+    if (!p.category.isEmpty())
+        return p.category.trimmed().toLower();
+    return {};
+}
+} // namespace
+
+QStringList postSyncKeys(const Post &post) {
+    QStringList keys;
+    auto add = [&keys](const QString &k) {
+        if (!k.isEmpty() && !keys.contains(k))
+            keys.append(k);
+    };
+    if (!post.absFile.isEmpty())
+        add(QStringLiteral("path:") + syncCanon(post.absFile));
+    if (const QString url = FavDb::normalizedPostUrl(post.postUrl);
+        !url.isEmpty())
+        add(QStringLiteral("url:") + url);
+    if (const QString md5 = syncMd5For(post); !md5.isEmpty())
+        add(QStringLiteral("md5:") + md5);
+    if (post.id > 0) {
+        const QString site = syncSiteKey(post);
+        if (!site.isEmpty())
+            add(QStringLiteral("id:") + site + u'#' +
+                QString::number(post.id));
+        if (RemotePosts::isHttpUrl(post.postUrl)) {
+            QString host = QUrl(post.postUrl).host().toLower();
+            if (host.startsWith(QStringLiteral("www.")))
+                host = host.mid(4);
+            if (!host.isEmpty())
+                add(QStringLiteral("idh:") + host + u'#' +
+                    QString::number(post.id));
+        }
+    }
+    return keys;
+}
+
 QString MainWindow::localMediaForPost(const Post &post) {
     auto existing = [](const QString &path) {
         if (path.isEmpty())
@@ -43,7 +153,78 @@ QString MainWindow::localMediaForPost(const Post &post) {
         if (const QString p = existing(linked); !p.isEmpty())
             return p;
     }
-    return {};
+    // Fallback for favourites whose DB link drifted or never got written:
+    // identify the downloaded file by content hash or planned filename.
+    QString found;
+    const QString md5 = syncMd5For(post);
+    if (!md5.isEmpty()) {
+        const auto &idx = downloadDiskIndex();
+        if (const QString p = idx.md5Paths.value(md5); !p.isEmpty())
+            found = existing(p);
+    }
+    if (found.isEmpty()) {
+        const QString root = effectiveDownloadDir(m_settings);
+        const QList<DownloadJob> jobs = DownloadManager::plan({post}, root);
+        const auto &idx = downloadDiskIndex();
+        for (const DownloadJob &job : jobs) {
+            if (const QString p = existing(job.filePath); !p.isEmpty()) {
+                found = p;
+                break;
+            }
+            const QString stem = QFileInfo(job.filePath).completeBaseName();
+            if (const QString p = existing(idx.stemPaths.value(stem));
+                !p.isEmpty()) {
+                found = p;
+                break;
+            }
+        }
+    }
+    if (found.isEmpty()) {
+        // Last resort for unlinked rows already loaded in another view:
+        // match the download card by post URL / hash / site+id.
+        const QStringList want = postSyncKeys(post);
+        auto scanRows = [&](const QVector<Post> &rows) -> QString {
+            if (want.isEmpty())
+                return {};
+            for (const Post &cand : rows) {
+                if (cand.absFile.isEmpty())
+                    continue;
+                bool hit = false;
+                for (const QString &k : postSyncKeys(cand)) {
+                    if (want.contains(k)) {
+                        hit = true;
+                        break;
+                    }
+                }
+                if (hit) {
+                    if (const QString p = existing(cand.absFile);
+                        !p.isEmpty())
+                        return p;
+                }
+            }
+            return {};
+        };
+        found = scanRows(m_current);
+        if (found.isEmpty())
+            found = scanRows(m_allPosts);
+        for (int i = 0; found.isEmpty() && i < m_tabs.size(); ++i) {
+            if (!m_tabs.at(i)->isFavourites)
+                found = scanRows(m_tabs.at(i)->browseMerged);
+            if (found.isEmpty())
+                found = scanRows(m_tabs.at(i)->localPosts);
+        }
+        if (found.isEmpty())
+            found = scanRows(m_index.posts());
+    }
+    if (!found.isEmpty() && m_favDb.isOpen()) {
+        const auto [site, pid] = favIdentity(post);
+        if (m_favDb.isFavourite(site, pid)) {
+            const QString current = m_favDb.mediaPaths().value({site, pid});
+            if (existing(current).isEmpty())
+                m_favDb.setLocalPath(site, pid, found);
+        }
+    }
+    return found;
 }
 
 bool MainWindow::postHasHydrusOverrideTarget(const Post &post, bool *readOnly) {
@@ -560,20 +741,27 @@ void MainWindow::setPostRatingOverride(const QVector<Post> &targets,
         bool overridden = false;
         bool inferred = false;
         bool haveParsed = false;
+        QStringList keys;
     };
     QVector<State> states;
     QVector<QPair<QString, QJsonObject>> written;
     const auto dlRoot = effectiveDownloadDir(m_settings);
-    const auto favByPath = m_favDb.isOpen()
-                               ? favKeysByPath(m_favDb.localPaths())
-                               : QHash<QString, QList<QPair<QString, qint64>>>();
-    QHash<QPair<QString, qint64>, QPair<QString, bool>> favStates;
+    const auto favByPath =
+        m_favDb.isOpen()
+            ? favKeysByPath(m_favDb.localPaths())
+            : QHash<QString, QList<QPair<QString, qint64>>>();
     for (const Post &p : targets) {
         State st;
         st.post = p;
         st.media = localMediaForPost(p);
         st.finalRating = overridden ? wanted : p.rating;
         st.overridden = overridden;
+        st.keys = postSyncKeys(p);
+        if (!st.media.isEmpty()) {
+            const QString pk = QStringLiteral("path:") + canon(st.media);
+            if (!st.keys.contains(pk))
+                st.keys.append(pk);
+        }
         const QString sidecar =
             st.media.isEmpty() ? QString() : localSidecarPath(st.media);
         if (!sidecar.isEmpty() && !refuseArchiveWrite(sidecar, dlRoot)) {
@@ -590,6 +778,9 @@ void MainWindow::setPostRatingOverride(const QVector<Post> &targets,
                     st.overridden = parsed.ratingOverridden;
                     st.inferred = parsed.ratingInferred;
                     st.haveParsed = true;
+                    for (const QString &k : postSyncKeys(parsed))
+                        if (!st.keys.contains(k))
+                            st.keys.append(k);
                 }
                 written.append({st.media, out});
             }
@@ -610,60 +801,79 @@ void MainWindow::setPostRatingOverride(const QVector<Post> &targets,
                         st.overridden = parsed.ratingOverridden;
                         st.inferred = parsed.ratingInferred;
                         st.haveParsed = true;
+                        for (const QString &k : postSyncKeys(parsed))
+                            if (!st.keys.contains(k))
+                                st.keys.append(k);
                     }
                 }
             }
         }
         states.append(st);
-        if (m_favDb.isOpen()) {
-            for (const auto &key : favKeysFor(p, favByPath))
-                favStates.insert(key, {st.finalRating, st.overridden});
-        }
     }
-    if (!favStates.isEmpty() && m_favDb.isOpen())
-        m_favDb.setRatingStates(favStates);
-    // Patch every in-memory row matching the selected posts (media path or
-    // favourite identity), including remote/favourite-only rows.
-    QSet<QString> mediaPaths;
-    QSet<QString> identityKeys;
-    for (const State &st : states) {
-        if (!st.media.isEmpty())
-            mediaPaths.insert(canon(st.media));
-        const auto ids = favIdentity(st.post);
-        identityKeys.insert(ids.first + u'#' + QString::number(ids.second));
-        if (st.post.id > 0)
-            identityKeys.insert(QStringLiteral("id#") +
-                                QString::number(st.post.id));
-    }
-    auto matchState = [&](const Post &p) -> const State * {
-        if (!p.absFile.isEmpty() && mediaPaths.contains(canon(p.absFile))) {
-            for (const State &st : states)
-                if (!st.media.isEmpty() &&
-                    canon(st.media) == canon(p.absFile))
-                    return &st;
+    QHash<QString, int> keyState;
+    for (int i = 0; i < states.size(); ++i)
+        for (const QString &k : states.at(i).keys)
+            if (!keyState.contains(k))
+                keyState.insert(k, i);
+    auto stateFor = [&](const Post &p) -> int {
+        for (const QString &k : postSyncKeys(p))
+            if (const auto it = keyState.constFind(k);
+                it != keyState.constEnd())
+                return it.value();
+        if (!p.absFile.isEmpty()) {
+            const QString cp = canon(p.absFile);
+            for (int i = 0; i < states.size(); ++i)
+                if (!states.at(i).media.isEmpty() &&
+                    canon(states.at(i).media) == cp)
+                    return i;
         }
-        const auto ids = favIdentity(p);
-        const QString key = ids.first + u'#' + QString::number(ids.second);
-        for (const State &st : states) {
-            if (favIdentity(st.post) == ids)
-                return &st;
-            if (p.id > 0 && st.post.id == p.id &&
+        for (int i = 0; i < states.size(); ++i) {
+            const State &st = states.at(i);
+            if (p.id > 0 && p.id == st.post.id &&
                 (st.post.siteName.isEmpty() || p.siteName.isEmpty() ||
                  st.post.siteName == p.siteName))
-                return &st;
+                return i;
+            const auto fi = favIdentity(p);
+            const auto fs = favIdentity(st.post);
+            if (fi == fs && fi.second != 0 && !p.isRemote && !st.post.isRemote &&
+                !p.absFile.isEmpty() && !st.post.absFile.isEmpty() &&
+                canon(p.absFile) == canon(st.post.absFile))
+                return i;
         }
-        Q_UNUSED(key);
-        return nullptr;
+        return -1;
     };
+    QHash<QPair<QString, qint64>, QPair<QString, bool>> favStates;
+    if (m_favDb.isOpen()) {
+        QHash<QPair<QString, qint64>, int> pathState;
+        for (int i = 0; i < states.size(); ++i) {
+            for (const auto &key : favKeysFor(states.at(i).post, favByPath)) {
+                if (!pathState.contains(key))
+                    pathState.insert(key, i);
+            }
+        }
+        for (const Post &fav : m_favDb.identityPosts()) {
+            const auto ident = favIdentity(fav);
+            int idx = pathState.value(ident, -1);
+            if (idx < 0)
+                idx = stateFor(fav);
+            if (idx >= 0)
+                favStates.insert(
+                    ident,
+                    {states.at(idx).finalRating, states.at(idx).overridden});
+        }
+        if (!favStates.isEmpty())
+            m_favDb.setRatingStates(favStates);
+    }
     auto patch = [&](Post &p) {
-        const State *st = matchState(p);
-        if (!st)
+        const int idx = stateFor(p);
+        if (idx < 0)
             return;
-        p.rating = st->finalRating;
-        p.ratingOverridden = st->overridden;
-        if (st->haveParsed)
-            p.ratingInferred = st->inferred;
-        else if (st->overridden)
+        const State &st = states.at(idx);
+        p.rating = st.finalRating;
+        p.ratingOverridden = st.overridden;
+        if (st.haveParsed)
+            p.ratingInferred = st.inferred;
+        else if (st.overridden)
             p.ratingInferred = false;
     };
     QVector<Post> idx = m_index.posts();

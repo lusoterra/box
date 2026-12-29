@@ -66,6 +66,9 @@ public:
     int count();
     // Newest first, for the favourites tab.
     QVector<Post> list(int limit = 5000);
+    // Lightweight identity rows (site/id/urls/path; no tag decoding) for
+    // cross-view matching between Favourites and Downloads.
+    QVector<Post> identityPosts();
     // (site, post_id) -> add time in ms since epoch. Backs the CSV export's
     // date_added column (list() does not carry it).
     QHash<QPair<QString, qint64>, qint64> addedTimes();

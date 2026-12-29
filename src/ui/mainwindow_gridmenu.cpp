@@ -266,6 +266,7 @@ void MainWindow::showGridMenu(const QPoint &pos) {
                 for (const Post &p : m_favDb.list())
                     favByKey.insert(favIdentity(p), p);
             }
+            QStringList deletedFiles;
             for (const Post &p : targets) {
                 bool touched = false;
                 for (const auto &key : favKeysFor(p, byPath)) {
@@ -291,11 +292,15 @@ void MainWindow::showGridMenu(const QPoint &pos) {
                             urls.insert(db.fileUrl);
                     }
                 }
-                maybeDeleteUnfavFile(p);
+                if (const QString gone = maybeDeleteUnfavFile(p);
+                    !gone.isEmpty())
+                    deletedFiles.append(gone);
             }
             if (!urls.isEmpty())
                 m_downloads->cancelUrls(urls);
             removeFavRows(removedKeys);
+            if (!deletedFiles.isEmpty())
+                refreshAfterDelete(deletedFiles);
             repaintFavMarks();
             statusBar()->showMessage(tr("Removed %1 from favourites")
                                          .arg(removed),
@@ -650,12 +655,14 @@ void MainWindow::showGridMenu(const QPoint &pos) {
         const QString dlRoot =
             QDir(effectiveDownloadDir(m_settings)).canonicalPath();
         int gone = 0;
+        QStringList removedFiles;
         for (const QString &f : anyFiles) {
             // Hard safeguard: library archive roots are never written to.
             if (refuseArchiveWrite(f, dlRoot))
                 continue;
             if (QFile::remove(f)) {
                 gone++;
+                removedFiles.append(f);
                 // Our sidecars share the stem (<stem>.json) or ride flat
                 // (<media>.json): remove both alongside the media so no
                 // orphan is left behind. Archive sidecars (outside the
@@ -668,8 +675,6 @@ void MainWindow::showGridMenu(const QPoint &pos) {
                 }
             }
         }
-        if (gone > 0)
-            invalidateDownloadIndex();
         int unfaved = 0;
         if (m_settings.deleteUnfavs) {
             QSet<QString> urls;
@@ -764,17 +769,8 @@ void MainWindow::showGridMenu(const QPoint &pos) {
                 }
             }
         }
-        // Other local tabs showing these folders are stale now: flag
-        // them so landing on one rescans (mirrors the download path).
-        for (const QString &f : anyFiles) {
-            const QString parent = QFileInfo(f).absolutePath();
-            const QString canon = QDir(parent).canonicalPath();
-            m_dirtyRoots.insert(canon.isEmpty() ? parent : canon);
-        }
-        refreshFavTabs();
-        if (m_curTab >= 0 && !currentTab()->isRemote &&
-            !currentTab()->isFavourites)
-            startScan(m_root); // archive changed: rescan
+        if (!removedFiles.isEmpty())
+            refreshAfterDelete(removedFiles);
         statusBar()->showMessage(
             unfaved > 0
                 ? tr("Deleted %1 file(s), removed %2 from favourites")

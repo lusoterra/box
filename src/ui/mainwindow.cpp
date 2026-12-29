@@ -894,15 +894,21 @@ void GridView::keyPressEvent(QKeyEvent *e) {
 
 void GridView::mousePressEvent(QMouseEvent *e) {
     if (e->button() == Qt::LeftButton) {
-        const QModelIndex idx = indexAt(e->pos());
-        if (!idx.isValid()) {
-            emit spoilerClearRequested();
-        } else {
-            bool consumed = false;
-            emit spoilerClicked(idx, &consumed);
-            if (consumed) {
-                e->accept();
-                return;
+        // Ctrl/Shift clicks select (add/toggle/range) instead of acting on
+        // a blurred card: selection takes priority over unblurring.
+        const bool selecting =
+            e->modifiers() & (Qt::ControlModifier | Qt::ShiftModifier);
+        if (!selecting) {
+            const QModelIndex idx = indexAt(e->pos());
+            if (!idx.isValid()) {
+                emit spoilerClearRequested();
+            } else {
+                bool consumed = false;
+                emit spoilerClicked(idx, &consumed);
+                if (consumed) {
+                    e->accept();
+                    return;
+                }
             }
         }
     }
@@ -912,7 +918,9 @@ void GridView::mousePressEvent(QMouseEvent *e) {
 bool GridView::viewportEvent(QEvent *e) {
     if (e->type() == QEvent::MouseMove) {
         auto *me = static_cast<QMouseEvent *>(e);
-        emit spoilerHovered(indexAt(me->pos()));
+        const bool selecting =
+            me->modifiers() & (Qt::ControlModifier | Qt::ShiftModifier);
+        emit spoilerHovered(selecting ? QModelIndex() : indexAt(me->pos()));
     } else if (e->type() == QEvent::Leave) {
         emit spoilerHovered(QModelIndex()); // pointer left the grid
     }
@@ -1815,6 +1823,11 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
                     effectiveDownloadDir(m_settings);
                 bool touched = false;
                 int favAdded = 0;
+                QHash<QString, QString> finalByUrl;
+                for (const auto &[url, path] : s.finalPaths) {
+                    if (!url.isEmpty() && !path.isEmpty())
+                        finalByUrl.insert(url, path);
+                }
                 for (const Post &p : s.downloaded) {
                     const auto [site, pid] = favIdentity(p);
                     // Strays follow their own toggle (default on): they have
@@ -1832,14 +1845,19 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
                         touched = true;
                     }
                     // Point favourites at the file just written (or an
-                    // earlier copy): they open from disk afterwards.
+                    // earlier copy): they open from disk afterwards. Use
+                    // the manager's recorded final path (md5 renames,
+                    // collision suffixes and sanitized folders included).
                     if (m_favDb.isFavourite(site, pid)) {
-                        const QString tag = RemotePosts::fsTagForPost(p);
-                        m_favDb.setLocalPath(
-                            site, pid,
-                            dest + u'/' + tag + u'/' +
-                                RemotePosts::downloadFileName(tag,
-                                                              p.rawJson));
+                        QString localPath = finalByUrl.value(p.fileUrl);
+                        if (localPath.isEmpty()) {
+                            const QString tag = RemotePosts::fsTagForPost(p);
+                            localPath =
+                                dest + u'/' +
+                                RemotePosts::safeFolderSegment(tag) + u'/' +
+                                RemotePosts::downloadFileName(tag, p.rawJson);
+                        }
+                        m_favDb.setLocalPath(site, pid, localPath);
                         touched = true;
                     }
                 }
@@ -1948,14 +1966,18 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
         // Hard safeguard: library archive roots are never written to.
         if (refuseArchiveWrite(abs, effectiveDownloadDir(m_settings)))
             return;
+        const auto favByPath = favKeysByPath(m_favDb.localPaths());
+        const auto favKeys = favKeysFor(p, favByPath);
         QFile::remove(abs);
         const QFileInfo fi(abs);
         QFile::remove(fi.absolutePath() + u'/' + fi.completeBaseName() +
                       QStringLiteral(".json"));
         QFile::remove(abs + QStringLiteral(".json"));
-        invalidateDownloadIndex();
-        repaintFavMarks();
-        updateViewerBadges();
+        // Favourites are kept by this button, but their download link must
+        // not keep pointing at the deleted file.
+        for (const auto &key : favKeys)
+            m_favDb.setLocalPath(key.first, key.second, QString());
+        refreshAfterDelete({abs});
         statusBar()->showMessage(tr("Deleted %1").arg(fi.fileName()), 4000);
     });
     connect(m_viewer, &ViewerPage::refreshRequested, this,

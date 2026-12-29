@@ -640,34 +640,62 @@ void MainWindow::applyStrayTagUpdates(
         QString c = QFileInfo(path).canonicalFilePath();
         return c.isEmpty() ? QFileInfo(path).absoluteFilePath() : c;
     };
-    QHash<QString, Post> updates; // canonical absFile -> parsed tag fields
+    struct Update {
+        QString path;
+        Post parsed;
+        QStringList keys;
+    };
+    QVector<Update> updates;
     for (const auto &[abs, obj] : written) {
         Post parsed;
-        if (MetaParser::parse(obj, parsed))
-            updates.insert(canon(abs), parsed);
+        if (!MetaParser::parse(obj, parsed))
+            continue;
+        parsed.absFile = abs;
+        Update u;
+        u.path = canon(abs);
+        u.parsed = parsed;
+        u.keys = postSyncKeys(parsed);
+        const QString pk = QStringLiteral("path:") + u.path;
+        if (!u.keys.contains(pk))
+            u.keys.append(pk);
+        updates.append(u);
     }
     if (updates.isEmpty())
         return;
+    auto matchUpdate = [&updates, &canon](const Post &p) -> const Update * {
+        if (!p.absFile.isEmpty()) {
+            const QString cp = canon(p.absFile);
+            for (const Update &u : updates)
+                if (u.path == cp)
+                    return &u;
+        }
+        const QStringList keys = postSyncKeys(p);
+        if (keys.isEmpty())
+            return nullptr;
+        for (const Update &u : updates)
+            for (const QString &k : keys)
+                if (u.keys.contains(k))
+                    return &u;
+        return nullptr;
+    };
     // Only tag/rating presence travels: identity (site/id/post URL, local
     // path) always stays with the row being patched.
-    auto mergeTags = [&updates, &canon](Post &p) {
-        if (p.absFile.isEmpty())
+    auto mergeTags = [&matchUpdate](Post &p) -> bool {
+        const Update *u = matchUpdate(p);
+        if (!u)
             return false;
-        const auto it = updates.constFind(canon(p.absFile));
-        if (it == updates.constEnd())
-            return false;
-        const Post &u = it.value();
-        p.tags = u.tags;
-        p.tagsArtist = u.tagsArtist;
-        p.tagsCharacter = u.tagsCharacter;
-        p.tagsCopyright = u.tagsCopyright;
-        p.tagsGeneral = u.tagsGeneral;
-        p.tagsMeta = u.tagsMeta;
-        p.customTags = u.customTags;
-        p.untyped = u.untyped;
-        p.rating = u.rating;
-        p.ratingInferred = u.ratingInferred;
-        p.ratingOverridden = u.ratingOverridden;
+        const Post &parsed = u->parsed;
+        p.tags = parsed.tags;
+        p.tagsArtist = parsed.tagsArtist;
+        p.tagsCharacter = parsed.tagsCharacter;
+        p.tagsCopyright = parsed.tagsCopyright;
+        p.tagsGeneral = parsed.tagsGeneral;
+        p.tagsMeta = parsed.tagsMeta;
+        p.customTags = parsed.customTags;
+        p.untyped = parsed.untyped;
+        p.rating = parsed.rating;
+        p.ratingInferred = parsed.ratingInferred;
+        p.ratingOverridden = parsed.ratingOverridden;
         p.hasMeta = true;
         return true;
     };
@@ -687,34 +715,39 @@ void MainWindow::applyStrayTagUpdates(
         mergeTags(p);
     for (Post &p : m_allPosts)
         mergeTags(p);
-    // Favourites rows linked to the edited files: persist the flat union
-    // too, otherwise search (which reads Post::tags) stays blind.
+    for (Post &p : m_browseMerged)
+        mergeTags(p);
+    // Favourites rows matching by path, post URL, hash or site+id:
+    // downloaded and unlinked favourite twins stay in sync too.
     if (m_favDb.isOpen()) {
-        QHash<QString, const Post *> byPath;
-        for (auto it = updates.constBegin(); it != updates.constEnd(); ++it)
-            byPath.insert(it.key(), &it.value());
-        const auto paths = m_favDb.mediaPaths();
         QHash<QPair<QString, qint64>, FavDb::TagSplit> splits;
         QHash<QPair<QString, qint64>, QPair<QString, bool>> ratings;
-        for (auto it = paths.constBegin(); it != paths.constEnd(); ++it) {
-            const auto hit = byPath.constFind(canon(it.value()));
-            if (hit == byPath.constEnd())
+        QHash<QPair<QString, qint64>, QString> linkFixes;
+        for (const Post &fav : m_favDb.identityPosts()) {
+            const Update *u = matchUpdate(fav);
+            if (!u)
                 continue;
-            const Post &u = *hit.value();
+            const auto key = favIdentity(fav);
+            const Post &p = u->parsed;
             FavDb::TagSplit s;
-            s.tags = u.tags;
-            s.artist = u.tagsArtist;
-            s.character = u.tagsCharacter;
-            s.copyright = u.tagsCopyright;
-            s.general = u.tagsGeneral;
-            s.meta = u.tagsMeta;
-            s.untyped = u.untyped;
-            splits.insert(it.key(), s);
-            ratings.insert(it.key(), {u.rating, u.ratingOverridden});
+            s.tags = p.tags;
+            s.artist = p.tagsArtist;
+            s.character = p.tagsCharacter;
+            s.copyright = p.tagsCopyright;
+            s.general = p.tagsGeneral;
+            s.meta = p.tagsMeta;
+            s.untyped = p.untyped;
+            splits.insert(key, s);
+            ratings.insert(key, {p.rating, p.ratingOverridden});
+            if ((fav.absFile.isEmpty() || !QFileInfo::exists(fav.absFile)) &&
+                !u->path.isEmpty() && QFileInfo::exists(u->path))
+                linkFixes.insert(key, u->path);
         }
         if (!splits.isEmpty()) {
             m_favDb.setTagSplits(splits);
             m_favDb.setRatingStates(ratings);
+            if (!linkFixes.isEmpty())
+                m_favDb.setLocalPaths(linkFixes);
             // The DB now has the new tags, but an open Favourites tab still
             // holds the old Post snapshots (empty for a remote/backing-path
             // stray). Reload them so the grid/sidebar/metadata match.
@@ -744,18 +777,7 @@ void MainWindow::applyStrayTagUpdates(
         m_viewer->setPosts(m_current);
         if (!keep.isNull())
             m_viewer->showThumbPreview(keep);
-        int row = -1;
-        for (int i = 0; i < m_current.size(); ++i) {
-            if (!m_current.at(i).isRemote &&
-                updates.contains(canon(m_current.at(i).absFile))) {
-                row = i;
-                break;
-            }
-        }
-        if (row >= 0)
-            m_viewer->showRow(row);
         m_viewer->refreshCurrentPost();
     }
     maybeClassify();
 }
-

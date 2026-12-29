@@ -75,6 +75,10 @@ class Client;
 class HydrusFetch;
 
 std::pair<QString, qint64> favIdentity(const Post &p);
+// Cross-view post identity tokens: canonical local path, normalized post
+// URL, content md5, and site-qualified post id. Used to keep Favourites
+// and Downloads rows/metadata in sync even when their DB links drifted.
+QStringList postSyncKeys(const Post &post);
 QString favVetoKey(const QString &site, qint64 pid);
 extern const QString kSrcDownloads;
 extern const QString kSrcFavourites;
@@ -416,6 +420,8 @@ private slots:
     void blurGridSpoilers(bool instant = false);
     void expireGridSpoilerTrail();
     void refreshFavTabs(); // re-list the DB into every open fav tab
+    // Auto-refresh visible/cached views after a file was deleted from disk.
+    void refreshAfterDelete(const QStringList &removedFiles);
     // In-place unfavourite: drop these DB identities from every open
     // favourites tab and remove the visible rows without a grid refill.
     void removeFavRows(const QSet<QString> &removedKeys);
@@ -448,7 +454,7 @@ private slots:
     void addRatingOverrideMenu(QMenu *menu, const QVector<Post> &targets);
     void setPostRatingOverride(const QVector<Post> &targets,
                                const QString &rating);
-    void maybeDeleteUnfavFile(const Post &post); // unfav-deletes-file option
+    QString maybeDeleteUnfavFile(const Post &post); // unfav-deletes-file option
     void importLosnBackup();
     void exportLibraryCsv(); // File menu: favourites + downloads -> CSV
     void importLibraryCsv(); // File menu: restore a CSV backup
@@ -728,6 +734,8 @@ private:
     struct DownloadedIndex {
         QSet<QString> md5s;
         QSet<QString> stems;
+        QHash<QString, QString> md5Paths;
+        QHash<QString, QString> stemPaths;
         QString root;
         qint64 stamp = -1;
     };

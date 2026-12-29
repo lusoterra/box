@@ -421,7 +421,9 @@ void MainWindow::toggleFavourite(const Post &post) {
             m_downloads->cancelUrls({post.fileUrl});
         m_viewer->setFaved(false);
         updateViewerBadges();
-        maybeDeleteUnfavFile(post);
+        const QString deleted = maybeDeleteUnfavFile(post);
+        if (!deleted.isEmpty())
+            refreshAfterDelete({deleted});
         statusBar()->showMessage(tr("Removed from favourites"), 3000);
     } else {
         if (!m_favDb.add(post)) {
@@ -449,21 +451,97 @@ void MainWindow::toggleFavourite(const Post &post) {
 // Delete the downloaded copy behind an unfavourite when the option is on.
 // Only files inside the download folder qualify: library archives are
 // never touched by unfavouriting.
-void MainWindow::maybeDeleteUnfavFile(const Post &post) {
+QString MainWindow::maybeDeleteUnfavFile(const Post &post) {
     if (!m_settings.unfavDeletesFile || post.absFile.isEmpty())
-        return;
+        return {};
     const QString dlRoot =
         QDir(effectiveDownloadDir(m_settings)).canonicalPath();
     const QString abs = QFileInfo(post.absFile).canonicalFilePath();
     // Hard safeguard: library archive roots are never written to.
     if (refuseArchiveWrite(abs, dlRoot))
-        return;
+        return {};
     if (!dlRoot.isEmpty() && !abs.isEmpty() &&
         (abs == dlRoot || abs.startsWith(dlRoot + u'/'))) {
         if (DownloadManager::removeMediaAndSidecars(abs)) {
-            invalidateDownloadIndex();
             statusBar()->showMessage(tr("Deleted %1").arg(abs), 6000);
+            return abs;
         }
     }
+    return {};
+}
+
+// After files disappear from disk, drop them from cached Downloads/local
+// rows and rebuild whichever view is on screen (favourites reload from DB).
+void MainWindow::refreshAfterDelete(const QStringList &removedFiles) {
+    auto canon = [](const QString &path) {
+        const QFileInfo fi(path);
+        const QString c = fi.canonicalFilePath();
+        return c.isEmpty() ? fi.absoluteFilePath() : c;
+    };
+    QSet<QString> removed;
+    for (const QString &f : removedFiles) {
+        if (f.isEmpty())
+            continue;
+        const QString c = canon(f);
+        removed.insert(c);
+        const QString parent = QFileInfo(c).absolutePath();
+        const QString canonParent = QDir(parent).canonicalPath();
+        m_dirtyRoots.insert(canonParent.isEmpty() ? parent : canonParent);
+    }
+    if (removed.isEmpty())
+        return;
+    invalidateDownloadIndex();
+    auto prune = [&removed, &canon](QVector<Post> &rows) -> bool {
+        const auto next = std::remove_if(
+            rows.begin(), rows.end(), [&](const Post &p) {
+                return !p.absFile.isEmpty() &&
+                       removed.contains(canon(p.absFile));
+            });
+        if (next == rows.end())
+            return false;
+        rows.erase(next, rows.end());
+        return true;
+    };
+    for (BrowserTab *t : m_tabs) {
+        if (!t->isFavourites)
+            prune(t->browseMerged);
+    }
+    bool currentRowsChanged = prune(m_browseMerged);
+    currentRowsChanged = prune(m_current) || currentRowsChanged;
+    currentRowsChanged = prune(m_allPosts) || currentRowsChanged;
+    refreshFavTabs();
+    BrowserTab *t = currentTab();
+    if (!t)
+        return;
+    if (t->isHydrus) {
+        loadHydrusTab(t);
+    } else if (t->isGenAi) {
+        loadGenAiTab(t);
+    } else if (t->isFavourites) {
+        // refreshFavTabs() already rebuilt the visible favourites rows.
+    } else if (t->isRemote) {
+        if (t->sites.contains(kSrcDownloads)) {
+            m_browseMerged = t->browseMerged;
+            applyBrowseFilter();
+        } else if (currentRowsChanged) {
+            applyBrowseFilter();
+        }
+    } else {
+        startScan(m_root);
+    }
+    if (m_pages && m_pages->currentIndex() == 1 && m_viewer &&
+        !t->isFavourites) {
+        if (m_current.isEmpty()) {
+            backToGrid();
+        } else {
+            const int row = qBound(0, m_viewer->currentRow(),
+                                   static_cast<int>(m_current.size()) - 1);
+            m_viewer->setPosts(m_current);
+            m_viewer->showRow(row);
+            m_viewer->refreshCurrentPost();
+        }
+    }
+    updateViewerBadges();
+    repaintFavMarks();
 }
 

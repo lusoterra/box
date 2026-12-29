@@ -193,11 +193,17 @@ const MainWindow::DownloadedIndex &MainWindow::downloadDiskIndex() {
             suffix == QStringLiteral("tmp"))
             continue;
         const QString stem = fi.completeBaseName();
+        const QString abs = fi.absoluteFilePath();
         m_dlIndex.stems.insert(stem);
+        if (!m_dlIndex.stemPaths.contains(stem))
+            m_dlIndex.stemPaths.insert(stem, abs);
         const auto m = md5Stem.match(stem);
-        if (m.hasMatch())
-            m_dlIndex.md5s.insert(
-                m.captured(QStringLiteral("md5")).toLower());
+        if (m.hasMatch()) {
+            const QString md5 = m.captured(QStringLiteral("md5")).toLower();
+            m_dlIndex.md5s.insert(md5);
+            if (!m_dlIndex.md5Paths.contains(md5))
+                m_dlIndex.md5Paths.insert(md5, abs);
+        }
     }
     return m_dlIndex;
 }

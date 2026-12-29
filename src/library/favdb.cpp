@@ -829,6 +829,42 @@ QVector<Post> FavDb::list(int limit) {
     return out;
 }
 
+QVector<Post> FavDb::identityPosts() {
+    QVector<Post> out;
+    if (!m_open)
+        return out;
+    QSqlQuery q(QSqlDatabase::database(m_conn));
+    if (!q.exec(QStringLiteral(
+            "SELECT site, post_id, file_url, post_url, local_path "
+            "FROM favourites")))
+        return out;
+    while (q.next()) {
+        Post p;
+        const QString site = q.value(0).toString();
+        p.isRemote = site != QStringLiteral("local");
+        p.siteName = p.isRemote ? site : QString();
+        p.id = q.value(1).toLongLong();
+        p.fileUrl = q.value(2).toString();
+        const QString url = q.value(3).toString();
+        if (isHttpLike(url))
+            p.postUrl = url;
+        QString local = q.value(4).toString();
+        if (isSidecarPath(local))
+            local = mediaPathForSidecar(local);
+        if (local.isEmpty() && !url.isEmpty() && !isHttpLike(url))
+            local = url;
+        if (!local.isEmpty()) {
+            p.absFile = local;
+            p.file = local;
+        } else if (!url.isEmpty() && !isHttpLike(url)) {
+            p.absFile = url;
+            p.file = url;
+        }
+        out.append(p);
+    }
+    return out;
+}
+
 QHash<QPair<QString, qint64>, qint64> FavDb::addedTimes() {
     QHash<QPair<QString, qint64>, qint64> out;
     if (!m_open)
