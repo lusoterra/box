@@ -660,6 +660,36 @@ private slots:
         QSqlDatabase::removeDatabase(QStringLiteral("healcheck"));
     }
 
+    void ratingOverrideRoundTripsAndSkipsInference() {
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        FavDb db;
+        QVERIFY(db.open(tmp.path()));
+        Post p = samplePost();
+        p.tags = p.tagsGeneral = QStringLiteral("1girl nude");
+        p.rating = QStringLiteral("general");
+        p.ratingOverridden = true;
+        QVERIFY(db.add(p));
+        QVector<Post> rows = db.list();
+        QCOMPARE(rows.size(), 1);
+        QCOMPARE(rows.first().rating, QStringLiteral("general"));
+        QVERIFY(rows.first().ratingOverridden);
+        QVERIFY(!rows.first().ratingInferred);
+        QHash<QPair<QString, qint64>, QPair<QString, bool>> states;
+        states.insert({QStringLiteral("Gelbooru"), 7103104},
+                      {QStringLiteral("questionable"), true});
+        QCOMPARE(db.setRatingStates(states), 1);
+        rows = db.list();
+        QCOMPARE(rows.first().rating, QStringLiteral("questionable"));
+        QVERIFY(rows.first().ratingOverridden);
+        states[{QStringLiteral("Gelbooru"), 7103104}] =
+            {QStringLiteral("general"), false};
+        QCOMPARE(db.setRatingStates(states), 1);
+        rows = db.list();
+        QVERIFY(!rows.first().ratingOverridden);
+        QCOMPARE(rows.first().rating, QStringLiteral("explicit")); // healed
+    }
+
     void mediaPathsIncludesBackingFile() {
         // A stray favourited as a remote row (id 0, no post page) stores
         // its media path in post_url and leaves local_path NULL. Tag

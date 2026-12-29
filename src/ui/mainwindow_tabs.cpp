@@ -543,6 +543,85 @@ void MainWindow::onTabClosed(int index) {
     saveTabsNow();
 }
 
+void MainWindow::duplicateTab(int tabIdx) {
+    if (tabIdx < 0 || tabIdx >= m_tabs.size())
+        return;
+    saveCurrentTab();
+    auto *copy = new BrowserTab(*m_tabs.at(tabIdx));
+    copy->localPosts.clear();
+    copy->browseMerged.clear();
+    copy->favouritesLoaded = false;
+    copy->browseFilterKey.clear();
+    copy->viewerKey.clear();
+    copy->scrollRow = -1;
+    m_tabs.append(copy);
+    m_tabBar->addTab(QString());
+    updateTabTitle(static_cast<int>(m_tabs.size()) - 1);
+    m_tabBar->setCurrentIndex(static_cast<int>(m_tabs.size())); // +1: welcome
+    saveTabsNow();
+}
+
+void MainWindow::showTabContextMenu(int tabBarIndex, const QPoint &globalPos) {
+    if (tabBarIndex <= 0)
+        return;
+    const int tabIdx = tabBarIndex - 1;
+    if (tabIdx < 0 || tabIdx >= m_tabs.size())
+        return;
+    BrowserTab *t = m_tabs.at(tabIdx);
+    QMenu menu(this);
+    QAction *close = menu.addAction(UiIcons::icon(QStringLiteral("x")),
+                                    tr("Close"));
+    connect(close, &QAction::triggered, this,
+            [this, tabBarIndex] { onTabClosed(tabBarIndex); });
+    QAction *dup = menu.addAction(UiIcons::icon(QStringLiteral("copy")),
+                                  tr("Duplicate"));
+    connect(dup, &QAction::triggered, this,
+            [this, tabIdx] { duplicateTab(tabIdx); });
+    const QStringList realSites =
+        t->isRemote ? realBooruSites(t->sites) : QStringList();
+    if (!realSites.isEmpty()) {
+        menu.addSeparator();
+        QMenu *browser = menu.addMenu(
+            UiIcons::icon(QStringLiteral("globe")), tr("Open in browser"));
+        const BooruSite *site = RemoteSource::siteFor(realSites.first());
+        const bool haveSite = site && !site->baseUrl.isEmpty();
+        QStringList tags =
+            t->activeTags +
+            t->searchQuery.split(QChar::Space, Qt::SkipEmptyParts);
+        tags.removeDuplicates();
+        QAction *front =
+            browser->addAction(tr("Open front page"));
+        QAction *latest =
+            browser->addAction(tr("Open latest posts (0 tags)"));
+        QAction *thisSearch = browser->addAction(tr("Open this search"));
+        thisSearch->setEnabled(haveSite && !tags.isEmpty());
+        front->setEnabled(haveSite);
+        latest->setEnabled(haveSite);
+        if (haveSite) {
+            const QString frontUrl = RemotePosts::browserFrontUrl(*site);
+            const QString latestUrl =
+                RemotePosts::browserSearchUrl(*site, {});
+            const QString searchUrl =
+                RemotePosts::browserSearchUrl(*site, tags);
+            connect(front, &QAction::triggered, this, [frontUrl] {
+                QDesktopServices::openUrl(QUrl(frontUrl));
+            });
+            connect(latest, &QAction::triggered, this, [latestUrl] {
+                QDesktopServices::openUrl(QUrl(latestUrl));
+            });
+            connect(thisSearch, &QAction::triggered, this, [searchUrl] {
+                QDesktopServices::openUrl(QUrl(searchUrl));
+            });
+        } else {
+            front->setToolTip(tr("Set the site URL first"));
+            latest->setToolTip(tr("Set the site URL first"));
+        }
+        if (tags.isEmpty())
+            thisSearch->setToolTip(tr("This tab has no tags"));
+    }
+    menu.exec(globalPos);
+}
+
 void MainWindow::closeCurrentTab() {
     if (m_curTab < 0)
         return; // home/welcome: nothing to close

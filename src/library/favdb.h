@@ -90,6 +90,9 @@ public:
         QString artist, character, copyright, general, meta, untyped;
     };
     int setTagSplits(const QHash<QPair<QString, qint64>, TagSplit> &splits);
+    // Persist manual rating overrides (rating + flag).
+    int setRatingStates(
+        const QHash<QPair<QString, qint64>, QPair<QString, bool>> &states);
     void clear();
 
 private:

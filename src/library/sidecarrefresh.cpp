@@ -53,7 +53,8 @@ QList<Job> collect(const QString &downloadDir,
 QJsonObject mergePreserved(const QJsonObject &fresh,
                            const QJsonObject &existing) {
     QJsonObject out = fresh;
-    for (const char *key : {"post_url", "box_notes", "md5"}) {
+    for (const char *key : {"post_url", "box_notes", "md5",
+                            "box_tags_override", "box_rating_override"}) {
         const QString k = QString::fromLatin1(key);
         if (!out.contains(k) && existing.contains(k))
             out.insert(k, existing.value(k));

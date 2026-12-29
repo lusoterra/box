@@ -59,6 +59,7 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QMenu>
+#include <QMouseEvent>
 #include <QWidgetAction>
 #include <QMenuBar>
 #include <QMessageBox>
@@ -261,6 +262,32 @@ void MainWindow::maybeResumeDownloads() {
 }
 
 bool MainWindow::eventFilter(QObject *o, QEvent *e) {
+    // Spoiler focus rules: leaving the window starts the re-blur timer; a
+    // click anywhere off a post re-blurs immediately (grid and viewer).
+    if (e->type() == QEvent::WindowDeactivate && o == this) {
+        if (m_spoilerRevealTimer)
+            m_spoilerRevealTimer->start(qMax(0, m_settings.blurRevealDelay));
+    } else if (e->type() == QEvent::MouseButtonPress) {
+        auto *w = qobject_cast<QWidget *>(o);
+        if (w && w->window() == this) {
+            auto *me = static_cast<QMouseEvent *>(e);
+            bool onPost = false;
+            if (m_grid && w == m_grid->viewport() &&
+                m_grid->viewport()->rect().contains(me->pos()) &&
+                m_grid->indexAt(me->pos()).isValid()) {
+                onPost = true;
+            } else if (m_pages && m_pages->currentIndex() == 1 && m_viewer &&
+                       m_viewer->isMediaWidget(w)) {
+                onPost = true;
+            }
+            if (!onPost) {
+                blurGridSpoilers(true);
+                if (m_pages && m_pages->currentIndex() == 1 && m_viewer &&
+                    !m_viewer->isMediaWidget(w))
+                    m_viewer->reblurSpoiler(true);
+            }
+        }
+    }
     // Dropping local files anywhere in this window (grid, sidebar, viewer,
     // even the omnibar) opens the same stray/Hydrus chooser. The app-level
     // filter runs before the target widget can turn the URL list into text.

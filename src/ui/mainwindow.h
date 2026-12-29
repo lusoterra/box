@@ -72,6 +72,7 @@ struct ShareItem;
 namespace Hydrus {
 class Client;
 }
+class HydrusFetch;
 
 std::pair<QString, qint64> favIdentity(const Post &p);
 QString favVetoKey(const QString &site, qint64 pid);
@@ -167,10 +168,11 @@ public:
     void setSpinAngle(int deg) { m_spinAngle = deg; }
     // Mature-content spoiler. `revealed` is owned by MainWindow and keyed
     // by the model's stable card key (UserRole+4).
-    void setSpoiler(bool enabled, bool explicitOn, bool sensitiveOn,
-                    qreal blur, int dim, bool animate,
-                    const QSet<QString> *revealed);
-    void startSpoilerAnimation(const QString &key, bool blurred);
+    void setSpoiler(bool enabled, bool generalOn, bool sensitiveOn,
+                    bool questionableOn, bool explicitOn, qreal blur, int dim,
+                    bool animate, const QSet<QString> *revealed);
+    void startSpoilerAnimation(const QString &key, bool blurred,
+                               bool instant = false);
     void clearSpoilerAnimation();
     // Geometry of the filename line under the info card, in viewport
     // coordinates for one item (same math as paint; used for the hover
@@ -200,8 +202,10 @@ private:
     const QHash<QString, ThumbLoadState> *m_loadStates = nullptr;
     int m_spinAngle = 0;
     bool m_blurEnabled = false;
-    bool m_blurExplicit = true;
+    bool m_blurGeneral = false;
     bool m_blurSensitive = false;
+    bool m_blurQuestionable = false;
+    bool m_blurExplicit = true;
     qreal m_blurRadius = 14.0;
     int m_blurDim = 102;
     bool m_blurAnimate = true;
@@ -407,8 +411,10 @@ private slots:
     void applySpoilerSettings();
     void applyViewerSidebarVisibility();
     bool spoilerRating(const QString &rating) const;
+    bool spoilerPointerOnPost() const;
     void revealGridSpoiler(const QModelIndex &index);
-    void blurGridSpoilers();
+    void blurGridSpoilers(bool instant = false);
+    void expireGridSpoilerTrail();
     void refreshFavTabs(); // re-list the DB into every open fav tab
     // In-place unfavourite: drop these DB identities from every open
     // favourites tab and remove the visible rows without a grid refill.
@@ -437,6 +443,11 @@ private slots:
     void onMetaMarksChanged(const QString &siteKey, qint64 postId,
                             bool hasComments, bool hasNotes);
     void showGridMenu(const QPoint &pos); // right-click actions on posts
+    void showTabContextMenu(int tabBarIndex, const QPoint &globalPos);
+    void duplicateTab(int tabIdx);
+    void addRatingOverrideMenu(QMenu *menu, const QVector<Post> &targets);
+    void setPostRatingOverride(const QVector<Post> &targets,
+                               const QString &rating);
     void maybeDeleteUnfavFile(const Post &post); // unfav-deletes-file option
     void importLosnBackup();
     void exportLibraryCsv(); // File menu: favourites + downloads -> CSV
@@ -462,6 +473,12 @@ private slots:
     QString refreshReason(const Post &post);
     void onRefreshDone(qint64 reqId, const QJsonObject &raw);
     void onRefreshFailed(qint64 reqId, const QString &error);
+    // Per-post tag override actions (grid/viewer context menu, bulk-safe).
+    QString localMediaForPost(const Post &post);
+    void overrideTagsFromHydrus(const QVector<Post> &targets);
+    void redownloadTagsFromBooru(const QVector<Post> &targets);
+    bool postHasHydrusOverrideTarget(const Post &post, bool *readOnly = nullptr);
+    bool postHasBooruRefreshTarget(const Post &post, bool *readOnly = nullptr);
     void loadStylesheet();
     void applyFilter();
     void onSearchEdited(const QString &text);
@@ -863,7 +880,9 @@ private:
     ViewerPage *m_viewer = nullptr;
     GalleryDelegate *m_delegate = nullptr;
     QSet<QString> m_spoilerRevealed; // grid card keys revealed this session
-    QTimer *m_spoilerRevealTimer = nullptr; // hover leave -> re-blur delay
+    QHash<QString, qint64> m_spoilerTrailExpiry; // trail key -> deadline ms
+    QTimer *m_spoilerRevealTimer = nullptr; // off-post/window -> re-blur
+    QTimer *m_spoilerTrailTimer = nullptr; // per-card trail expiry
     QStandardItemModel *m_model = nullptr;
     ThumbLoader *m_thumbs = nullptr;
     VideoThumbGrabber *m_videoThumbs = nullptr;
@@ -1031,6 +1050,46 @@ private:
     Post m_refreshPost; // post currently being tag-refreshed
     RefreshTarget m_refreshTarget;
     qint64 m_refreshReq = 0; // refresh generation: stale completions drop
+    // Bulk Hydrus tag override queue.
+    struct TagOverrideJob {
+        Post post;
+        QString mediaPath;
+        QString sidecar;
+    };
+    QVector<TagOverrideJob> m_tagOverrideJobs;
+    HydrusFetch *m_tagOverrideFetch = nullptr;
+    QVector<QPair<QString, QJsonObject>> m_tagOverrideWritten;
+    int m_tagOverrideTotal = 0;
+    int m_tagOverrideDone = 0;
+    int m_tagOverrideOk = 0;
+    int m_tagOverrideMissing = 0;
+    int m_tagOverrideErrors = 0;
+    int m_tagOverrideSkipped = 0;
+    void startNextTagOverrideJob();
+    void finishTagOverrides();
+    // Bulk booru tag redownload queue (3 flights).
+    struct TagBooruJob {
+        Post post;
+        RefreshTarget target;
+        QString mediaPath;
+        QString sidecar;
+        bool clearRating = false;
+    };
+    QVector<TagBooruJob> m_tagBooruPending;
+    QVector<PostRefresher *> m_tagBooruFlights;
+    QHash<qint64, TagBooruJob> m_tagBooruActive;
+    qint64 m_tagBooruNextId = 1;
+    QVector<QPair<QString, QJsonObject>> m_tagBooruWritten;
+    QVector<QPair<Post, Post>> m_tagBooruRemoteUpdates; // orig, merged
+    int m_tagBooruTotal = 0;
+    int m_tagBooruDone = 0;
+    int m_tagBooruUpdated = 0;
+    int m_tagBooruFailed = 0;
+    int m_tagBooruSkipped = 0;
+    void startTagBooruFlights();
+    void onTagBooruRefreshed(qint64 reqId, const QJsonObject &raw);
+    void onTagBooruFailed(qint64 reqId, const QString &error);
+    void finishTagBooruRefetch();
     BrowserTab *m_searchTab = nullptr; // tab that owns the in-flight search
     // Tabs (tabbar index 0 = welcome, m_tabs[i] <-> tabbar i+1)
     MarqueeTabBar *m_tabBar = nullptr;

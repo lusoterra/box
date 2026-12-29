@@ -1134,6 +1134,11 @@ bool DownloadManager::completeJob(DownloadJob &job, QString *error,
         }
         job.post.rawJson = raw;
     }
+    // A manual rating override set before the download survives in the
+    // sidecar and wins over the booru's rating on later scans.
+    if (job.post.ratingOverridden)
+        job.post.rawJson[QStringLiteral("box_rating_override")] =
+            job.post.rating;
     // Sidecar: raw API object, content-routed by the scanner on rescan.
     QFile jf(job.jsonPath);
     if (jf.open(QIODevice::WriteOnly | QIODevice::Truncate)) {

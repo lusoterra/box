@@ -1531,15 +1531,61 @@ private slots:
         };
 
         QSet<QString> revealed;
-        delegate.setSpoiler(false, true, false, 60, 40, true, &revealed);
+        delegate.setSpoiler(false, false, false, false, true, 60, 40, true, &revealed);
         const QImage normal = render();
-        delegate.setSpoiler(true, true, false, 60, 40, true, &revealed);
+        delegate.setSpoiler(true, false, false, false, true, 60, 40, true, &revealed);
         const QImage blurred = render();
         QVERIFY(blurred != normal);
 
         revealed.insert(QStringLiteral("key1"));
-        delegate.setSpoiler(true, true, false, 60, 40, true, &revealed);
+        delegate.setSpoiler(true, false, false, false, true, 60, 40, true, &revealed);
         QCOMPARE(render(), normal);
+    }
+
+    // All four rating levels can independently enable the blur; Gelbooru
+    // sensitive and Szuru sketchy/questionable normalize into these.
+    void gallerySpoilerRatingLevels() {
+        QStandardItemModel model;
+        auto *item = new QStandardItem(QStringLiteral("post.png"));
+        QImage thumb(64, 64, QImage::Format_RGB32);
+        for (int y = 0; y < 64; ++y)
+            for (int x = 0; x < 64; ++x)
+                thumb.setPixelColor(x, y, (x / 8 + y / 8) % 2
+                                               ? QColor(230, 80, 80)
+                                               : QColor(80, 120, 230));
+        item->setData(QPixmap::fromImage(thumb), Qt::DecorationRole);
+        item->setData(QStringLiteral("questionable"), Qt::UserRole + 1);
+        item->setData(QStringLiteral("k"), Qt::UserRole + 4);
+        item->setData(QStringLiteral("+1"), Qt::UserRole + 3);
+        item->setData(QStringLiteral("#1"), Qt::UserRole + 6);
+        model.appendRow(item);
+        const QModelIndex idx = model.index(0, 0);
+        GalleryDelegate delegate;
+        QStyleOptionViewItem opt;
+        opt.rect = QRect(0, 0, 210, 210);
+        opt.state = QStyle::State_Enabled;
+        auto render = [&] {
+            QImage out(220, 220, QImage::Format_ARGB32_Premultiplied);
+            out.fill(Qt::transparent);
+            QPainter p(&out);
+            delegate.paint(&p, opt, idx);
+            p.end();
+            return out;
+        };
+        QSet<QString> revealed;
+        delegate.setSpoiler(true, false, false, false, true, 14, 0, false,
+                            &revealed);
+        const QImage normal = render();
+        delegate.setSpoiler(true, false, false, true, true, 14, 0, false,
+                            &revealed);
+        QVERIFY(render() != normal);
+        model.setData(idx, QStringLiteral("general"), Qt::UserRole + 1);
+        delegate.setSpoiler(true, false, false, false, true, 14, 0, false,
+                            &revealed);
+        const QImage normalGeneral = render();
+        delegate.setSpoiler(true, true, false, false, true, 14, 0, false,
+                            &revealed);
+        QVERIFY(render() != normalGeneral);
     }
 
     // A card painted before its thumbnail arrives blurs the placeholder.
@@ -1572,7 +1618,7 @@ private slots:
         };
 
         QSet<QString> revealed;
-        delegate.setSpoiler(true, true, false, 14, 0, false, &revealed);
+        delegate.setSpoiler(true, false, false, false, true, 14, 0, false, &revealed);
         const QImage before = render();
         QImage thumb(64, 64, QImage::Format_RGB32);
         thumb.fill(QColor(235, 60, 60));

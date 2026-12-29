@@ -32,6 +32,7 @@ QJsonObject postToJson(const Post &p) {
     o[QStringLiteral("score")] = p.score;
     o[QStringLiteral("rating")] = p.rating;
     o[QStringLiteral("ratingInferred")] = p.ratingInferred;
+    o[QStringLiteral("ratingOverridden")] = p.ratingOverridden;
     o[QStringLiteral("tags")] = p.tags;
     o[QStringLiteral("tagsArtist")] = p.tagsArtist;
     o[QStringLiteral("tagsCharacter")] = p.tagsCharacter;
@@ -85,6 +86,8 @@ void postFromJson(const QJsonObject &o, Post &p) {
     p.score = o.value(QStringLiteral("score")).toInt();
     p.rating = o.value(QStringLiteral("rating")).toString(QStringLiteral("general"));
     p.ratingInferred = o.value(QStringLiteral("ratingInferred")).toBool();
+    p.ratingOverridden =
+        o.value(QStringLiteral("ratingOverridden")).toBool();
     p.tags = o.value(QStringLiteral("tags")).toString();
     p.tagsArtist = o.value(QStringLiteral("tagsArtist")).toString();
     p.tagsCharacter = o.value(QStringLiteral("tagsCharacter")).toString();

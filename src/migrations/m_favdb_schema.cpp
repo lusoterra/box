@@ -38,7 +38,8 @@ bool ensureFavDbSchema(QSqlDatabase &db, QString *error) {
                                "file_url TEXT, sample_url TEXT, preview_url TEXT, "
                                "post_url TEXT, width INTEGER, height INTEGER, "
                                "added INTEGER, local_path TEXT, untyped TEXT, "
-                               "custom TEXT, PRIMARY KEY (site, post_id))"))) {
+                               "custom TEXT, rating_overridden INTEGER DEFAULT 0, "
+                               "PRIMARY KEY (site, post_id))"))) {
         if (error)
             *error = q.lastError().databaseText();
         return false;
@@ -50,6 +51,8 @@ bool ensureFavDbSchema(QSqlDatabase &db, QString *error) {
         "ALTER TABLE favourites ADD COLUMN untyped TEXT"));
     alter.exec(QStringLiteral(
         "ALTER TABLE favourites ADD COLUMN custom TEXT"));
+    alter.exec(QStringLiteral(
+        "ALTER TABLE favourites ADD COLUMN rating_overridden INTEGER DEFAULT 0"));
     // Fails when the columns already exist: fine.
     QSqlQuery backfill(db);
     backfill.exec(QStringLiteral(
@@ -70,7 +73,8 @@ bool needsFavDbSchema(const QString &dbPath) {
         if (db.open()) {
             need = !hasColumn(db, QStringLiteral("local_path")) ||
                    !hasColumn(db, QStringLiteral("untyped")) ||
-                   !hasColumn(db, QStringLiteral("custom"));
+                   !hasColumn(db, QStringLiteral("custom")) ||
+                   !hasColumn(db, QStringLiteral("rating_overridden"));
             db.close();
         }
     }

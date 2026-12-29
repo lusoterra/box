@@ -808,10 +808,14 @@ void PrefsDialog::harvestInto(AppSettings &out) {
         out.genaiDb = m_genaiDb->text().trimmed();
     if (m_blurMature)
         out.blurMature = m_blurMature->isChecked();
+    if (m_blurGeneral)
+        out.blurGeneral = m_blurGeneral->isChecked();
     if (m_blurExplicit)
         out.blurExplicit = m_blurExplicit->isChecked();
     if (m_blurSensitive)
         out.blurSensitive = m_blurSensitive->isChecked();
+    if (m_blurQuestionable)
+        out.blurQuestionable = m_blurQuestionable->isChecked();
     if (m_hideSidebarInViewer)
         out.hideSidebarInViewer = m_hideSidebarInViewer->isChecked();
     if (m_blurRadius)
@@ -819,11 +823,14 @@ void PrefsDialog::harvestInto(AppSettings &out) {
     if (m_blurDim)
         out.blurDim = qBound(0, m_blurDim->value(), 255);
     if (m_blurRevealDelay)
-        out.blurRevealDelay = qBound(0, m_blurRevealDelay->value(), 60000);
+        out.blurRevealDelay = qBound(
+            0, qRound(m_blurRevealDelay->value() * 1000.0), 60000);
     if (m_blurAnimate)
         out.blurAnimate = m_blurAnimate->isChecked();
     if (m_blurSingleReveal)
         out.blurSingleReveal = m_blurSingleReveal->isChecked();
+    if (m_blurTrail)
+        out.blurTrail = m_blurTrail->isChecked();
     if (m_blurHover && m_blurHover->isChecked())
         out.blurGridMode = QStringLiteral("hover");
     else if (m_blurClick && m_blurClick->isChecked())

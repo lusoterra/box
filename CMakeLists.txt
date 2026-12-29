@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(Box VERSION 0.42.0 LANGUAGES C CXX)
+project(Box VERSION 0.43.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -65,6 +65,7 @@ set(BOX_CORE_SOURCES
     src/remote/tagsuggest.cpp
     src/remote/faviconcache.cpp
     src/library/sidecarrefresh.cpp
+    src/library/tagoverride.cpp
     src/library/sidecarintegrity.cpp
     src/library/settingsexport.cpp
     src/library/phash.cpp
@@ -121,6 +122,7 @@ set(BOX_CORE_SOURCES
     src/ui/mainwindow_favtab.cpp
     src/ui/mainwindow_sites.cpp
     src/ui/mainwindow_refresh.cpp
+    src/ui/mainwindow_tagoverride.cpp
     src/ui/mainwindow_classify.cpp
     src/ui/mainwindow_scan.cpp
     src/ui/mainwindow_fill.cpp

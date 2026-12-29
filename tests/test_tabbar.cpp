@@ -8,6 +8,8 @@
 #include <QStyle>
 #include <QStyleOptionTab>
 #include <QTest>
+#include <QContextMenuEvent>
+#include <QSignalSpy>
 
 namespace {
 // Expose the protected size/text helpers so the test can prove the
@@ -81,6 +83,24 @@ private slots:
         bold.setBold(true);
         QVERIFY(QFontMetrics(bold).horizontalAdvance(QStringLiteral("Favourites")) <=
                 bar.textRect(0).width());
+    }
+
+    void rightClickEmitsContextMenu() {
+        MarqueeTabBar bar;
+        bar.resize(320, 32);
+        bar.addTab(QString());
+        bar.addTab(QString());
+        bar.setFullTitle(0, QStringLiteral("Home"));
+        bar.setFullTitle(1, QStringLiteral("Browse"));
+        bar.show();
+        QApplication::processEvents();
+        QSignalSpy spy(&bar, &MarqueeTabBar::contextMenuRequested);
+        const QRect r = bar.tabRect(1);
+        QContextMenuEvent ev(QContextMenuEvent::Mouse, r.center(),
+                             bar.mapToGlobal(r.center()));
+        QApplication::sendEvent(&bar, &ev);
+        QCOMPARE(spy.count(), 1);
+        QCOMPARE(spy.at(0).at(0).toInt(), 1);
     }
 
     void outOfRangeIsSafe() {

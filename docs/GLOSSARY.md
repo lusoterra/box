@@ -20,10 +20,20 @@
   turns each token into a pill (`QueryOr::mergeActiveTokens`): a negated
   token replaces the matching positive pill, an existing pill is a no-op.
 - spoiler = mature-content blur/dim (`blur/*` settings, Preferences →
-  General). Native blur radius (px) and dim alpha (0-255) number boxes,
-  optional single-reveal, animation and hover re-blur delay. Grid cards
+  General). Applies to any enabled rating among General/Sensitive/
+  Questionable/Explicit; native blur radius (px) and dim alpha (0-255),
+  optional single-reveal, animation, auto re-blur after leaving posts or
+  unfocusing the window, instant re-blur on clicking off a post, and
+  trail reveal (multiple cards re-blur on their own timer). Grid cards
   reveal on click or hover; viewer navigation blurs a new mature post
   until it is clicked. It is display-only, never a file/metadata change.
+- tag override = `box_tags_override` sidecar JSON written by `Override
+  tags from Hydrus`; `MetaParser` applies it over native sidecar tags;
+  `Redownload tags from booru` refreshes the source sidecar and clears it.
+- rating override = manual content rating (`box_rating_override` in
+  sidecars, `rating_overridden` in `store.db`) set from the `Override
+  rating` submenu; survives Hydrus tag overrides and booru refetches
+  unless the user opts to replace it.
 - favourite tags = starred tags (`fav/tags`, managed in Preferences →
   General or by right-clicking any tag). They lead every suggestion list and
   fill the omnibar dropdown when the box is empty.

@@ -828,6 +828,100 @@ QString postPageUrl(const QString &siteKey, const QString &baseUrl, qint64 id, b
            QString::number(id);
 }
 
+QString browserFrontUrl(const BooruSite &site) {
+    QString base = site.baseUrl.trimmed();
+    if (base.isEmpty())
+        return {};
+    while (base.endsWith(u'/') && base.size() > 8)
+        base.chop(1);
+    if (!base.endsWith(u'/'))
+        base += u'/';
+    return base;
+}
+
+QString browserSearchUrl(const BooruSite &site, const QStringList &rawTags) {
+    QString base = site.baseUrl.trimmed();
+    while (base.endsWith(u'/') && base.size() > 8)
+        base.chop(1);
+    if (base.isEmpty())
+        return {};
+    QStringList tags = translateSearchTags(rawTags, site.engine);
+    tags.removeAll(QString());
+    const QString joined = QStringList(tags).join(u' ');
+    auto withQuery = [&](const QString &path, const QString &key,
+                         const QString &value) {
+        QUrl url(base + path);
+        QUrlQuery q;
+        if (!value.isEmpty())
+            q.addQueryItem(key, value);
+        url.setQuery(q);
+        return url.toString(QUrl::FullyEncoded);
+    };
+    using enum BooruEngine;
+    switch (site.engine) {
+    case Danbooru:
+        return withQuery(QStringLiteral("/posts"), QStringLiteral("tags"),
+                         joined);
+    case Hybooru:
+        return withQuery(QStringLiteral("/posts"), QStringLiteral("query"),
+                         joined);
+    case Gelbooru:
+    case Safebooru: {
+        QUrl url(base + QStringLiteral("/index.php"));
+        QUrlQuery q;
+        q.addQueryItem(QStringLiteral("page"), QStringLiteral("post"));
+        q.addQueryItem(QStringLiteral("s"), QStringLiteral("list"));
+        if (!joined.isEmpty())
+            q.addQueryItem(QStringLiteral("tags"), joined);
+        url.setQuery(q);
+        return url.toString(QUrl::FullyEncoded);
+    }
+    case Moebooru:
+        return withQuery(QStringLiteral("/post"), QStringLiteral("tags"),
+                         joined);
+    case Szurubooru:
+        return withQuery(QStringLiteral("/posts"), QStringLiteral("query"),
+                         joined);
+    case Shimmie: {
+        if (tags.isEmpty())
+            return QUrl(base + QStringLiteral("/post/list")).toString();
+        const QString seg = QString::fromLatin1(
+            QUrl::toPercentEncoding(tags.join(u'+'), QByteArrayLiteral("+_")));
+        return QUrl(base + QStringLiteral("/post/list/") + seg +
+                    QStringLiteral("/1")).toString();
+    }
+    case Nuuru:
+        return withQuery(QStringLiteral("/posts"), QStringLiteral("q"),
+                         joined);
+    case E621:
+        return withQuery(QStringLiteral("/posts"), QStringLiteral("tags"),
+                         joined);
+    case Philomena:
+    case BooruOnRails: {
+        QUrl url(base + QStringLiteral("/search"));
+        QUrlQuery q;
+        q.addQueryItem(QStringLiteral("q"),
+                       tags.isEmpty() ? QStringLiteral("*")
+                                      : tags.join(u','));
+        url.setQuery(q);
+        return url.toString(QUrl::FullyEncoded);
+    }
+    case AnimePictures: {
+        QUrl url(base + QStringLiteral("/pictures/list"));
+        QUrlQuery q;
+        if (!joined.isEmpty())
+            q.addQueryItem(QStringLiteral("search_tag"), joined);
+        url.setQuery(q);
+        return url.toString(QUrl::FullyEncoded);
+    }
+    case EShuushuu:
+        return withQuery(tags.isEmpty() ? QStringLiteral("/images")
+                                         : QStringLiteral("/search"),
+                         QStringLiteral("tags"), joined);
+    }
+    return {};
+}
+
 QString displayFileName(const Post &post) {
     const QString rawName = QUrl(post.fileUrl).fileName();
     if (rawName.contains(u'.'))

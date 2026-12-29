@@ -30,7 +30,8 @@ private:
 // preserving its format (LOSN sidecars get re-typed tag arrays, native ones
 // are replaced wholesale). Returns false when the sidecar shape is unknown.
 bool writeRefreshedSidecar(const QString &sidecarPath, const QJsonObject &fresh,
-                           const QString &siteKey);
+                           const QString &siteKey, bool clearTagOverride = false,
+                           bool clearRatingOverride = false);
 
 // The sidecar the scanner would use for a local media file (`<stem>.json`,
 // or `<file>.json`), empty when neither exists.

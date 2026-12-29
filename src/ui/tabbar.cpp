@@ -107,6 +107,16 @@ void MarqueeTabBar::mouseReleaseEvent(QMouseEvent *e) {
     update();
 }
 
+void MarqueeTabBar::contextMenuEvent(QContextMenuEvent *e) {
+    const int idx = tabAt(e->pos());
+    if (idx >= 0) {
+        emit contextMenuRequested(idx, e->globalPos());
+        e->accept();
+        return;
+    }
+    QTabBar::contextMenuEvent(e);
+}
+
 void MarqueeTabBar::showGhost() {
     if (!m_ghost) {
         // Child of the window, not of the bar: close buttons are children

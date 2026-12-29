@@ -328,6 +328,27 @@ void MainWindow::showViewerContextMenu(const Post &post,
         connect(hydrus, &QAction::triggered, this,
                 [this, post] { showHydrusTags(post); });
     }
+    addRatingOverrideMenu(&menu, {post});
+    if (postHasHydrusOverrideTarget(post)) {
+        QAction *ov = menu.addAction(
+            UiIcons::icon(QStringLiteral("hydrus")),
+            tr("Override tags from Hydrus"));
+        ov->setToolTip(
+            tr("Replace this post's tags with its Hydrus tags "
+               "(written to the download sidecar)"));
+        connect(ov, &QAction::triggered, this,
+                [this, post] { overrideTagsFromHydrus({post}); });
+    }
+    if (postHasBooruRefreshTarget(post)) {
+        QAction *rt = menu.addAction(
+            UiIcons::icon(QStringLiteral("refresh-cw")),
+            tr("Redownload tags from booru"));
+        rt->setToolTip(
+            tr("Fetch the tags again from the booru it was downloaded from "
+               "and clear any Hydrus tag override"));
+        connect(rt, &QAction::triggered, this,
+                [this, post] { redownloadTagsFromBooru({post}); });
+    }
     // Downloaded posts read notes from the sidecar; force an online
     // refresh here (the result is written back when the row is local).
     if (!post.isRemote && RemotePosts::entryForPost(post)) {

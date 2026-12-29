@@ -667,6 +667,7 @@ void MainWindow::applyStrayTagUpdates(
         p.untyped = u.untyped;
         p.rating = u.rating;
         p.ratingInferred = u.ratingInferred;
+        p.ratingOverridden = u.ratingOverridden;
         p.hasMeta = true;
         return true;
     };
@@ -684,6 +685,8 @@ void MainWindow::applyStrayTagUpdates(
     }
     for (Post &p : m_current)
         mergeTags(p);
+    for (Post &p : m_allPosts)
+        mergeTags(p);
     // Favourites rows linked to the edited files: persist the flat union
     // too, otherwise search (which reads Post::tags) stays blind.
     if (m_favDb.isOpen()) {
@@ -692,6 +695,7 @@ void MainWindow::applyStrayTagUpdates(
             byPath.insert(it.key(), &it.value());
         const auto paths = m_favDb.mediaPaths();
         QHash<QPair<QString, qint64>, FavDb::TagSplit> splits;
+        QHash<QPair<QString, qint64>, QPair<QString, bool>> ratings;
         for (auto it = paths.constBegin(); it != paths.constEnd(); ++it) {
             const auto hit = byPath.constFind(canon(it.value()));
             if (hit == byPath.constEnd())
@@ -706,9 +710,11 @@ void MainWindow::applyStrayTagUpdates(
             s.meta = u.tagsMeta;
             s.untyped = u.untyped;
             splits.insert(it.key(), s);
+            ratings.insert(it.key(), {u.rating, u.ratingOverridden});
         }
         if (!splits.isEmpty()) {
             m_favDb.setTagSplits(splits);
+            m_favDb.setRatingStates(ratings);
             // The DB now has the new tags, but an open Favourites tab still
             // holds the old Post snapshots (empty for a remote/backing-path
             // stray). Reload them so the grid/sidebar/metadata match.

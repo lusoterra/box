@@ -11,6 +11,7 @@
 #include <QPointer>
 #include <QString>
 #include <QTimer>
+#include <QContextMenuEvent>
 #include <QVector>
 
 class QLabel;
@@ -27,6 +28,9 @@ public:
     // step; the owner must not treat that as "user selected another tab".
     bool isDragging() const { return m_dragging; }
 
+signals:
+    void contextMenuRequested(int index, const QPoint &globalPos);
+
 protected:
     void paintEvent(QPaintEvent *) override;
     QSize tabSizeHint(int index) const override; // widen for multi-mark icons
@@ -35,6 +39,7 @@ protected:
     void mousePressEvent(QMouseEvent *e) override;
     void mouseMoveEvent(QMouseEvent *e) override;
     void mouseReleaseEvent(QMouseEvent *e) override;
+    void contextMenuEvent(QContextMenuEvent *e) override;
 
 private slots:
     void onTick();

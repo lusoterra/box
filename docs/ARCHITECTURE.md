@@ -264,6 +264,12 @@ instead of just exiting).
     (`:110`), `inferExplicit()` (`:122`).
   - `sidecarrefresh.h`: `SidecarRefresh::collect()` (`:24`), `SidecarBatch`
     bulk re-fetch (`:29`).
+  - `tagoverride.h/.cpp`: box-owned sidecar keys `box_tags_override`
+    (Hydrus tag replacement) and `box_rating_override` (manual rating);
+    `MetaParser` applies both after native parsing; `writeRefreshedSidecar`
+    preserves them unless a redownload clears the tag override (or the user
+    chooses to replace a rating override); `SidecarRefresh::mergePreserved`
+    keeps both.
   - Drag/drop import: `MainWindow::eventFilter` intercepts local-URL
     drops anywhere in the window (`handleDroppedLocalPaths`,
     `mainwindow_stray.cpp`), expands folders, then offers stray vs Hydrus
@@ -367,6 +373,11 @@ instead of just exiting).
   `migrations/version`), so later boots skip them. Details in
   `docs/MIGRATIONS.md`.
 - `src/ui/` - `mainwindow.h:105` `MainWindow` (all tabs, all searches);
+  `mainwindow_tagoverride.cpp`: bulk Hydrus tag override + booru tag
+  redownload (`PostRefresher` flights) and the Rating override submenu
+  (`FavDb::setRatingStates` + sidecar keys);
+  `tabbar` right-click signal -> `showTabContextMenu` /
+  `duplicateTab` (`RemotePosts::browserFrontUrl` / `browserSearchUrl`);
   `BrowserTab` session state (`:47-61`); `PendingSite` OR fan-out (`:342-350`).
   - Hydrus tab: `BrowserTab::isHydrus|hydrusOnlyMissing`, activation and
     import pipeline in `mainwindow_hydrus.cpp` (files/folder/gallery-dl
@@ -743,20 +754,22 @@ instead of just exiting).
     only Box's copy, sidecar and DB row.
 - Mature-content spoiler (`blur/*` settings, Preferences → General):
   `GalleryDelegate` renders a cached true Gaussian blur
-  (`QGraphicsBlurEffect`) plus a separate dim overlay on
-  Explicit/Sensitive cards until their key is revealed (click/hover,
-  optional single-reveal, animated progress). The blur cache is keyed by
-  card key + source `QPixmap::cacheKey()` + size + radius, so a card
-  painted with the placeholder recomputes once its thumbnail lands. Blur
-  is stored as the native
-  pixel radius and dim as native 0-255 alpha; leaving hover starts
-  `blur/revealDelay`, and an empty/normal-card click re-blurs every card
-  at once. Card corners follow `grid/cardRadius` (0 = square).
-  `ViewerPage` applies a `QGraphicsBlurEffect` + dim foreground to the
-  current media item with a 160 ms `QVariantAnimation`; opening a post
-  reveals it, `step()` blurs the next mature post instantly, and a click
-  on the media reveals it with the fade. Display-only, never writes
-  files.
+  (`QGraphicsBlurEffect`) plus a separate dim overlay on cards matching
+  any enabled rating checkbox (General/Sensitive/Questionable/Explicit,
+  normalized from Gelbooru/Danbooru/Szuru levels) until their key is
+  revealed (click/hover, optional single-reveal, animated progress). The
+  blur cache is keyed by card key + source `QPixmap::cacheKey()` + size +
+  radius, so a card painted with the placeholder recomputes once its
+  thumbnail lands. Blur is stored as the native pixel radius and dim as
+  native 0-255 alpha; `blur/revealDelay` is the auto re-blur delay for
+  leaving posts/window unfocus and the per-card `blur/trail` lifetime
+  (`m_spoilerTrailTimer`), and clicking anywhere in the window off a post
+  re-blurs every card instantly. Card corners follow `grid/cardRadius`
+  (0 = square). `ViewerPage` applies a `QGraphicsBlurEffect` + dim
+  foreground to the current media item with a 160 ms `QVariantAnimation`;
+  opening a post reveals it, `step()` blurs the next mature post
+  instantly, a click on the media reveals it with the fade, and losing
+  focus re-blurs it after the delay. Display-only, never writes files.
 - LAN sharing (`mainwindow_share.cpp`, `shareserver.cpp`):
   - Sources: Hydrus tab rows, the downloads folder, favourites, and/or
     any number of read-only local archive folders. They merge into one
@@ -876,7 +889,9 @@ as the legacy boolean),
 `tabs/saved*` + `last/*` (session restore, cap 25), `downloads/dir`,
 Startup safeguard (`main.cpp`): if a configured `storage/dataDir`, `cache/dir`, or `downloads/dir` does not exist (disk not mounted), the app warns and offers Use defaults / Change folders / Quit, and never creates files at that path.
 
-`storage/dataDir`, `startup/defaultTab`, `window/`, `boorus/` (+ per-entry
+`blur/` (`enabled`, `general`, `sensitive`, `questionable`, `explicit`,
+`radius`, `dimAlpha`, `revealDelay`, `animate`, `singleReveal`, `trail`,
+`gridMode`), `storage/dataDir`, `startup/defaultTab`, `window/`, `boorus/` (+ per-entry
 `cacheMode`), `explicit/tags`, `theme/` (values are `assets/themes/*.ini` keys),
 `home/mascot*` (default embedded `マニフェスト.jpg`), `home/hiddenButtons`
 (home tab quick-action ids hidden under Preferences → General → Home

@@ -1,6 +1,7 @@
 // Sidecar metadata parsing: LOSN/testfile, Danbooru/Gelbooru native,
 // flat gallery-dl, explicit inference, sidecar refresh merges.
 #include "metaparser.h"
+#include "tagoverride.h"
 
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -594,6 +595,142 @@ private slots:
         bf.write(big);
         bf.close();
         QVERIFY(!writeRefreshedSidecar(bigPath, fresh, QStringLiteral("danbooru")));
+    }
+
+    void boxTagsOverrideReplacesBuckets() {
+        QJsonObject o;
+        o[QStringLiteral("id")] = 11;
+        o[QStringLiteral("rating")] = QStringLiteral("general");
+        o[QStringLiteral("tag_string_general")] = QStringLiteral("old_tag");
+        QJsonObject ov;
+        ov[QStringLiteral("artist")] = QJsonArray{QStringLiteral("Alice")};
+        ov[QStringLiteral("character")] = QJsonArray{QStringLiteral("bob")};
+        ov[QStringLiteral("copyright")] = QJsonArray{QStringLiteral("series")};
+        ov[QStringLiteral("general")] = QJsonArray{QStringLiteral("new_tag")};
+        ov[QStringLiteral("meta")] = QJsonArray{QStringLiteral("highres")};
+        o[QStringLiteral("box_tags_override")] = ov;
+        Post p;
+        QVERIFY(MetaParser::parse(o, p));
+        QCOMPARE(p.tagsArtist, QStringLiteral("alice"));
+        QCOMPARE(p.tagsCharacter, QStringLiteral("bob"));
+        QCOMPARE(p.tagsCopyright, QStringLiteral("series"));
+        QCOMPARE(p.tagsGeneral, QStringLiteral("new_tag"));
+        QCOMPARE(p.tagsMeta, QStringLiteral("highres"));
+        QVERIFY(!p.tags.contains(QStringLiteral("old_tag")));
+        QVERIFY(p.untyped.isEmpty());
+    }
+
+    void boxRatingOverrideWinsAndRoundTrips() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString sidecar = dir.filePath(QStringLiteral("post.json"));
+        QJsonObject o;
+        o[QStringLiteral("id")] = 12;
+        o[QStringLiteral("rating")] = QStringLiteral("general");
+        o[QStringLiteral("tag_string_general")] = QStringLiteral("solo");
+        {
+            QFile f(sidecar);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(QJsonDocument(o).toJson());
+        }
+        Post p;
+        QVERIFY(MetaParser::parse(o, p));
+        QCOMPARE(p.rating, QStringLiteral("general")); // no override yet
+        QVERIFY(!p.ratingOverridden);
+        QJsonObject updated =
+            TagOverride::writeRatingToSidecar(sidecar, QStringLiteral("questionable"));
+        QVERIFY(!updated.isEmpty());
+        QFile f(sidecar);
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        const QJsonObject back = QJsonDocument::fromJson(f.readAll()).object();
+        QVERIFY(MetaParser::parse(back, p));
+        QCOMPARE(p.rating, QStringLiteral("questionable"));
+        QVERIFY(p.ratingOverridden);
+        QVERIFY(!p.ratingInferred);
+        QJsonObject cleared = TagOverride::clearRatingInSidecar(sidecar);
+        QVERIFY(!cleared.isEmpty());
+        QVERIFY(MetaParser::parse(cleared, p));
+        QVERIFY(!p.ratingOverridden);
+        QCOMPARE(p.rating, QStringLiteral("general")); // source rating restored
+    }
+
+    void boxTagsOverrideWriteAndClearRating() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString sidecar = dir.filePath(QStringLiteral("post.json"));
+        QJsonObject o;
+        o[QStringLiteral("id")] = 14;
+        o[QStringLiteral("rating")] = QStringLiteral("general");
+        o[QStringLiteral("tag_string_general")] = QStringLiteral("old");
+        o[QStringLiteral("box_rating_override")] = QStringLiteral("explicit");
+        {
+            QFile f(sidecar);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(QJsonDocument(o).toJson());
+        }
+        const QJsonObject ov = TagOverride::buildTags(
+            {QStringLiteral("Alice")}, {}, {}, {QStringLiteral("Hydrus Tag")},
+            {});
+        const QJsonObject written = TagOverride::writeTagsToSidecar(
+            sidecar, ov, /*clearRating=*/true);
+        QVERIFY(!written.isEmpty());
+        Post p;
+        QVERIFY(MetaParser::parse(written, p));
+        QCOMPARE(p.tagsArtist, QStringLiteral("alice"));
+        QCOMPARE(p.tagsGeneral, QStringLiteral("hydrus_tag"));
+        QVERIFY(!p.ratingOverridden);
+        QCOMPARE(p.rating, QStringLiteral("general"));
+        QVERIFY(!written.contains(QStringLiteral("box_rating_override")));
+    }
+
+    void refreshPreservesOverridesUnlessCleared() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString sidecar = dir.filePath(QStringLiteral("post.json"));
+        QJsonObject o;
+        o[QStringLiteral("id")] = 13;
+        o[QStringLiteral("rating")] = QStringLiteral("general");
+        o[QStringLiteral("tag_string_general")] = QStringLiteral("old");
+        QJsonObject ov;
+        ov[QStringLiteral("general")] = QJsonArray{QStringLiteral("hydrus_tag")};
+        o[QStringLiteral("box_tags_override")] = ov;
+        o[QStringLiteral("box_rating_override")] = QStringLiteral("explicit");
+        {
+            QFile f(sidecar);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(QJsonDocument(o).toJson());
+        }
+        QJsonObject fresh;
+        fresh[QStringLiteral("id")] = 13;
+        fresh[QStringLiteral("rating")] = QStringLiteral("general");
+        fresh[QStringLiteral("tag_string_general")] = QStringLiteral("fresh");
+        QVERIFY(writeRefreshedSidecar(sidecar, fresh, QStringLiteral("danbooru")));
+        {
+            QFile f(sidecar);
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            const QJsonObject saved = QJsonDocument::fromJson(f.readAll()).object();
+            QVERIFY(saved.contains(QStringLiteral("box_tags_override")));
+            QCOMPARE(saved.value(QStringLiteral("box_rating_override")).toString(),
+                     QStringLiteral("explicit"));
+        }
+        QVERIFY(writeRefreshedSidecar(sidecar, fresh, QStringLiteral("danbooru"),
+                                      true, false));
+        {
+            QFile f(sidecar);
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            const QJsonObject saved = QJsonDocument::fromJson(f.readAll()).object();
+            QVERIFY(!saved.contains(QStringLiteral("box_tags_override")));
+            QVERIFY(saved.contains(QStringLiteral("box_rating_override")));
+        }
+        QVERIFY(writeRefreshedSidecar(sidecar, fresh, QStringLiteral("danbooru"),
+                                      true, true));
+        {
+            QFile f(sidecar);
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            const QJsonObject saved = QJsonDocument::fromJson(f.readAll()).object();
+            QVERIFY(!saved.contains(QStringLiteral("box_tags_override")));
+            QVERIFY(!saved.contains(QStringLiteral("box_rating_override")));
+        }
     }
 
     void soybooru45707TagBuckets() {

@@ -234,6 +234,8 @@ private slots:
                           QStringLiteral("untyped")));
         QVERIFY(hasColumn(dbPath, QStringLiteral("favourites"),
                           QStringLiteral("custom")));
+        QVERIFY(hasColumn(dbPath, QStringLiteral("favourites"),
+                          QStringLiteral("rating_overridden")));
         // Backfill: the pre-untyped row keeps its general tags as untyped.
         const QString conn = QStringLiteral("migcheck_backfill");
         {

@@ -353,12 +353,15 @@ QPixmap gaussianBlurPixmap(const QPixmap &src, qreal radius) {
 
 GalleryDelegate::GalleryDelegate(QObject *parent) : QStyledItemDelegate(parent) {}
 
-void GalleryDelegate::setSpoiler(bool enabled, bool explicitOn, bool sensitiveOn,
+void GalleryDelegate::setSpoiler(bool enabled, bool generalOn, bool sensitiveOn,
+                                 bool questionableOn, bool explicitOn,
                                  qreal blur, int dim, bool animate,
                                  const QSet<QString> *revealed) {
     m_blurEnabled = enabled;
-    m_blurExplicit = explicitOn;
+    m_blurGeneral = generalOn;
     m_blurSensitive = sensitiveOn;
+    m_blurQuestionable = questionableOn;
+    m_blurExplicit = explicitOn;
     m_blurRadius = qBound(0.0, blur, 64.0);
     m_blurDim = qBound(0, dim, 255);
     m_blurAnimate = animate;
@@ -374,14 +377,16 @@ void GalleryDelegate::clearSpoilerAnimation() {
         m_spoilerTimer->stop();
 }
 
-void GalleryDelegate::startSpoilerAnimation(const QString &key, bool blurred) {
+void GalleryDelegate::startSpoilerAnimation(const QString &key, bool blurred,
+                                            bool instant) {
     if (key.isEmpty())
         return;
     const qreal target = blurred ? 1.0 : 0.0;
     const qreal currentDefault =
         (m_revealed && m_revealed->contains(key)) ? 0.0 : 1.0;
     const qreal from = m_blurProgress.value(key, currentDefault);
-    if (!m_blurAnimate || qFuzzyCompare(from + 1.0, target + 1.0)) {
+    if (instant || !m_blurAnimate || qFuzzyCompare(from + 1.0, target + 1.0)) {
+        m_blurAnims.remove(key);
         m_blurProgress.insert(key, target);
         emit spoilerRepaintRequested();
         return;
@@ -488,8 +493,10 @@ void GalleryDelegate::paint(QPainter *painter, const QStyleOptionViewItem &optio
         const QString key = index.data(Qt::UserRole + 4).toString();
         const bool eligible =
             m_blurEnabled && (m_blurRadius > 0 || m_blurDim > 0) &&
-            ((rating == QStringLiteral("explicit") && m_blurExplicit) ||
-             (rating == QStringLiteral("sensitive") && m_blurSensitive));
+            ((rating == QStringLiteral("general") && m_blurGeneral) ||
+             (rating == QStringLiteral("sensitive") && m_blurSensitive) ||
+             (rating == QStringLiteral("questionable") && m_blurQuestionable) ||
+             (rating == QStringLiteral("explicit") && m_blurExplicit));
         qreal mix = 0.0;
         if (eligible) {
             const bool revealed =
@@ -1646,23 +1653,24 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
     m_spoilerRevealTimer = new QTimer(this);
     m_spoilerRevealTimer->setSingleShot(true);
     connect(m_spoilerRevealTimer, &QTimer::timeout, this, [this] {
-        if (m_settings.blurGridMode != QStringLiteral("hover"))
-            return;
-        const QPoint pos = m_grid->viewport()->mapFromGlobal(QCursor::pos());
-        const QModelIndex idx = m_grid->indexAt(pos);
-        if (idx.isValid() &&
-            spoilerRating(idx.data(Qt::UserRole + 1).toString()))
+        if (isActiveWindow() && spoilerPointerOnPost())
             return; // still peeking at a mature card
         blurGridSpoilers();
+        if (m_viewer && m_pages && m_pages->currentIndex() == 1)
+            m_viewer->reblurSpoiler();
     });
+    m_spoilerTrailTimer = new QTimer(this);
+    m_spoilerTrailTimer->setInterval(100);
+    connect(m_spoilerTrailTimer, &QTimer::timeout, this,
+            &MainWindow::expireGridSpoilerTrail);
     connect(m_grid, &GridView::spoilerHovered, this,
             [this](const QModelIndex &idx) {
-                if (m_settings.blurGridMode != QStringLiteral("hover"))
-                    return;
                 if (idx.isValid() &&
                     spoilerRating(idx.data(Qt::UserRole + 1).toString())) {
                     m_spoilerRevealTimer->stop();
-                    revealGridSpoiler(idx);
+                    if (m_settings.blurGridMode == QStringLiteral("hover") ||
+                        m_settings.blurTrail)
+                        revealGridSpoiler(idx);
                 } else {
                     m_spoilerRevealTimer->start(
                         qMax(0, m_settings.blurRevealDelay));
@@ -1676,7 +1684,7 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
                     !spoilerRating(idx.data(Qt::UserRole + 1).toString())) {
                     // Clicking a normal card (or nothing) drops focus from
                     // the spoiler: blur everything immediately.
-                    blurGridSpoilers();
+                    blurGridSpoilers(true);
                     return;
                 }
                 if (m_settings.blurGridMode != QStringLiteral("click"))
@@ -1688,7 +1696,7 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
                 *consumed = true;
             });
     connect(m_grid, &GridView::spoilerClearRequested, this,
-            &MainWindow::blurGridSpoilers);
+            [this] { blurGridSpoilers(true); });
     connect(m_grid, &GridView::viewportResized, this, [this] {
         // Deferred: the viewport geometry settles after the view's own
         // resize handling, and snapping against the old width leaves a
@@ -2213,6 +2221,8 @@ MainWindow::MainWindow(const QString &root, bool rootExplicit, QWidget *parent)
     connect(m_tabBar, &QTabBar::currentChanged, this, &MainWindow::onTabChanged);
     connect(m_tabBar, &QTabBar::tabCloseRequested, this, &MainWindow::onTabClosed);
     connect(m_tabBar, &QTabBar::tabMoved, this, &MainWindow::onTabMoved);
+    connect(m_tabBar, &MarqueeTabBar::contextMenuRequested, this,
+            &MainWindow::showTabContextMenu);
     auto *plusBtn = new QPushButton(QStringLiteral("+"), this);
     plusBtn->setFixedWidth(32);
     plusBtn->setToolTip(tr("New tab"));

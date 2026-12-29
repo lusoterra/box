@@ -101,6 +101,7 @@ QJsonObject postToJson(const Post &p) {
     o[QStringLiteral("site")] = p.siteName;
     o[QStringLiteral("postId")] = QString::number(p.id);
     o[QStringLiteral("rating")] = p.rating;
+    o[QStringLiteral("ratingOverridden")] = p.ratingOverridden;
     o[QStringLiteral("score")] = p.score;
     o[QStringLiteral("ext")] = p.ext;
     o[QStringLiteral("tags")] = p.tags;
@@ -135,6 +136,7 @@ Post postFromJson(const QJsonObject &o) {
     p.rating = o.value(QStringLiteral("rating")).toString();
     if (p.rating.isEmpty())
         p.rating = QStringLiteral("general");
+    p.ratingOverridden = o.value(QStringLiteral("ratingOverridden")).toBool();
     p.score = o.value(QStringLiteral("score")).toInt();
     p.ext = o.value(QStringLiteral("ext")).toString();
     p.tags = o.value(QStringLiteral("tags")).toString();
@@ -236,13 +238,16 @@ QJsonObject exportJson(const AppSettings &s, const QVector<Post> &favs) {
     o[QStringLiteral("gridCardRadius")] = s.cardRadius;
     QJsonObject blur;
     blur[QStringLiteral("enabled")] = s.blurMature;
+    blur[QStringLiteral("general")] = s.blurGeneral;
     blur[QStringLiteral("explicit")] = s.blurExplicit;
     blur[QStringLiteral("sensitive")] = s.blurSensitive;
+    blur[QStringLiteral("questionable")] = s.blurQuestionable;
     blur[QStringLiteral("radius")] = s.blurRadius;
     blur[QStringLiteral("dimAlpha")] = s.blurDim;
     blur[QStringLiteral("revealDelay")] = s.blurRevealDelay;
     blur[QStringLiteral("animate")] = s.blurAnimate;
     blur[QStringLiteral("singleReveal")] = s.blurSingleReveal;
+    blur[QStringLiteral("trail")] = s.blurTrail;
     blur[QStringLiteral("gridMode")] = s.blurGridMode;
     o[QStringLiteral("blur")] = blur;
     o[QStringLiteral("language")] = s.language;
@@ -452,10 +457,15 @@ bool importJson(const QJsonObject &o, AppSettings *s, QVector<Post> *favs,
     const QJsonObject blur = o.value(QStringLiteral("blur")).toObject();
     if (blur.contains(QStringLiteral("enabled")))
         s->blurMature = blur.value(QStringLiteral("enabled")).toBool();
+    if (blur.contains(QStringLiteral("general")))
+        s->blurGeneral = blur.value(QStringLiteral("general")).toBool();
     if (blur.contains(QStringLiteral("explicit")))
         s->blurExplicit = blur.value(QStringLiteral("explicit")).toBool();
     if (blur.contains(QStringLiteral("sensitive")))
         s->blurSensitive = blur.value(QStringLiteral("sensitive")).toBool();
+    if (blur.contains(QStringLiteral("questionable")))
+        s->blurQuestionable =
+            blur.value(QStringLiteral("questionable")).toBool();
     if (blur.contains(QStringLiteral("radius")))
         s->blurRadius =
             qBound(0.0, blur.value(QStringLiteral("radius")).toDouble(14.0), 64.0);
@@ -476,6 +486,8 @@ bool importJson(const QJsonObject &o, AppSettings *s, QVector<Post> *favs,
     if (blur.contains(QStringLiteral("singleReveal")))
         s->blurSingleReveal =
             blur.value(QStringLiteral("singleReveal")).toBool();
+    if (blur.contains(QStringLiteral("trail")))
+        s->blurTrail = blur.value(QStringLiteral("trail")).toBool();
     const QString mode = blur.value(QStringLiteral("gridMode")).toString();
     if (mode == QStringLiteral("click") || mode == QStringLiteral("hover"))
         s->blurGridMode = mode;

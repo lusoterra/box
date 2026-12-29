@@ -130,6 +130,53 @@ bool MetaParser::parse(const QJsonObject &raw, Post &post) {
     }
     if (!ok)
         return false;
+    post.ratingOverridden = false;
+    // Box-owned tag override (Hydrus override): replaces every parsed bucket
+    // without touching the native sidecar fields, so it works on any shape.
+    const QJsonValue ov = raw.value(QStringLiteral("box_tags_override"));
+    if (ov.isObject()) {
+        const QJsonObject o = ov.toObject();
+        auto bucket = [&o](const char *key) {
+            QStringList out;
+            for (const QJsonValue &v :
+                 o.value(QLatin1String(key)).toArray()) {
+                if (!v.isString())
+                    continue;
+                const QString lowered = v.toString().trimmed().toLower();
+                if (lowered.isEmpty())
+                    continue;
+                QString t;
+                bool inSpace = false;
+                for (const QChar c : lowered) {
+                    if (c.isSpace()) {
+                        inSpace = true;
+                        continue;
+                    }
+                    if (inSpace && !t.isEmpty())
+                        t += u'_';
+                    inSpace = false;
+                    t += c;
+                }
+                if (!t.isEmpty())
+                    out.append(t);
+            }
+            return out;
+        };
+        applyRatingAndTags(post, post.rating, bucket("artist"),
+                           bucket("character"), bucket("copyright"),
+                           bucket("general"), bucket("meta"));
+        post.customTags.clear();
+        post.untyped.clear();
+    }
+    // Manual rating override: wins over the source rating and tag inference
+    // (set from the grid/viewer Rating submenu).
+    const QString ratingOv =
+        raw.value(QStringLiteral("box_rating_override")).toString().trimmed();
+    if (!ratingOv.isEmpty()) {
+        post.rating = normalizeRating(ratingOv);
+        post.ratingOverridden = true;
+        post.ratingInferred = false;
+    }
     // Notes cached next to the media by the downloader (or a refresh).
     // An empty array still marks the sidecar as checked, so a downloaded
     // post does not hit the network for notes that are confirmed absent.
@@ -601,7 +648,8 @@ bool refuseArchiveWrite(const QString &path, const QString &downloadDir) {
 }
 
 bool writeRefreshedSidecar(const QString &sidecarPath, const QJsonObject &fresh,
-                           const QString &siteKey) {
+                           const QString &siteKey, bool clearTagOverride,
+                           bool clearRatingOverride) {
     QFile f(sidecarPath);
     static constexpr qint64 kMaxSidecar = 8LL * 1024 * 1024;
     if (f.size() > kMaxSidecar)
@@ -637,6 +685,14 @@ bool writeRefreshedSidecar(const QString &sidecarPath, const QJsonObject &fresh,
         }
         return outFile.commit();
     };
+    const QString tagsKey = QStringLiteral("box_tags_override");
+    const QString ratingKey = QStringLiteral("box_rating_override");
+    if (clearTagOverride)
+        cur.remove(tagsKey);
+    else if (cur.contains(tagsKey))
+        fresh[tagsKey] = cur.value(tagsKey);
+    if (clearRatingOverride)
+        cur.remove(ratingKey);
     if (isLosn) {
         // Rebuild the tag array with real types; blob tags stay "none"
         // (reclassifiable), split tags take their bucket names.
@@ -664,11 +720,13 @@ bool writeRefreshedSidecar(const QString &sidecarPath, const QJsonObject &fresh,
         // Same shape, fresher data: wholesale replacement, but keep the
         // box-owned note cache (the fresh API object never carries it).
         QJsonObject out = fresh;
-        for (const char *k : {"box_notes", "box_notes_at"}) {
+        for (const char *k : {"box_notes", "box_notes_at", "box_rating_override"}) {
             const QString key = QString::fromLatin1(k);
-            if (cur.contains(key))
+            if (!clearRatingOverride && cur.contains(key))
                 out[key] = cur.value(key);
         }
+        if (!clearTagOverride && cur.contains(tagsKey))
+            out[tagsKey] = cur.value(tagsKey);
         return atomicReplace(QJsonDocument(out));
     }
     return false;

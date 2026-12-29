@@ -405,8 +405,11 @@ public:
     // toolbar concepts, so hide those buttons entirely.
     void setHydrusMode(bool on);
     // Mature-content spoiler: navigation blurs; opening or clicking reveals.
-    void setSpoiler(bool enabled, bool explicitOn, bool sensitiveOn, qreal blur,
-                    int dim, bool animate);
+    void setSpoiler(bool enabled, bool generalOn, bool sensitiveOn,
+                    bool questionableOn, bool explicitOn, qreal blur, int dim,
+                    bool animate);
+    void reblurSpoiler(bool instant = false);
+    bool isMediaWidget(const QWidget *w) const;
     void setGenAiMode(bool on);
     void setDownloaded(bool downloaded); // green toggle when on disk
     // Status marks next to the title: AI-generated / favourited /
@@ -554,8 +557,10 @@ private:
 
     QVector<Post> m_posts;
     bool m_spoilerEnabled = false;
-    bool m_spoilerExplicit = true;
+    bool m_spoilerGeneral = false;
     bool m_spoilerSensitive = false;
+    bool m_spoilerQuestionable = false;
+    bool m_spoilerExplicit = true;
     qreal m_spoilerStrength = 14.0;
     int m_spoilerDim = 102;
     bool m_spoilerAnimate = true;

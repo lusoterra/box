@@ -247,8 +247,11 @@ private slots:
     void blurSpoilerRoundTrip() {
         AppSettings s = loadSettings();
         s.blurMature = true;
+        s.blurGeneral = true;
         s.blurExplicit = false;
         s.blurSensitive = true;
+        s.blurQuestionable = true;
+        s.blurTrail = true;
         s.blurRadius = 35.0;
         s.blurDim = 20;
         s.blurRevealDelay = 2500;
@@ -261,8 +264,11 @@ private slots:
         saveSettings(s);
         const AppSettings back = loadSettings();
         QVERIFY(back.blurMature);
+        QVERIFY(back.blurGeneral);
         QVERIFY(!back.blurExplicit);
         QVERIFY(back.blurSensitive);
+        QVERIFY(back.blurQuestionable);
+        QVERIFY(back.blurTrail);
         QCOMPARE(back.blurRadius, 35.0);
         QCOMPARE(back.blurDim, 20);
         QCOMPARE(back.blurRevealDelay, 2500);

@@ -22,10 +22,14 @@ bool ViewerPage::spoilerRating(const QString &rating) const {
         (m_spoilerStrength <= 0 && m_spoilerDim <= 0))
         return false;
     const QString r = rating.toLower();
-    if (r == QStringLiteral("explicit"))
-        return m_spoilerExplicit;
+    if (r == QStringLiteral("general"))
+        return m_spoilerGeneral;
     if (r == QStringLiteral("sensitive"))
         return m_spoilerSensitive;
+    if (r == QStringLiteral("questionable"))
+        return m_spoilerQuestionable;
+    if (r == QStringLiteral("explicit"))
+        return m_spoilerExplicit;
     return false;
 }
 
@@ -84,11 +88,33 @@ void ViewerPage::revealCurrentSpoiler() {
     applySpoilerToMedia(); // click-reveal keeps the fade
 }
 
-void ViewerPage::setSpoiler(bool enabled, bool explicitOn, bool sensitiveOn,
-                            qreal blur, int dim, bool animate) {
+void ViewerPage::reblurSpoiler(bool instant) {
+    if (!hasCurrent() || m_row < 0 || m_row >= m_posts.size() ||
+        !spoilerRating(m_posts.at(m_row).rating) || !m_spoilerRevealed)
+        return;
+    m_spoilerRevealed = false;
+    applySpoilerToMedia(instant);
+}
+
+bool ViewerPage::isMediaWidget(const QWidget *w) const {
+    if (!w)
+        return false;
+    for (const QWidget *cur = w; cur; cur = cur->parentWidget()) {
+        if (cur == m_image || cur == m_gif || cur == m_video ||
+            cur == m_stack)
+            return true;
+    }
+    return false;
+}
+
+void ViewerPage::setSpoiler(bool enabled, bool generalOn, bool sensitiveOn,
+                            bool questionableOn, bool explicitOn, qreal blur,
+                            int dim, bool animate) {
     m_spoilerEnabled = enabled;
-    m_spoilerExplicit = explicitOn;
+    m_spoilerGeneral = generalOn;
     m_spoilerSensitive = sensitiveOn;
+    m_spoilerQuestionable = questionableOn;
+    m_spoilerExplicit = explicitOn;
     m_spoilerStrength = qBound(0.0, blur, 64.0);
     m_spoilerDim = qBound(0, dim, 255);
     m_spoilerAnimate = animate;

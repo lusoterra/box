@@ -28,6 +28,7 @@ struct Post {
     int score = 0;
     QString rating = QStringLiteral("general"); // general|sensitive|questionable|explicit
     bool ratingInferred = false; // true when upgraded via EXPLICIT_TAGS
+    bool ratingOverridden = false; // manual rating override (survives refetches)
     QString tags;         // all tags, space separated
     QString tagsArtist;
     QString tagsCharacter;

@@ -170,6 +170,12 @@ void MainWindow::onRefreshDone(qint64 reqId,
         Post merged = fresh;
         merged.category = orig.category;
         merged.siteKey = siteKey; // refresh targets resolve exactly, twice
+        // Manual rating override survives an online refresh.
+        if (orig.ratingOverridden && orig.absFile.isEmpty()) {
+            merged.rating = orig.rating;
+            merged.ratingOverridden = true;
+            merged.ratingInferred = false;
+        }
         // Repaint the open viewer even if the page-index timing made the
         // block below skip it (the first-open HyBooru tags bug).
         if (m_viewer)

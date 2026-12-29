@@ -493,10 +493,15 @@ AppSettings loadSettings() {
         c.value(QStringLiteral("grid/staggered"), s.gridStaggered).toBool();
     s.blurMature =
         c.value(QStringLiteral("blur/enabled"), s.blurMature).toBool();
+    s.blurGeneral =
+        c.value(QStringLiteral("blur/general"), s.blurGeneral).toBool();
     s.blurExplicit =
         c.value(QStringLiteral("blur/explicit"), s.blurExplicit).toBool();
     s.blurSensitive =
         c.value(QStringLiteral("blur/sensitive"), s.blurSensitive).toBool();
+    s.blurQuestionable =
+        c.value(QStringLiteral("blur/questionable"), s.blurQuestionable)
+            .toBool();
     // Native values: blur radius in px, dim as 0-255 alpha. Older builds
     // stored both as 0-100 percentages; migrate them once.
     if (c.contains(QStringLiteral("blur/radius"))) {
@@ -520,6 +525,8 @@ AppSettings loadSettings() {
         c.value(QStringLiteral("blur/animate"), s.blurAnimate).toBool();
     s.blurSingleReveal =
         c.value(QStringLiteral("blur/singleReveal"), s.blurSingleReveal).toBool();
+    s.blurTrail =
+        c.value(QStringLiteral("blur/trail"), s.blurTrail).toBool();
     s.blurGridMode =
         c.value(QStringLiteral("blur/gridMode"), s.blurGridMode).toString();
     if (s.blurGridMode != QStringLiteral("hover"))
@@ -758,13 +765,16 @@ void writeSettingsTo(QSettings &c, const AppSettings &s) {
     c.setValue(QStringLiteral("grid/snap"), s.gridSnap);
     c.setValue(QStringLiteral("grid/staggered"), s.gridStaggered);
     c.setValue(QStringLiteral("blur/enabled"), s.blurMature);
+    c.setValue(QStringLiteral("blur/general"), s.blurGeneral);
     c.setValue(QStringLiteral("blur/explicit"), s.blurExplicit);
     c.setValue(QStringLiteral("blur/sensitive"), s.blurSensitive);
+    c.setValue(QStringLiteral("blur/questionable"), s.blurQuestionable);
     c.setValue(QStringLiteral("blur/radius"), s.blurRadius);
     c.setValue(QStringLiteral("blur/dimAlpha"), s.blurDim);
     c.setValue(QStringLiteral("blur/revealDelay"), s.blurRevealDelay);
     c.setValue(QStringLiteral("blur/animate"), s.blurAnimate);
     c.setValue(QStringLiteral("blur/singleReveal"), s.blurSingleReveal);
+    c.setValue(QStringLiteral("blur/trail"), s.blurTrail);
     c.setValue(QStringLiteral("blur/gridMode"), s.blurGridMode);
     c.setValue(QStringLiteral("viewer/hideSidebar"), s.hideSidebarInViewer);
     c.setValue(QStringLiteral("grid/scrollRows"), s.gridScrollRows);

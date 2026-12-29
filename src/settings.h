@@ -261,13 +261,16 @@ struct AppSettings {
     // Mature-content spoiler: blur + dim explicit/sensitive posts until
     // revealed. Strength 0-100 drives blur radius and dim alpha.
     bool blurMature = false;
-    bool blurExplicit = true;
+    bool blurGeneral = false;
     bool blurSensitive = false;
+    bool blurQuestionable = false;
+    bool blurExplicit = true;
     double blurRadius = 14.0; // QGraphicsBlurEffect radius in px (0-64)
     int blurDim = 102;        // overlay alpha 0-255
-    int blurRevealDelay = 1500; // hover re-blur delay in ms
+    int blurRevealDelay = 1500; // auto re-blur delay in ms
     bool blurAnimate = true;
     bool blurSingleReveal = true; // revealing one grid card blurs the previous
+    bool blurTrail = false; // multiple revealed cards re-blur on a timer
     QString blurGridMode = QStringLiteral("click"); // click | hover
     // Hide the left global tag sidebar while a post is open, leaving only
     // the viewer's right-hand post metadata. Default on.
@@ -538,14 +541,17 @@ inline bool operator==(const AppSettings &a, const AppSettings &b) {
            a.gridBoxW == b.gridBoxW && a.gridSnap == b.gridSnap &&
            a.gridStaggered == b.gridStaggered &&
            a.blurMature == b.blurMature &&
+           a.blurGeneral == b.blurGeneral &&
            a.blurExplicit == b.blurExplicit &&
            a.blurSensitive == b.blurSensitive &&
+           a.blurQuestionable == b.blurQuestionable &&
            qFuzzyCompare(a.blurRadius + 1.0, b.blurRadius + 1.0) &&
            a.blurDim == b.blurDim &&
            a.blurRevealDelay == b.blurRevealDelay &&
            a.cardRadius == b.cardRadius &&
            a.blurAnimate == b.blurAnimate &&
            a.blurSingleReveal == b.blurSingleReveal &&
+           a.blurTrail == b.blurTrail &&
            a.blurGridMode == b.blurGridMode &&
            a.hideSidebarInViewer == b.hideSidebarInViewer &&
            a.gridScrollRows == b.gridScrollRows &&

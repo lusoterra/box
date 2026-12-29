@@ -50,8 +50,11 @@ AppSettings sampleSettings() {
     s.homeHiddenButtons = {QStringLiteral("downloads"),
                            QStringLiteral("statistics")};
     s.blurMature = true;
+    s.blurGeneral = true;
     s.blurExplicit = false;
     s.blurSensitive = true;
+    s.blurQuestionable = true;
+    s.blurTrail = true;
     s.blurRadius = 42.5;
     s.blurDim = 17;
     s.blurRevealDelay = 900;
@@ -122,8 +125,11 @@ private slots:
         QVERIFY(!back.genaiReviewImport);
         QCOMPARE(back.homeHiddenButtons, sampleSettings().homeHiddenButtons);
         QVERIFY(back.blurMature);
+        QVERIFY(back.blurGeneral);
         QVERIFY(!back.blurExplicit);
         QVERIFY(back.blurSensitive);
+        QVERIFY(back.blurQuestionable);
+        QVERIFY(back.blurTrail);
         QCOMPARE(back.blurRadius, 42.5);
         QCOMPARE(back.blurDim, 17);
         QCOMPARE(back.blurRevealDelay, 900);

@@ -10,6 +10,7 @@
 #include <QNetworkCookie>
 #include <QNetworkRequest>
 #include <QUrl>
+#include <QUrlQuery>
 #include <QtTest>
 
 namespace {
@@ -2098,6 +2099,65 @@ private slots:
         QCOMPARE(s.meta, QStringList({QStringLiteral("m1")}));
         QCOMPARE(s.general, QStringList({QStringLiteral("g1"), QStringLiteral("g2"), QStringLiteral("g3")}));
         QCOMPARE(s.custom.value(QStringLiteral("oc")), QStringList({QStringLiteral("o1")}));
+    }
+
+    void browserUrlsPerEngine() {
+        auto site = [](BooruEngine e, const QString &base) {
+            BooruSite s;
+            s.engine = e;
+            s.baseUrl = base;
+            return s;
+        };
+        BooruSite d = site(BooruEngine::Danbooru, QStringLiteral("https://danbooru.donmai.us/"));
+        QCOMPARE(RemotePosts::browserFrontUrl(d),
+                 QStringLiteral("https://danbooru.donmai.us/"));
+        QUrl du(RemotePosts::browserSearchUrl(d, {QStringLiteral("a"), QStringLiteral("b")}));
+        QCOMPARE(du.path(), QStringLiteral("/posts"));
+        QCOMPARE(QUrlQuery(du).queryItemValue(QStringLiteral("tags")),
+                 QStringLiteral("a b"));
+        QCOMPARE(QUrl(RemotePosts::browserSearchUrl(d, {})).path(),
+                 QStringLiteral("/posts"));
+
+        BooruSite g = site(BooruEngine::Gelbooru, QStringLiteral("https://gelbooru.com"));
+        QUrl gu(RemotePosts::browserSearchUrl(g, {QStringLiteral("rating:safe")}));
+        QCOMPARE(gu.path(), QStringLiteral("/index.php"));
+        QCOMPARE(QUrlQuery(gu).queryItemValue(QStringLiteral("page")),
+                 QStringLiteral("post"));
+        QCOMPARE(QUrlQuery(gu).queryItemValue(QStringLiteral("s")),
+                 QStringLiteral("list"));
+        QCOMPARE(QUrlQuery(gu).queryItemValue(QStringLiteral("tags")),
+                 QStringLiteral("rating:general"));
+
+        BooruSite m = site(BooruEngine::Moebooru, QStringLiteral("https://yande.re/"));
+        QUrl mu(RemotePosts::browserSearchUrl(m, {QStringLiteral("sky")}));
+        QCOMPARE(mu.path(), QStringLiteral("/post"));
+        QCOMPARE(QUrlQuery(mu).queryItemValue(QStringLiteral("tags")),
+                 QStringLiteral("sky"));
+
+        BooruSite sz = site(BooruEngine::Szurubooru,
+                            QStringLiteral("https://booru.example/booru"));
+        QUrl su(RemotePosts::browserSearchUrl(sz, {QStringLiteral("cat")}));
+        QCOMPARE(su.path(), QStringLiteral("/booru/posts"));
+        QCOMPARE(QUrlQuery(su).queryItemValue(QStringLiteral("query")),
+                 QStringLiteral("cat"));
+
+        BooruSite sh = site(BooruEngine::Shimmie, QStringLiteral("https://sh.example"));
+        QVERIFY(RemotePosts::browserSearchUrl(sh, {}).endsWith(
+            QStringLiteral("/post/list")));
+        const QString shSearch = RemotePosts::browserSearchUrl(
+            sh, {QStringLiteral("a"), QStringLiteral("b")});
+        QVERIFY(shSearch.contains(QStringLiteral("/post/list/")));
+        QVERIFY(QUrl::fromPercentEncoding(shSearch.toUtf8())
+                    .contains(QStringLiteral("a+b")));
+
+        BooruSite ph = site(BooruEngine::Philomena, QStringLiteral("https://derpibooru.org"));
+        QUrl pu(RemotePosts::browserSearchUrl(ph, {QStringLiteral("a"), QStringLiteral("b")}));
+        QCOMPARE(pu.path(), QStringLiteral("/search"));
+        QCOMPARE(QUrlQuery(pu).queryItemValue(QStringLiteral("q")),
+                 QStringLiteral("a,b"));
+        QCOMPARE(QUrlQuery(QUrl(RemotePosts::browserSearchUrl(ph, {})))
+                     .queryItemValue(QStringLiteral("q")),
+                 QStringLiteral("*"));
     }
 
     void seedAndCookieBelongsToGaps() {

@@ -257,6 +257,33 @@ int FavDb::setTagSplits(const QHash<QPair<QString, qint64>, TagSplit> &splits) {
     return n;
 }
 
+int FavDb::setRatingStates(
+    const QHash<QPair<QString, qint64>, QPair<QString, bool>> &states) {
+    if (!m_open || states.isEmpty())
+        return 0;
+    QSqlDatabase db = QSqlDatabase::database(m_conn);
+    if (!db.transaction())
+        return 0;
+    int n = 0;
+    QSqlQuery q(db);
+    q.prepare(QStringLiteral(
+        "UPDATE favourites SET rating=?, rating_overridden=? "
+        "WHERE site=? AND post_id=?"));
+    for (auto it = states.begin(); it != states.end(); ++it) {
+        q.bindValue(0, it.value().first);
+        q.bindValue(1, it.value().second ? 1 : 0);
+        q.bindValue(2, it.key().first);
+        q.bindValue(3, it.key().second);
+        if (q.exec())
+            n += q.numRowsAffected();
+    }
+    if (!db.commit()) {
+        db.rollback();
+        return 0;
+    }
+    return n;
+}
+
 QVector<FavDb::Unlinked> FavDb::unlinked() {
     QVector<Unlinked> out;
     if (!m_open)
@@ -366,8 +393,8 @@ bool FavDb::add(const Post &post) {
     q.prepare(QStringLiteral(
         "INSERT INTO favourites (site, post_id, rating, score, ext, tags, "
         "tags_artist, tags_character, tags_copyright, tags_general, tags_meta, "
-        "file_url, sample_url, preview_url, post_url, width, height, added, untyped, custom, local_path) "
-        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"));
+        "file_url, sample_url, preview_url, post_url, width, height, added, untyped, custom, local_path, rating_overridden) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"));
     q.addBindValue(site);
     q.addBindValue(pid);
     q.addBindValue(post.rating);
@@ -395,6 +422,7 @@ bool FavDb::add(const Post &post) {
     q.addBindValue(post.untyped);
     q.addBindValue(encodeCustom(post.customTags));
     q.addBindValue(post.isRemote ? QString() : post.absFile);
+    q.addBindValue(post.ratingOverridden ? 1 : 0);
     return q.exec();
 }
 
@@ -411,8 +439,8 @@ int FavDb::addMany(const QVector<Post> &posts) {
     ins.prepare(QStringLiteral(
         "INSERT OR IGNORE INTO favourites (site, post_id, rating, score, ext, tags, "
         "tags_artist, tags_character, tags_copyright, tags_general, tags_meta, "
-        "file_url, sample_url, preview_url, post_url, width, height, added, untyped, custom, local_path) "
-        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"));
+        "file_url, sample_url, preview_url, post_url, width, height, added, untyped, custom, local_path, rating_overridden) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"));
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
     for (const Post &post : posts) {
         const QString site = FavDb::siteFor(post);
@@ -442,6 +470,7 @@ int FavDb::addMany(const QVector<Post> &posts) {
         ins.bindValue(18, post.untyped);
         ins.bindValue(19, encodeCustom(post.customTags));
         ins.bindValue(20, post.isRemote ? QString() : post.absFile);
+        ins.bindValue(21, post.ratingOverridden ? 1 : 0);
         if (ins.exec() && ins.numRowsAffected() > 0)
             added++;
     }
@@ -483,6 +512,7 @@ static Post rowToPost(const QSqlQuery &q) {
     p.siteName = site == QStringLiteral("local") ? QString() : site;
     p.id = q.value(1).toLongLong();
     p.rating = q.value(2).toString();
+    p.ratingOverridden = q.value(20).toInt() != 0;
     p.score = q.value(3).toInt();
     p.ext = q.value(4).toString().toLower();
     p.tags = q.value(5).toString();
@@ -564,7 +594,7 @@ static Post rowToPost(const QSqlQuery &q) {
     // upgrade in memory when the tags hit the explicit list, same rule
     // the scanner applies at parse time (metaparser). list() persists
     // the upgrade below so the DB heals once instead of every listing.
-    {
+    if (!p.ratingOverridden) {
         const auto [rating, inferred] =
             inferRatingFromTags(p.tags.split(QChar::Space, Qt::SkipEmptyParts),
                           normalizeRating(p.rating));
@@ -638,7 +668,7 @@ QVector<Post> FavDb::list(int limit) {
     q.prepare(QStringLiteral(
         "SELECT site, post_id, rating, score, ext, tags, tags_artist, "
         "tags_character, tags_copyright, tags_general, tags_meta, file_url, "
-        "sample_url, preview_url, post_url, width, height, local_path, untyped, custom "
+        "sample_url, preview_url, post_url, width, height, local_path, untyped, custom, rating_overridden "
         "FROM favourites "
         "ORDER BY added DESC, rowid DESC LIMIT ?")); // rowid breaks same-ms ties
     q.addBindValue(limit);
@@ -694,6 +724,8 @@ QVector<Post> FavDb::list(int limit) {
                         p.untyped = parsed.untyped;
                         if (!parsed.rating.isEmpty())
                             p.rating = parsed.rating;
+                        p.ratingOverridden = parsed.ratingOverridden;
+                        p.ratingInferred = parsed.ratingInferred;
                         FavDb::TagSplit split;
                         split.tags = p.tags;
                         split.artist = p.tagsArtist;
@@ -750,8 +782,15 @@ QVector<Post> FavDb::list(int limit) {
                 kept.tagsMeta = p.tagsMeta;
                 kept.untyped = p.untyped;
                 kept.customTags = p.customTags;
+                if (!kept.ratingOverridden) {
+                    kept.rating = p.rating;
+                    kept.ratingInferred = p.ratingInferred;
+                }
+            }
+            if (p.ratingOverridden) {
                 kept.rating = p.rating;
-                kept.ratingInferred = p.ratingInferred;
+                kept.ratingOverridden = true;
+                kept.ratingInferred = false;
             }
             if (kept.absFile.isEmpty() && !p.absFile.isEmpty()) {
                 kept.absFile = p.absFile;

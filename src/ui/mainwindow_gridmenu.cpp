@@ -434,6 +434,7 @@ void MainWindow::showGridMenu(const QPoint &pos) {
             });
         }
     }
+    addRatingOverrideMenu(&menu, targets);
     // Reverse image search (engines need a fetchable remote file; local
     // cards have none, so the submenu stays disabled without one).
     QMenu *revMenu = menu.addMenu(
@@ -465,6 +466,37 @@ void MainWindow::showGridMenu(const QPoint &pos) {
                 revMenu->addSeparator();
         }
     }
+    // Per-post tag overrides: Hydrus tags replace the post's tags (written
+    // to the sidecar), or the source booru's tags are re-fetched. Both act
+    // on every selected post; the redownload clears the Hydrus override.
+    bool anyHydrusOverride = false;
+    bool anyBooruRefresh = false;
+    for (const Post &t : targets) {
+        if (postHasHydrusOverrideTarget(t))
+            anyHydrusOverride = true;
+        if (postHasBooruRefreshTarget(t))
+            anyBooruRefresh = true;
+    }
+    if (m_settings.hydrusTagLookups) {
+        QAction *ov = menu.addAction(
+            UiIcons::icon(QStringLiteral("hydrus")),
+            tr("Override tags from Hydrus"));
+        ov->setEnabled(anyHydrusOverride);
+        ov->setToolTip(
+            tr("Replace these posts' tags with their Hydrus tags "
+               "(written to the download sidecars)"));
+        connect(ov, &QAction::triggered, this,
+                [this, targets] { overrideTagsFromHydrus(targets); });
+    }
+    QAction *booruTags = menu.addAction(
+        UiIcons::icon(QStringLiteral("refresh-cw")),
+        tr("Redownload tags from booru"));
+    booruTags->setEnabled(anyBooruRefresh);
+    booruTags->setToolTip(
+        tr("Fetch the tags again from the booru each post was downloaded "
+           "from and clear any Hydrus tag override"));
+    connect(booruTags, &QAction::triggered, this,
+            [this, targets] { redownloadTagsFromBooru(targets); });
     // Tag editing is a stray-only affair: every selected target must be a
     // stray file; the dialogs prefill from their sidecars. Bulk (2+)
     // opens the mass editor (one window, per-bucket, paste + steal via

@@ -1737,11 +1737,16 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
 
     auto *ratingsRow = new QHBoxLayout();
     ratingsRow->addWidget(new QLabel(tr("Apply to:"), this));
-    m_blurExplicit = new QCheckBox(tr("Explicit"), this);
-    m_blurExplicit->setChecked(current.blurExplicit);
+    m_blurGeneral = new QCheckBox(tr("General"), this);
+    m_blurGeneral->setChecked(current.blurGeneral);
     m_blurSensitive = new QCheckBox(tr("Sensitive"), this);
     m_blurSensitive->setChecked(current.blurSensitive);
-    for (QCheckBox *cb : {m_blurExplicit, m_blurSensitive}) {
+    m_blurQuestionable = new QCheckBox(tr("Questionable"), this);
+    m_blurQuestionable->setChecked(current.blurQuestionable);
+    m_blurExplicit = new QCheckBox(tr("Explicit"), this);
+    m_blurExplicit->setChecked(current.blurExplicit);
+    for (QCheckBox *cb : {m_blurGeneral, m_blurSensitive, m_blurQuestionable,
+                          m_blurExplicit}) {
         connect(cb, &QCheckBox::toggled, this, &PrefsDialog::updateApplyState);
         ratingsRow->addWidget(cb);
     }
@@ -1766,16 +1771,18 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
     m_blurDim->setToolTip(
         tr("Dim overlay alpha, 0-255. Independent from the blur radius."));
     blurForm->addRow(tr("Dim:"), m_blurDim);
-    m_blurRevealDelay = new QSpinBox(this);
-    m_blurRevealDelay->setRange(0, 60000);
-    m_blurRevealDelay->setSingleStep(100);
-    m_blurRevealDelay->setSuffix(tr(" ms"));
+    m_blurRevealDelay = new QDoubleSpinBox(this);
+    m_blurRevealDelay->setRange(0.0, 60.0);
+    m_blurRevealDelay->setDecimals(1);
+    m_blurRevealDelay->setSingleStep(0.5);
+    m_blurRevealDelay->setSuffix(tr(" s"));
     m_blurRevealDelay->setValue(
-        qBound(0, current.blurRevealDelay, 60000));
+        qBound(0.0, current.blurRevealDelay / 1000.0, 60.0));
     m_blurRevealDelay->setToolTip(
-        tr("Hover mode: re-blur every revealed card after the pointer has "
-           "left the last mature card for this long. 0 = immediately."));
-    blurForm->addRow(tr("Re-blur delay:"), m_blurRevealDelay);
+        tr("Re-blur revealed posts after this long when the window loses "
+           "focus or the pointer is not on a mature post. Also the trail "
+           "lifetime. 0 = immediately."));
+    blurForm->addRow(tr("Re-blur after:"), m_blurRevealDelay);
     blurLay->addLayout(blurForm);
 
     m_blurSingleReveal = new QCheckBox(
@@ -1787,6 +1794,17 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
     connect(m_blurSingleReveal, &QCheckBox::toggled, this,
             &PrefsDialog::updateApplyState);
     blurLay->addWidget(m_blurSingleReveal);
+    m_blurTrail = new QCheckBox(
+        tr("Trail reveal (multiple posts stay unblurred, each re-blurs "
+           "after the delay)"),
+        this);
+    m_blurTrail->setChecked(current.blurTrail);
+    m_blurTrail->setToolTip(
+        tr("Revealing a card leaves earlier revealed cards unblurred; each "
+           "one re-blurs on its own after the re-blur delay."));
+    connect(m_blurTrail, &QCheckBox::toggled, this,
+            &PrefsDialog::updateApplyState);
+    blurLay->addWidget(m_blurTrail);
     m_blurAnimate = new QCheckBox(tr("Animate blur and reveal"), this);
     m_blurAnimate->setChecked(current.blurAnimate);
     m_blurAnimate->setToolTip(
@@ -1819,12 +1837,15 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
         if (!m_blurMature || !m_blurRadius)
             return;
         const bool on = m_blurMature->isChecked();
-        for (QWidget *w : {static_cast<QWidget *>(m_blurExplicit),
+        for (QWidget *w : {static_cast<QWidget *>(m_blurGeneral),
+                           static_cast<QWidget *>(m_blurExplicit),
                            static_cast<QWidget *>(m_blurSensitive),
+                           static_cast<QWidget *>(m_blurQuestionable),
                            static_cast<QWidget *>(m_blurRadius),
                            static_cast<QWidget *>(m_blurDim),
                            static_cast<QWidget *>(m_blurRevealDelay),
                            static_cast<QWidget *>(m_blurSingleReveal),
+                           static_cast<QWidget *>(m_blurTrail),
                            static_cast<QWidget *>(m_blurAnimate),
                            static_cast<QWidget *>(m_blurClick),
                            static_cast<QWidget *>(m_blurHover)}) {
@@ -1842,16 +1863,20 @@ PrefsDialog::PrefsDialog(const AppSettings &current, FaviconCache *favicons,
             [syncBlurUi](int) { syncBlurUi(); });
     connect(m_blurDim, QOverload<int>::of(&QSpinBox::valueChanged), this,
             &PrefsDialog::updateApplyState);
-    connect(m_blurRevealDelay, QOverload<int>::of(&QSpinBox::valueChanged),
-            this, &PrefsDialog::updateApplyState);
+    connect(m_blurRevealDelay,
+            QOverload<double>::of(&QDoubleSpinBox::valueChanged), this,
+            &PrefsDialog::updateApplyState);
     connect(m_blurMature, &QCheckBox::toggled, this,
             [syncBlurUi](bool) { syncBlurUi(); });
     syncBlurUi();
     blurLay->addWidget(note(tr(
-        "Grid: click or hover reveals a spoiler. Post view: opening a "
-        "mature post reveals it, stepping to another mature post blurs it "
-        "again, and clicking the media reveals it. Only the display changes; "
-        "files and metadata are untouched.")));
+        "Grid: click or hover reveals a spoiler; clicking anywhere off a "
+        "post re-blurs it immediately. Revealed posts re-blur after the "
+        "delay when the window is unfocused or the pointer leaves posts, "
+        "and Trail reveal lets several stay open until their own timer "
+        "expires. Post view: opening a mature post reveals it, stepping to "
+        "another mature post blurs it again, and clicking the media reveals "
+        "it. Only the display changes; files and metadata are untouched.")));
     lay->addWidget(blur);
 
     // ── Booru manager: presets + user-added instances ──

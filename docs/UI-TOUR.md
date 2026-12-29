@@ -226,9 +226,17 @@ A single selected row also has `View metadata…` (summary + tags + raw
 JSON tree), `Hydrus tags…` when Hydrus tag lookups are enabled and a
 local file or booru md5 is available (read-only lookup by content hash),
 and `Show in folder` (file manager opens with the file
-selected). Multi-row `Unfavourite` and any multi-post `Download` ask for
-confirmation first (count + destination; unfavourite also warns when
-the settings delete files); `Delete from disk…` always confirms. When
+selected). The post menu also has `Override rating` (General / Sensitive
+/ Questionable / Explicit plus `Use source rating`) for one or many
+selected posts; the sidecar and favourites row keep the choice, and later
+Hydrus overrides or booru refetches ask whether to keep or replace it.
+Downloaded posts add `Override tags from Hydrus` (replace the post's
+tags with its Hydrus tags, written to the sidecar) and `Redownload tags
+from booru` (re-fetch from each post's origin booru and clear the Hydrus
+tag override); both act on every selected post. Multi-row `Unfavourite`
+and any multi-post `Download` ask for confirmation first (count +
+destination; unfavourite also warns when the settings delete files);
+`Delete from disk…` always confirms. When
 unfavouriting deletes the downloaded file, both sidecar layouts (stem
 and flat) are removed with it. Startup sidecar hygiene still covers
 deletions made outside the app.
@@ -246,6 +254,10 @@ from drag-out on purpose (too heavy for a drop target).
 Tabs drag to reorder (welcome stays first). Tab widths reserve the
 selected bold-font difference (plus a couple of pixels), so titles are
 not clipped when the tab becomes current; longer titles still marquee.
+Right-clicking a tab opens `Close`, `Duplicate` and, for online booru
+tabs, an `Open in browser` submenu with `Open front page`, `Open latest
+posts (0 tags)` and `Open this search` (disabled when the tab has no
+tags).
 
 ## 04-file-menu - File
 `Open ▸` (folder picker), `Open history…` (full-history folder picker),
@@ -419,7 +431,8 @@ tree, with `Open JSON in editor…` and `Show in folder`; Overview fills
 missing tags/fields from the sidecar, so it never contradicts the JSON
 tab), `Hydrus tags…`
 (read-only, when enabled and the post has a local file or booru md5),
-`Show in folder`
+`Override rating`, `Override tags from Hydrus`, `Redownload tags from
+booru`, `Show in folder`
 for local files, download/delete and favourite. Esc leaves fullscreen first, then the
 viewer; F11 toggles it; arrow keys keep stepping posts while fullscreen.
 `Ctrl+D` downloads the post, `Ctrl+O` opens its page, `Ctrl+Shift+O` opens
@@ -497,15 +510,20 @@ still asks what to share each start), blacklist box,
 and the external handler commands (`External image viewer`, `GIF viewer`,
 `video player`, `text editor`; empty = system default, `{file}`/`{url}`
 substitution). `Mature content blur` (off): `Blur explicit/sensitive
-posts until revealed`, `Explicit`/`Sensitive`, `Blur radius` in native
-pixels, `Dim` as native 0-255 alpha, `Re-blur delay` in ms,
-`Unblurring another card blurs the previous one`, `Animate blur and
-reveal`, and grid reveal `Click the card`/`Hover`. Hovering away starts
-the re-blur delay; clicking an empty grid area or a normal card blurs
-everything immediately. Opening a mature post in the viewer reveals it;
-stepping to another mature post blurs it instantly (no fade), and a
-click on the media reveals it with the normal fade. Only the display
-changes; files, sidecars and embedded metadata are untouched. Bottom: `Defaults` (reset page), `OK` / `Apply`
+posts until revealed`, `General`/`Sensitive`/`Questionable`/`Explicit`
+checkboxes (all four normalized ratings across Gelbooru, Danbooru/Szuru
+et al), `Blur radius` in native pixels, `Dim` as native 0-255 alpha,
+`Re-blur after` in seconds, `Unblurring another card blurs the previous
+one`, `Trail reveal (multiple posts stay unblurred, each re-blurs after
+the delay)` - moving over cards leaves a trail even in Click mode, `Animate blur and reveal`, and grid reveal `Click the
+card`/`Hover`. Leaving all posts or unfocusing the window starts the
+re-blur timer; clicking anywhere in the window off a post blurs
+everything immediately. Trail reveal keeps earlier cards unblurred until
+their own timer expires. Opening a mature post in the viewer reveals it;
+stepping to another mature post blurs it instantly (no fade), losing
+window focus re-blurs it after the delay, and a click on the media
+reveals it with the normal fade. Only the display changes; files,
+sidecars and embedded metadata are untouched. Bottom: `Defaults` (reset page), `OK` / `Apply`
 (greys out when clean - `updateApplyState`) / `Cancel`.
 
 ## 13-prefs-library - Preferences → Library

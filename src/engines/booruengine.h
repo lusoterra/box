@@ -96,6 +96,10 @@ QString classicBucketForCategory(const QString &category);
 // minus tab-dropped tokens (pill x). Pure: unit-tested.
 QStringList defaultTagsFor(const QStringList &base, const QString &defaults,
                            const QSet<QString> &dropped);
+// Human-facing site pages for a configured entry: the front page (root)
+// and the browser search page for tags (empty tags = latest posts).
+QString browserFrontUrl(const BooruSite &site);
+QString browserSearchUrl(const BooruSite &site, const QStringList &tags);
 // Per-engine API-object -> Post mapping (pure, unit-tested).
 // Keeps rawJson so the downloader can store the object verbatim.
 Post fromDanbooru(const QJsonObject &o, const QString &baseUrl);

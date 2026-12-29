@@ -137,11 +137,26 @@ bool MainWindow::spoilerRating(const QString &rating) const {
         (m_settings.blurRadius <= 0 && m_settings.blurDim <= 0))
         return false;
     const QString r = rating.toLower();
-    if (r == QStringLiteral("explicit"))
-        return m_settings.blurExplicit;
+    if (r == QStringLiteral("general"))
+        return m_settings.blurGeneral;
     if (r == QStringLiteral("sensitive"))
         return m_settings.blurSensitive;
+    if (r == QStringLiteral("questionable"))
+        return m_settings.blurQuestionable;
+    if (r == QStringLiteral("explicit"))
+        return m_settings.blurExplicit;
     return false;
+}
+
+bool MainWindow::spoilerPointerOnPost() const {
+    if (!m_grid || !m_grid->viewport()->isVisible())
+        return false;
+    const QPoint pos = m_grid->viewport()->mapFromGlobal(QCursor::pos());
+    if (!m_grid->viewport()->rect().contains(pos))
+        return false;
+    const QModelIndex idx = m_grid->indexAt(pos);
+    return idx.isValid() &&
+           spoilerRating(idx.data(Qt::UserRole + 1).toString());
 }
 
 void MainWindow::revealGridSpoiler(const QModelIndex &index) {
@@ -149,7 +164,25 @@ void MainWindow::revealGridSpoiler(const QModelIndex &index) {
         !spoilerRating(index.data(Qt::UserRole + 1).toString()))
         return;
     const QString key = index.data(Qt::UserRole + 4).toString();
-    if (key.isEmpty() || m_spoilerRevealed.contains(key))
+    if (key.isEmpty())
+        return;
+    if (m_settings.blurTrail) {
+        if (m_spoilerRevealed.contains(key)) {
+            m_spoilerTrailExpiry.insert(
+                key, QDateTime::currentMSecsSinceEpoch() +
+                         qMax(0, m_settings.blurRevealDelay));
+            return;
+        }
+        m_delegate->startSpoilerAnimation(key, false);
+        m_spoilerRevealed.insert(key);
+        m_spoilerTrailExpiry.insert(
+            key, QDateTime::currentMSecsSinceEpoch() +
+                     qMax(0, m_settings.blurRevealDelay));
+        if (m_spoilerTrailTimer && !m_spoilerTrailTimer->isActive())
+            m_spoilerTrailTimer->start();
+        return;
+    }
+    if (m_spoilerRevealed.contains(key))
         return;
     if (m_settings.blurSingleReveal) {
         for (const QString &old : std::as_const(m_spoilerRevealed))
@@ -162,23 +195,57 @@ void MainWindow::revealGridSpoiler(const QModelIndex &index) {
     m_spoilerRevealed.insert(key);
 }
 
-void MainWindow::blurGridSpoilers() {
-    if (!m_delegate || m_spoilerRevealed.isEmpty())
+void MainWindow::blurGridSpoilers(bool instant) {
+    if (!m_delegate || m_spoilerRevealed.isEmpty()) {
+        m_spoilerRevealed.clear();
+        m_spoilerTrailExpiry.clear();
+        if (m_spoilerTrailTimer)
+            m_spoilerTrailTimer->stop();
         return;
+    }
     for (const QString &old : std::as_const(m_spoilerRevealed))
-        m_delegate->startSpoilerAnimation(old, true);
+        m_delegate->startSpoilerAnimation(old, true, instant);
     m_spoilerRevealed.clear();
+    m_spoilerTrailExpiry.clear();
+    if (m_spoilerTrailTimer)
+        m_spoilerTrailTimer->stop();
+}
+
+void MainWindow::expireGridSpoilerTrail() {
+    if (m_spoilerRevealed.isEmpty()) {
+        if (m_spoilerTrailTimer)
+            m_spoilerTrailTimer->stop();
+        return;
+    }
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    QStringList expired;
+    for (const QString &key : std::as_const(m_spoilerRevealed)) {
+        if (m_spoilerTrailExpiry.value(key, now + 1) <= now)
+            expired << key;
+    }
+    for (const QString &key : expired) {
+        if (m_delegate)
+            m_delegate->startSpoilerAnimation(key, true);
+        m_spoilerRevealed.remove(key);
+        m_spoilerTrailExpiry.remove(key);
+    }
+    if (m_spoilerRevealed.isEmpty() && m_spoilerTrailTimer)
+        m_spoilerTrailTimer->stop();
 }
 
 void MainWindow::applySpoilerSettings() {
     if (m_delegate)
-        m_delegate->setSpoiler(m_settings.blurMature, m_settings.blurExplicit,
-                               m_settings.blurSensitive, m_settings.blurRadius,
+        m_delegate->setSpoiler(m_settings.blurMature, m_settings.blurGeneral,
+                               m_settings.blurSensitive,
+                               m_settings.blurQuestionable,
+                               m_settings.blurExplicit, m_settings.blurRadius,
                                m_settings.blurDim, m_settings.blurAnimate,
                                &m_spoilerRevealed);
     if (m_viewer)
-        m_viewer->setSpoiler(m_settings.blurMature, m_settings.blurExplicit,
-                             m_settings.blurSensitive, m_settings.blurRadius,
+        m_viewer->setSpoiler(m_settings.blurMature, m_settings.blurGeneral,
+                             m_settings.blurSensitive,
+                             m_settings.blurQuestionable,
+                             m_settings.blurExplicit, m_settings.blurRadius,
                              m_settings.blurDim, m_settings.blurAnimate);
     if (m_grid)
         m_grid->viewport()->update();
