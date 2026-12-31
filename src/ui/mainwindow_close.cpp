@@ -28,6 +28,7 @@
 #include "uicons.h"
 #include "scanner.h"
 #include "tagtypes.h"
+#include "tagcategorymenu.h"
 #include "theme.h"
 #include "thumbloader.h"
 #include "viewerpage.h"
@@ -673,19 +674,12 @@ void MainWindow::showViewerTagMenu(const QString &tag, const QPoint &globalPos) 
     }
     if (newTab->isEmpty())
         newTab->setEnabled(false);
-    QMenu *categorize = menu.addMenu(
-        UiIcons::icon(QStringLiteral("tag")), tr("Categorize tag as"));
-    const QList<QPair<QString, QString>> buckets = {
-        {tr("Artist"), QStringLiteral("artist")},
-        {tr("Character"), QStringLiteral("character")},
-        {tr("Copyright"), QStringLiteral("copyright")},
-        {tr("Meta"), QStringLiteral("meta")},
-        {tr("General"), QStringLiteral("general")}};
-    for (const auto &[label, key] : buckets) {
-        QAction *a = categorize->addAction(label);
-        connect(a, &QAction::triggered, this,
-                [this, tag, key] { categorizeTagManually(tag, key); });
-    }
+    const bool genai = currentTab() && currentTab()->isGenAi;
+    TagCategoryMenu::add(
+        &menu, tag, TagCategoryMenu::pinnedBucket(m_settings, genai, tag), this,
+        [this](const QString &t, const QString &b) {
+            categorizeTagManually(t, b);
+        });
     menu.exec(globalPos);
 }
 

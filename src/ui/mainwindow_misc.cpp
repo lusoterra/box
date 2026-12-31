@@ -420,9 +420,11 @@ void MainWindow::applyManualBuckets(BrowserTab *t,
         }
         if (moved > 0)
             persistFavBuckets(t->localPosts);
-        if (current && gridShowing) {
+        if (current) {
             // In-memory refresh only: a DB re-list here would drop the
             // just-applied buckets (they are stored now for next time).
+            // Also refresh while the viewer is open so the sidebar/grid
+            // behind it are already current when the user goes back.
             setWindowTitle(QStringLiteral("Box - Favourites"));
             commitFilter();
         }

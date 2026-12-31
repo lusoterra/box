@@ -7,6 +7,7 @@
 #include "webdlbackend.h"
 
 #include <QAbstractItemModel>
+#include <QAction>
 
 #include <QFileInfo>
 #include <QPixmap>
@@ -148,8 +149,12 @@ void ViewerPage::showCurrent() {
     m_posLabel->setText(tr("%1 / %2").arg(m_row + 1).arg(m_posts.size()));
     m_prevBtn->setEnabled(m_row > 0);
     m_nextBtn->setEnabled(m_row + 1 < m_posts.size());
-    m_postBtn->setEnabled(!p.postUrl.isEmpty());
-    m_postBtn->setToolTip(p.postUrl);
+    if (QAction *postAct =
+            findChild<QAction *>(QStringLiteral("viewerOpenPostAction"))) {
+        postAct->setVisible(!m_genaiMode);
+        postAct->setEnabled(!m_genaiMode && !p.postUrl.isEmpty());
+        postAct->setToolTip(p.postUrl);
+    }
     // Parent/child family: shown only when the API object says one exists
     // (Danbooru/Gelbooru/HyBooru style keys). Some engines use `parent`.
     qint64 parentId = 0;

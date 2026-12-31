@@ -25,6 +25,7 @@
 #include "straydialog.h"
 #include "tabbar.h"
 #include "tagtypes.h"
+#include "tagcategorymenu.h"
 
 #include <QAction>
 #include <QApplication>
@@ -1170,8 +1171,7 @@ private slots:
     }
 
     void viewerHasMetadataButton() {        // The side panel is 290px of tags; the record behind the post
-        // (sidecar/API JSON) gets a first-class button next to Open post
-        // instead of living only in the right-click menu.
+        // (sidecar/API JSON) gets a first-class Metadata button.
         QTemporaryDir xdg;
         QVERIFY(xdg.isValid());
         qputenv("XDG_CONFIG_HOME", xdg.filePath("config").toUtf8());
@@ -1184,19 +1184,169 @@ private slots:
         w.show();
         auto *viewer = w.findChild<ViewerPage *>();
         QVERIFY(viewer);
-        QPushButton *openPost = nullptr;
+        QPushButton *openBtn = nullptr;
         QPushButton *meta = nullptr;
         for (QPushButton *b : viewer->findChildren<QPushButton *>()) {
-            if (b->text() == QStringLiteral("Open post"))
-                openPost = b;
+            if (b->text() == QStringLiteral("Open..."))
+                openBtn = b;
             else if (b->text() == QStringLiteral("Metadata"))
                 meta = b;
+            QVERIFY2(b->text() != QStringLiteral("Open post"),
+                     "Open post belongs in the Open... dropdown");
         }
-        QVERIFY(openPost);
+        QVERIFY(openBtn);
         QVERIFY(meta);
-        // Neighbours in the toolbar, in order.
-        const auto buttons = viewer->findChildren<QPushButton *>();
-        QVERIFY(buttons.indexOf(openPost) + 1 == buttons.indexOf(meta));
+        QVERIFY(openBtn->menu());
+        QStringList items;
+        for (QAction *a : openBtn->menu()->actions())
+            if (!a->isSeparator())
+                items << a->text();
+        QVERIFY(items.contains(QStringLiteral("Open post")));
+        QVERIFY(items.contains(QStringLiteral("Open file")));
+        QVERIFY(items.contains(QStringLiteral("Copy file URL")));
+        QAction *postAct =
+            viewer->findChild<QAction *>(QStringLiteral("viewerOpenPostAction"));
+        QVERIFY(postAct);
+        QVERIFY(postAct->isVisible());
+        viewer->setGenAiMode(true);
+        QVERIFY(!postAct->isVisible());
+        viewer->setGenAiMode(false);
+        QVERIFY(postAct->isVisible());
+    }
+
+    // Right-click category pins are a checkable list: the pinned bucket is
+    // checked, clicking another bucket moves the tag, clicking the checked
+    // one clears the pin, and the open viewer refreshes every time.
+    void tagCategoryPinMenuTogglesAndRefreshesViewer() {
+        QTemporaryDir xdg;
+        QVERIFY(xdg.isValid());
+        qputenv("XDG_CONFIG_HOME", xdg.filePath("config").toUtf8());
+        qputenv("XDG_DATA_HOME", xdg.filePath("data").toUtf8());
+        qputenv("XDG_CACHE_HOME", xdg.filePath("cache").toUtf8());
+        const QString dataDir = xdg.filePath(QStringLiteral("data/box"));
+        QVERIFY(QDir().mkpath(dataDir));
+        QVERIFY(QDir().mkpath(xdg.filePath(QStringLiteral("config/box"))));
+        const QString root = xdg.filePath(QStringLiteral("archive"));
+        QVERIFY(QDir().mkpath(root));
+        QImage img(32, 32, QImage::Format_RGB32);
+        img.fill(QColor(80, 140, 100));
+        const QString media = root + QStringLiteral("/pic.jpg");
+        QVERIFY(img.save(media));
+        {
+            QFile f(root + QStringLiteral("/pic.json"));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write("{\"id\":1,\"tag_string\":\"one\","
+                    "\"tag_string_general\":\"one\",\"rating\":\"g\","
+                    "\"file_url\":\"https://example.com/pic.jpg\","
+                    "\"file_ext\":\"jpg\"}");
+        }
+        {
+            QSettings c(xdg.filePath(QStringLiteral("config/box/settings.ini")),
+                        QSettings::IniFormat);
+            c.setValue(QStringLiteral("storage/dataDir"), dataDir);
+            c.setValue(QStringLiteral("classify/auto"), false);
+            c.setValue(QStringLiteral("classify/backend"),
+                       QStringLiteral("off"));
+            c.sync();
+        }
+        // Pretend the cache already knows the tag is General so clearing
+        // the pin restores General instead of a stale manual bucket.
+        {
+            TagTypeCache cache;
+            QVERIFY(cache.open(dataDir + QStringLiteral("/tag_types.db")));
+            cache.put(QStringLiteral("one"), 0);
+            cache.close();
+        }
+        MainWindow w(root, true);
+        w.show();
+        auto *grid = w.findChild<GridView *>();
+        auto *viewer = w.findChild<ViewerPage *>();
+        QVERIFY(grid);
+        QVERIFY(viewer);
+        bool filled = false;
+        for (int i = 0; i < 300 && !filled; ++i) {
+            QTest::qWait(10);
+            filled = rowCount(grid) >= 1;
+        }
+        QVERIFY(filled);
+        QVERIFY(QMetaObject::invokeMethod(
+            &w, "onGridActivated", Qt::DirectConnection,
+            Q_ARG(QModelIndex, grid->model()->index(0, 0))));
+        QTRY_VERIFY(viewer->isVisible());
+        QVERIFY(viewer->currentPost().tagsGeneral.contains(QStringLiteral("one")));
+        QVERIFY(!viewer->currentPost().tagsArtist.contains(QStringLiteral("one")));
+
+        auto buildMenu = [&]() {
+            auto *menu = new QMenu(&w);
+            const QString tag = QStringLiteral("one");
+            TagCategoryMenu::add(
+                menu, tag,
+                TagCategoryMenu::pinnedBucket(loadSettings(), false, tag), &w,
+                [&w](const QString &t, const QString &b) {
+                    QMetaObject::invokeMethod(
+                        &w, "categorizeTagManually", Qt::DirectConnection,
+                        Q_ARG(QString, t), Q_ARG(QString, b));
+                });
+            return menu;
+        };
+        auto subMenu = [](QMenu *menu) -> QMenu * {
+            if (!menu)
+                return nullptr;
+            for (QAction *a : menu->actions())
+                if (a->menu())
+                    return a->menu();
+            return nullptr;
+        };
+        auto actionNamed = [](QMenu *menu, const QString &name) -> QAction * {
+            if (!menu)
+                return nullptr;
+            for (QAction *a : menu->actions())
+                if (a->text() == name)
+                    return a;
+            return nullptr;
+        };
+
+        {
+            QMenu *menu = buildMenu();
+            QMenu *sub = subMenu(menu);
+            QVERIFY(sub);
+            QCOMPARE(sub->actions().size(), 5);
+            for (QAction *a : sub->actions())
+                QVERIFY(a->isCheckable());
+            QVERIFY(!actionNamed(sub, QStringLiteral("Artist"))->isChecked());
+            QVERIFY(!actionNamed(sub, QStringLiteral("General"))->isChecked());
+            actionNamed(sub, QStringLiteral("Artist"))->trigger();
+            delete menu;
+        }
+        QCOMPARE(loadSettings().manualTagTypes.value(QStringLiteral("one")),
+                 QStringLiteral("artist"));
+        QVERIFY(viewer->currentPost().tagsArtist.contains(QStringLiteral("one")));
+        QVERIFY(!viewer->currentPost().tagsGeneral.contains(QStringLiteral("one")));
+
+        {
+            QMenu *menu = buildMenu();
+            QMenu *sub = subMenu(menu);
+            QVERIFY(sub);
+            QVERIFY(actionNamed(sub, QStringLiteral("Artist"))->isChecked());
+            actionNamed(sub, QStringLiteral("Meta"))->trigger();
+            delete menu;
+        }
+        QCOMPARE(loadSettings().manualTagTypes.value(QStringLiteral("one")),
+                 QStringLiteral("meta"));
+        QVERIFY(viewer->currentPost().tagsMeta.contains(QStringLiteral("one")));
+        QVERIFY(!viewer->currentPost().tagsArtist.contains(QStringLiteral("one")));
+
+        {
+            QMenu *menu = buildMenu();
+            QMenu *sub = subMenu(menu);
+            QVERIFY(sub);
+            QVERIFY(actionNamed(sub, QStringLiteral("Meta"))->isChecked());
+            actionNamed(sub, QStringLiteral("Meta"))->trigger();
+            delete menu;
+        }
+        QVERIFY(!loadSettings().manualTagTypes.contains(QStringLiteral("one")));
+        QVERIFY(viewer->currentPost().tagsGeneral.contains(QStringLiteral("one")));
+        QVERIFY(!viewer->currentPost().tagsMeta.contains(QStringLiteral("one")));
     }
 
     // Annotation rects are in ORIGINAL image pixels and must land on the
@@ -1464,6 +1614,45 @@ private slots:
                                           Qt::DirectConnection,
                                           Q_ARG(bool, false)));
         QTRY_COMPARE(rowCount(grid), 1);
+
+        // GenAI tag pins use the same checkable helper and can be undone:
+        // the stored namespace is rewritten and the pin map is cleared.
+        QVERIFY(QMetaObject::invokeMethod(
+            &w, "categorizeTagManually", Qt::DirectConnection,
+            Q_ARG(QString, QStringLiteral("character:izumi_konata")),
+            Q_ARG(QString, QStringLiteral("meta"))));
+        QCOMPARE(loadSettings().manualTagTypes.value(
+                     QStringLiteral("izumi_konata")),
+                 QStringLiteral("meta"));
+        QCOMPARE(TagCategoryMenu::pinnedBucket(
+                     loadSettings(), true,
+                     QStringLiteral("character:izumi_konata")),
+                 QStringLiteral("meta"));
+        {
+            GenAiStore::Db check;
+            QVERIFY(check.open(dbPath));
+            const GenAiStore::Record after = check.record(sha);
+            QVERIFY(after.tags.contains(QStringLiteral("meta:izumi_konata")));
+            QVERIFY(!after.tags.contains(
+                QStringLiteral("character:izumi_konata")));
+        }
+        QVERIFY(QMetaObject::invokeMethod(
+            &w, "categorizeTagManually", Qt::DirectConnection,
+            Q_ARG(QString, QStringLiteral("izumi_konata")),
+            Q_ARG(QString, QString())));
+        QVERIFY(!loadSettings().manualTagTypes.contains(
+            QStringLiteral("izumi_konata")));
+        QVERIFY(TagCategoryMenu::pinnedBucket(
+                    loadSettings(), true,
+                    QStringLiteral("character:izumi_konata"))
+                    .isEmpty());
+        {
+            GenAiStore::Db check;
+            QVERIFY(check.open(dbPath));
+            const GenAiStore::Record after = check.record(sha);
+            QVERIFY(after.tags.contains(QStringLiteral("izumi_konata")));
+            QVERIFY(!after.tags.contains(QStringLiteral("meta:izumi_konata")));
+        }
 
         // The GenAI tab never added a favourite.
         FavDb favs;

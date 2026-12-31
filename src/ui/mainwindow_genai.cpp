@@ -1330,8 +1330,6 @@ void MainWindow::recategorizeGenAiTag(const QString &tag,
         ++changed;
     }
     if (changed > 0) {
-        m_settings.manualTagTypes.insert(value, normalizedBucket);
-        saveSettings(m_settings);
         if (BrowserTab *t = currentTab(); t && t->isGenAi)
             loadGenAiTab(t);
         statusBar()->showMessage(

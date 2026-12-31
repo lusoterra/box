@@ -111,9 +111,7 @@ ViewerPage::ViewerPage(QWidget *parent) : QWidget(parent) {
     m_zoomBtn = new QPushButton(tr("100%"), this);
     m_zoomBtn->setToolTip(tr("Reset zoom to 100%"));
     m_zoomBtn->setMinimumWidth(52);
-    m_postBtn = new QPushButton(tr("Open post"), this);
-    m_postBtn->setIcon(UiIcons::icon(QStringLiteral("external-link")));
-    m_postBtn->setIconSize(QSize(15, 15));
+    m_postBtn = nullptr; // Open post now lives in the globe menu
     m_metaBtn = new QPushButton(tr("Metadata"), this);
     m_metaBtn->setToolTip(tr("Sidecar/API record for the current post"));
     connect(m_metaBtn, &QPushButton::clicked, this, [this] {
@@ -180,11 +178,14 @@ ViewerPage::ViewerPage(QWidget *parent) : QWidget(parent) {
     m_favBtn->setIconSize(QSize(16, 16));
     m_favBtn->setFixedWidth(34);
     m_favBtn->setToolTip(tr("Favourite (F)"));
-    auto *openBtn = new QPushButton(this);
+    auto *openBtn = new QPushButton(tr("Open..."), this);
+    openBtn->setObjectName(QStringLiteral("viewerOpenButton"));
     openBtn->setIcon(UiIcons::icon(QStringLiteral("globe")));
     openBtn->setIconSize(QSize(16, 16));
-    openBtn->setFixedWidth(34);
-    openBtn->setToolTip(tr("Open file / copy URL"));
+    // A little breathing room between the globe + label and the menu arrow.
+    openBtn->setStyleSheet(QStringLiteral(
+        "QPushButton { padding-right: 10px; }"));
+    openBtn->setToolTip(tr("Open file, post page, or copy URL"));
     auto *fileMenu = new QMenu(openBtn);
     openBtn->setMenu(fileMenu);
     m_commentsBtn = new QPushButton(tr("Comments"), this);
@@ -235,12 +236,17 @@ ViewerPage::ViewerPage(QWidget *parent) : QWidget(parent) {
         if (m_row >= 0 && m_row < m_posts.size())
             emit variantsRequested(m_posts[m_row]);
     });
-    connect(m_postBtn, &QPushButton::clicked, this, [this] {
+    QAction *postAct = fileMenu->addAction(
+        UiIcons::icon(QStringLiteral("external-link")), tr("Open post"));
+    postAct->setObjectName(QStringLiteral("viewerOpenPostAction"));
+    connect(postAct, &QAction::triggered, this, [this] {
+        if (m_posts.isEmpty() || m_row < 0 || m_row >= m_posts.size())
+            return;
         // Scheme-gated: a rogue sidecar/API postUrl like file:///etc
         // must never reach the local file handler on click.
-        const QUrl url(m_posts[m_row].postUrl);
-        if (!m_posts[m_row].postUrl.isEmpty() &&
-            RemotePosts::isHttpUrl(m_posts[m_row].postUrl))
+        const QUrl url(m_posts.at(m_row).postUrl);
+        if (!m_posts.at(m_row).postUrl.isEmpty() &&
+            RemotePosts::isHttpUrl(m_posts.at(m_row).postUrl))
             QDesktopServices::openUrl(url);
     });
     auto *openAct = fileMenu->addAction(
@@ -256,6 +262,7 @@ ViewerPage::ViewerPage(QWidget *parent) : QWidget(parent) {
             QDesktopServices::openUrl(QUrl::fromLocalFile(p.absFile));
         }
     });
+    fileMenu->addSeparator();
     auto *copyAct = fileMenu->addAction(
         UiIcons::icon(QStringLiteral("copy")), tr("Copy file URL"));
     connect(copyAct, &QAction::triggered, this, [this] {
@@ -307,7 +314,6 @@ ViewerPage::ViewerPage(QWidget *parent) : QWidget(parent) {
     bar->addWidget(m_loadInfo);
     bar->addStretch(1);
     bar->addWidget(m_variantsBtn);
-    bar->addWidget(m_postBtn);
     bar->addWidget(m_metaBtn);
     bar->addWidget(m_openExtBtn);
     bar->addWidget(m_imgSearchBtn);

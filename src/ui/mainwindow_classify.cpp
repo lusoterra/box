@@ -92,9 +92,9 @@ void MainWindow::refreshViewerTags(const BrowserTab *t) {
     // the detail panel kept showing those tags in General - the "some
     // posts categorise, some don't" report (it depended on whether the
     // batch beat the click).
+    const QVector<Post> &fresh =
+        t->isRemote ? t->browseMerged : t->localPosts;
     for (Post &cur : m_current) {
-        const QVector<Post> &fresh =
-            t->isFavourites ? t->localPosts : t->browseMerged;
         for (const Post &p : fresh) {
             const bool remoteMatch =
                 cur.isRemote && p.isRemote && p.id == cur.id &&

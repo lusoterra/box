@@ -62,6 +62,8 @@
   artist, character → character, series/copyright/studio/franchise →
   copyright, meta/title → meta). Used by the offline classifier.
 - viewer = `ViewerPage`, same-window post view (`src/ui/viewerpage.h:170`);
+  toolbar globe `Open...` dropdown carries `Open post` (not for GenAI),
+  `Open file`, `Copy file URL`;
   stills `ImageView`, GIFs `GifView`, mp4/webm `VideoView`/`VideoPane`.
   Double-click / right-click / F11 toggles fullscreen (`MainWindow::
   setViewerFullscreen` + `ViewerPage::setImmersive`); Esc leaves fullscreen
@@ -201,6 +203,10 @@
 - custom tag categories = `customTagCategories` + `tagCustomCategories`
   (Preferences → Taxonomies): named groups with manual `tag -> group`
   assignments; assigned tags render in their own sidebar/viewer group.
+- tag category pin = `tagtypes/manual` (`mainwindow_tagmenu.cpp`
+  `categorizeTagManually`): the checkable `Categorize tag as` submenu in
+  sidebar/viewer tag menus; checked bucket is pinned, clicking it clears the
+  pin (natural/cached bucket returns) and the view refreshes immediately.
 - disabled booru = `BooruSite::enabled=false`: config/credentials and
   old tabs/favourites keep resolving, but every picker/menu hides it.
 - variants = viewer `Variants` button: builds a parent/child/id OR group

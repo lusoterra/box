@@ -6,6 +6,7 @@
 #include "webdlbackend.h"
 
 #include <QAbstractItemModel>
+#include <QAction>
 #include <QLayout>
 #include <QPixmap>
 #include <QEasingCurve>
@@ -231,6 +232,9 @@ void ViewerPage::setHydrusMode(bool on) {
 
 void ViewerPage::setGenAiMode(bool on) {
     m_genaiMode = on;
+    if (QAction *postAct =
+            findChild<QAction *>(QStringLiteral("viewerOpenPostAction")))
+        postAct->setVisible(!on);
     if (on) {
         m_favBtn->setVisible(false);
         m_downloadBtn->setVisible(false);

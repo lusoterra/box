@@ -27,6 +27,7 @@
 #include "uicons.h"
 #include "scanner.h"
 #include "tagtypes.h"
+#include "tagcategorymenu.h"
 #include "theme.h"
 #include "thumbloader.h"
 #include "viewerpage.h"
@@ -136,22 +137,77 @@ void MainWindow::toggleFavTag(const QString &tag) {
 
 void MainWindow::categorizeTagManually(const QString &tag,
                                        const QString &bucket) {
-    const QString clean = tag.trimmed().toLower();
-    if (clean.isEmpty() || !TagTypes::isValidBucket(bucket))
-        return;
-    m_settings.manualTagTypes.insert(clean, bucket);
-    saveSettings(m_settings);
     BrowserTab *t = currentTab();
-    if (t && t->isGenAi) {
-        recategorizeGenAiTag(tag, bucket);
+    const bool genai = t && t->isGenAi;
+    const QString raw = tag.trimmed().toLower();
+    if (raw.isEmpty())
+        return;
+    QString key = raw;
+    if (genai) {
+        const qsizetype colon = raw.indexOf(u':');
+        if (colon > 0)
+            key = raw.mid(colon + 1);
+        key = GenAiTags::normalizeValue(key);
+    }
+    if (key.isEmpty())
+        return;
+    const bool remove = bucket.trimmed().isEmpty();
+    if (!remove && !TagTypes::isValidBucket(bucket))
+        return;
+    if (remove) {
+        m_settings.manualTagTypes.remove(key);
+        if (raw != key)
+            m_settings.manualTagTypes.remove(raw);
+    } else {
+        m_settings.manualTagTypes.insert(key, bucket);
+        if (raw != key)
+            m_settings.manualTagTypes.remove(raw);
+    }
+    saveSettings(m_settings);
+    QString target = bucket;
+    if (remove) {
+        // Back to the classifier/Hydrus verdict when known, else General.
+        target = QStringLiteral("general");
+        auto demote = [genai](QString b) {
+            if (genai && b == QStringLiteral("artist"))
+                return QStringLiteral("general");
+            return b;
+        };
+        bool found = false;
+        TagTypeCache cache;
+        if (cache.open(effectiveTagTypesDbPath(m_settings))) {
+            int type = TagTypes::kTransientFailure;
+            if (cache.get(key, type)) {
+                found = true;
+                target = type == TagTypes::kUnknownTag
+                             ? QStringLiteral("general")
+                             : demote(TagTypes::bucketForType(type));
+            }
+            cache.close();
+        }
+        if (!found &&
+            (m_settings.hydrusTagLookups || m_settings.hydrusTab ||
+             classifyBackendKey(m_settings.classifyBackend) ==
+                 QStringLiteral("hydrus"))) {
+            const QHash<QString, QString> local = hydrusBucketsFor({key});
+            if (const QString b = local.value(key); !b.isEmpty())
+                target = demote(b);
+        }
+    }
+    if (genai) {
+        recategorizeGenAiTag(tag, target);
+        if (t)
+            refreshViewerTags(t);
     } else if (t && !t->isHydrus) {
         QHash<QString, QString> one;
-        one.insert(clean, bucket);
+        one.insert(key, target);
         applyManualBuckets(t, one, false);
         refreshViewerTags(t);
     }
     statusBar()->showMessage(
-        tr("Pinned %1 → %2").arg(clean, bucket), 4000);
+        remove ? tr("Unpinned %1 (now %2)").arg(key, target)
+               : tr("Pinned %1 → %2").arg(key, target),
+        4000);
 }
 
 void MainWindow::onTagContextMenu(const QPoint &pos) {
@@ -246,19 +302,12 @@ void MainWindow::onTagContextMenu(const QPoint &pos) {
                 tr("Recategorised %1 → %2").arg(tag, choice), 3000);
         });
     }
-    QMenu *categorize = menu.addMenu(
-        UiIcons::icon(QStringLiteral("tag")), tr("Categorize tag as"));
-    const QList<QPair<QString, QString>> buckets = {
-        {tr("Artist"), QStringLiteral("artist")},
-        {tr("Character"), QStringLiteral("character")},
-        {tr("Copyright"), QStringLiteral("copyright")},
-        {tr("Meta"), QStringLiteral("meta")},
-        {tr("General"), QStringLiteral("general")}};
-    for (const auto &[label, key] : buckets) {
-        QAction *a = categorize->addAction(label);
-        connect(a, &QAction::triggered, this,
-                [this, tag, key] { categorizeTagManually(tag, key); });
-    }
+    const bool genai = currentTab() && currentTab()->isGenAi;
+    TagCategoryMenu::add(
+        &menu, tag, TagCategoryMenu::pinnedBucket(m_settings, genai, tag), this,
+        [this](const QString &t, const QString &b) {
+            categorizeTagManually(t, b);
+        });
     menu.exec(list->mapToGlobal(pos));
 }
 

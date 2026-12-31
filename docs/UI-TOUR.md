@@ -101,6 +101,10 @@ fit at once;
 click toggles filter pills, right-click stars/un-stars favourite tags or
 recategorises one (the pane reloads in place, so a source category left
 with its last tag moved away disappears immediately). The
+`Categorize tag as` submenu is a checkable list (Artist/Character/Copyright/
+Meta/General): the pinned bucket is checked, clicking another bucket moves
+the tag, and clicking the checked bucket clears the pin (the tag returns to
+its cached/natural category and the grid/sidebar/viewer refresh at once). The
 omnibar has no extra buttons: typing (or clicking it empty) drives the
 suggestions. A captcha/PoW wall failure pops the solve browser open (opt out in Preferences → Browse, back to a small menu: solve the challenge in the capture browser, or drop the booru (deselect in multibooru, close a solo tab)). Grid thumbnails hit the same walls: a failed preview retries through the capture browser on its own, and the first failure per site opens one capture pass (never one browser per black card), including on Favourites tabs. Two-stage walls (soybooru) are handled
 inside the capture browser: after Cloudflare clears, an API
@@ -380,7 +384,7 @@ buffering bar/label, `Variants`
 (parent/child family search; opens the family in a NEW tab so the
 original post and its tab stay browsable; shown only when the API exposes
 variants),
-`Open post` (site page, http(s) only), `Metadata` (sidecar/API record for
+`Metadata` (sidecar/API record for
 the current post, same as the grid's `View metadata…`), `Image search` (SauceNAO, Yandex, Google
 Lens, IQDB, trace.moe - needs a remote file URL), download icon (toggles to
 delete once the file is on disk, like the heart button), reload-everything (icon:
@@ -388,8 +392,10 @@ tags, comments, media), `Notes`
 (translation overlays on the image, on by default; left-click a note marker
 opens a larger `Annotation note` popup with selectable text instead of a
 hover tooltip; the box outline is the only affordance - no corner dot),
-globe (`Open file`), `Copy file URL`, `Comments` (thread popup with cards,
-reuses the cached comment rows). Under TAGS a `Loading notes and
+`Open...` (globe dropdown, padded clear of its arrow: `Open post` for the
+site page on http(s) URLs, `Open file`, and `Copy file URL`), `Comments`
+(thread popup with cards, reuses the cached comment rows). GenAI posts omit
+`Open post` and use `Open externally` for their local media. Under TAGS a `Loading notes and
 comments…` strip with an indeterminate bar appears while the per-post
 fetch runs (slow hosts otherwise looked dead); it clears on completion.
 Downloaded files paint their notes straight from the sidecar
@@ -488,8 +494,11 @@ post page, not the downloaded file, except strays),
 score, rating with `(inferred)` flag, dimensions, ext) and clickable tag
 groups (Artist/Character/Copyright/General/Meta + native custom
 categories; right-click a tag for `Add to search`, `Search in
-new tab` per booru, or `Categorize tag as` → Artist/Character/Copyright/
-Meta/General, which pins a manual override with no network use), then notes + comments on remote posts (long
+new tab` per booru, or the checkable `Categorize tag as` list
+(Artist/Character/Copyright/Meta/General): the current manual pin is
+checked, picking another bucket moves it, and clicking the checked bucket
+clears the pin and restores the cached/natural bucket with no network use;
+the panel refreshes immediately), then notes + comments on remote posts (long
 threads collapse behind a show-all toggle).
 
 ## 12-prefs-general - Preferences → General
@@ -877,8 +886,9 @@ shared by all selected rows and saves that set on each), `Refresh AI
 metadata` (re-reads the image into the sidecar),
 `Delete from disk…` (Box's copy + sidecar + row only), `Show in folder`,
 `Copy file path`, `Copy file (clipboard)`, `Open file`. The viewer hides
-favourite/download/comment/refresh actions and shows MODEL/LORA groups; no
-notes/comments are fetched.
+favourite/download/comment/refresh actions and the globe menu's `Open post`
+entry (generated posts use `Open externally` instead), and shows MODEL/LORA
+groups; no notes/comments are fetched.
 
 ## 22-lan-sharing - Share library on LAN (`sharedialog`, `shareserver.cpp`)
 `Tools → Share library on LAN (API only)…` or `… (browser gallery +

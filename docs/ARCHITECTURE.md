@@ -423,6 +423,9 @@ instead of just exiting).
     `<stem>.json`/`<media>.json` sidecars are removed, and Hydrus rows are
     deleted from `hydrus.db`. The shell then invalidates the download
     index, marks archive roots dirty and reloads a live Hydrus tab.
+  - `ViewerPage` toolbar hides a standalone Open post button: the globe
+    `Open...` dropdown holds Open post (hidden in GenAI mode), Open file and
+    Copy file URL (`viewerOpenButton`, `viewerOpenPostAction`).
   - `viewerpage.h:170` `ViewerPage` (same-window viewer; member defs split across `src/ui/viewerpage.cpp`, `viewerpage_mediaviews.cpp` (`ImageView`/`GifView`/`VideoView`), `viewerpage_nav.cpp` navigation/prefetch, `viewerpage_meta.cpp` metadata/notes/comments/commentary popups+reload, `viewerpage_tags.cpp` tag rendering, `viewerpage_load.cpp` notes/cache/web load, `viewerpage_setters.cpp` state/setters/badges, `viewerpage_detail.cpp` Hybooru detail fetch; `ImageView` `:33`,
     `GifView` `:65`, `VideoView` `:93`); software video decoding forced in
     `main.cpp` (`QT_FFMPEG_DECODING_HW_DEVICE_TYPES=,`, user-overridable;
@@ -749,6 +752,9 @@ instead of just exiting).
     are demoted to General (`Options::dropArtist`), so GenAI has no artist
     bucket or dialog field; `artist:foo` can still be typed in General.
     `Record::toPost` infers explicit/questionable/sensitive from tags.
+    GenAI tag pins use the same checkable menu; `recategorizeGenAiTag`
+    rewrites the stored namespaced tag on unpin/change and the viewer
+    refreshes through `refreshViewerTags`.
   - `genai.db` rows drive the local-paged grid, MODEL/LORA/classic sidebar,
     suggestions and viewer groups. `Refresh AI metadata` re-reads the file
     and regenerates automatic tags but keeps `manual_override` tags.
@@ -836,7 +842,13 @@ instead of just exiting).
   `classify/auto` (default off); the `hydrus` backend resolves from the
   local `namespaceBuckets()` dictionary, with manual overrides on top.
   - Manual overrides (`tagtypes/manual` ini, `normalizeTagOverrides`)
-    win without network; `skipAutoClassify` per entry
+    win without network; the right-click `Categorize tag as` submenu is a
+    checkable list (`TagCategoryMenu::add`, `pinnedBucket`), clicking the
+    checked bucket clears the pin (`categorizeTagManually` with empty
+    bucket) and restores the cached/Hydrus/natural bucket
+    (`naturalTagBucketFor`), promptly refreshing grid, sidebar and viewer
+    (including local/GenAI viewer snapshots via `refreshViewerTags`);
+    `skipAutoClassify` per entry
     (`remotesource.h:147`) leaves meme-host tags as-is; disabled buckets
     (`gelbooru:character` form) fold to general via `foldedBucketFor`;
     streaming `resolved()` verdicts paint the sidebar as a waterfall
